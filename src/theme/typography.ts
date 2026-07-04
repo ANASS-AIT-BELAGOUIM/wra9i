@@ -1,0 +1,41 @@
+export const typography = {
+  fontFamily: {
+    regular: undefined,
+    medium: undefined,
+    semibold: undefined,
+    bold: undefined,
+  },
+  sizes: {
+    overline: 11,
+    caption: 12,
+    small: 13,
+    body: 15,
+    button: 16,
+    subtitle: 18,
+    heading: 22,
+    title: 28,
+    largeTitle: 32,
+    display: 40,
+  },
+  weights: {
+    regular: '400',
+    medium: '500',
+    semibold: '600',
+    bold: '700',
+  },
+  lineHeights: {
+    caption: 16,
+    small: 18,
+    body: 22,
+    subtitle: 25,
+    heading: 28,
+    title: 34,
+    largeTitle: 39,
+    display: 46,
+  },
+  letterSpacing: {
+    tight: -0.4,
+    normal: 0,
+    wide: 0.7,
+  },
+} as const;

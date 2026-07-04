@@ -1,0 +1,169 @@
+import { forwardRef, useState, type ReactNode } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
+
+import { colors, componentSizes, radii, spacing, typography } from '@/theme';
+
+type AppInputProps = TextInputProps & {
+  containerStyle?: StyleProp<ViewStyle>;
+  label?: string;
+  error?: string;
+  helperText?: string;
+  inputContainerStyle?: StyleProp<ViewStyle>;
+  leftAccessory?: ReactNode;
+  required?: boolean;
+  rightAccessory?: ReactNode;
+};
+
+type InputFocusEvent = Parameters<NonNullable<TextInputProps['onFocus']>>[0];
+type InputBlurEvent = Parameters<NonNullable<TextInputProps['onBlur']>>[0];
+
+export const AppInput = forwardRef<TextInput, AppInputProps>(
+  (
+    {
+      containerStyle,
+      editable = true,
+      error,
+      helperText,
+      inputContainerStyle,
+      label,
+      leftAccessory,
+      multiline,
+      onBlur,
+      onFocus,
+      required,
+      rightAccessory,
+      style,
+      ...props
+    },
+    ref,
+  ) => {
+    const [focused, setFocused] = useState(false);
+
+    const handleFocus = (event: InputFocusEvent) => {
+      setFocused(true);
+      onFocus?.(event);
+    };
+
+    const handleBlur = (event: InputBlurEvent) => {
+      setFocused(false);
+      onBlur?.(event);
+    };
+
+    return (
+      <View style={[styles.container, containerStyle]}>
+        {label ? (
+          <Text style={styles.label}>
+            {label}
+            {required ? <Text style={styles.required}> *</Text> : null}
+          </Text>
+        ) : null}
+
+        <View
+          style={[
+            styles.inputContainer,
+            focused && styles.inputFocused,
+            error ? styles.inputError : null,
+            !editable && styles.inputDisabled,
+            multiline && styles.multilineContainer,
+            inputContainerStyle,
+          ]}
+        >
+          {leftAccessory ? <View style={styles.accessory}>{leftAccessory}</View> : null}
+          <TextInput
+            accessibilityState={{ disabled: !editable }}
+            editable={editable}
+            multiline={multiline}
+            onBlur={handleBlur}
+            onFocus={handleFocus}
+            placeholderTextColor={colors.textMuted}
+            ref={ref}
+            style={[styles.input, multiline && styles.multilineInput, style]}
+            {...props}
+          />
+          {rightAccessory ? <View style={styles.accessory}>{rightAccessory}</View> : null}
+        </View>
+
+        {error ? (
+          <Text accessibilityLiveRegion="polite" style={styles.error}>
+            {error}
+          </Text>
+        ) : helperText ? (
+          <Text style={styles.helper}>{helperText}</Text>
+        ) : null}
+      </View>
+    );
+  },
+);
+
+AppInput.displayName = 'AppInput';
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.sm,
+  },
+  label: {
+    color: colors.text,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
+  },
+  required: {
+    color: colors.danger,
+  },
+  inputContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    minHeight: componentSizes.input,
+    paddingHorizontal: spacing.md,
+  },
+  inputFocused: {
+    borderColor: colors.primary,
+    borderWidth: 1.5,
+  },
+  inputError: {
+    borderColor: colors.danger,
+  },
+  inputDisabled: {
+    backgroundColor: colors.backgroundSubtle,
+  },
+  multilineContainer: {
+    alignItems: 'flex-start',
+    minHeight: 112,
+  },
+  input: {
+    color: colors.text,
+    flex: 1,
+    fontSize: typography.sizes.body,
+    paddingVertical: spacing.mdSm,
+  },
+  multilineInput: {
+    minHeight: 108,
+    textAlignVertical: 'top',
+  },
+  accessory: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 24,
+  },
+  error: {
+    color: colors.danger,
+    fontSize: typography.sizes.caption,
+    lineHeight: typography.lineHeights.caption,
+  },
+  helper: {
+    color: colors.textMuted,
+    fontSize: typography.sizes.caption,
+    lineHeight: typography.lineHeights.caption,
+  },
+});

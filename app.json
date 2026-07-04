@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Wra9i",
+    "slug": "wra9i",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/images/app-icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F8FB",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.wra9i.app"
+    },
+    "android": {
+      "package": "com.wra9i.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F8FB",
+        "foregroundImage": "./src/assets/images/app-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./src/assets/images/logo.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F6F8FB",
+          "image": "./src/assets/images/logo.png",
+          "imageWidth": 220,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Autorisez Wra9i à accéder à votre galerie pour importer les documents de vos véhicules.",
+          "cameraPermission": "Autorisez Wra9i à accéder à votre appareil photo pour scanner les documents de vos véhicules.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1677FF"
+        }
+      ]
+    ]
+  }
+}
