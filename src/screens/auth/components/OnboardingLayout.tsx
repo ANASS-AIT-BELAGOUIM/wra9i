@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton, AppCard } from '@/components';
 import { colors, radii, spacing, typography } from '@/theme';
 
-const logo = require('../../../assets/images/logo1.png');
+const logo = require('../../../assets/images/splash-logo-mark-v2.png');
 
 type OnboardingLayoutProps = {
   illustrationImage?: ImageSourcePropType;
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   brandLogo: {
     height: 42,
-    width: 118,
+    width: 58,
   },
   skipButton: {
     borderRadius: radii.round,

@@ -1,30 +1,33 @@
+import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { DocumentsListScreen } from '@/screens/documents/DocumentsListScreen';
 import { DashboardScreen } from '@/screens/dashboard/DashboardScreen';
-import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
+import { DocumentsListScreen } from '@/screens/documents/DocumentsListScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
+import { ChooseVehicleTypeScreen } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 import { VehicleListScreen } from '@/screens/vehicles/VehicleListScreen';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { BottomTabParamList } from '@/types';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
-const tabIcons: Record<keyof BottomTabParamList, string> = {
-  Dashboard: '⌂',
-  Vehicles: '◇',
-  Documents: '▤',
-  Maintenance: '✓',
-  Profile: '○',
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const tabIcons: Record<keyof BottomTabParamList, IoniconName> = {
+  Add: 'add',
+  Dashboard: 'home',
+  Documents: 'document-text-outline',
+  Profile: 'person-outline',
+  Vehicles: 'car-sport-outline',
 };
 
 const tabLabels: Record<keyof BottomTabParamList, string> = {
+  Add: 'Ajouter',
   Dashboard: 'Accueil',
-  Vehicles: 'Véhicules',
   Documents: 'Documents',
-  Maintenance: 'Entretien',
   Profile: 'Profil',
+  Vehicles: 'Véhicules',
 };
 
 export function BottomTabs() {
@@ -32,14 +35,34 @@ export function BottomTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShadowVisible: false,
+        headerShown: route.name !== 'Dashboard',
         headerStyle: styles.header,
         headerTitleStyle: styles.headerTitle,
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: '#8A9BB7',
         tabBarHideOnKeyboard: true,
-        tabBarIcon: ({ color }) => (
-          <Text style={[styles.icon, { color }]}>{tabIcons[route.name]}</Text>
-        ),
+        tabBarIcon: ({ color, focused }) =>
+          route.name === 'Add' ? (
+            <View style={styles.addButton}>
+              <Ionicons color={colors.white} name="add" size={38} />
+            </View>
+          ) : (
+            <Ionicons
+              color={color}
+              name={
+                focused
+                  ? ({
+                      Dashboard: 'home',
+                      Documents: 'document-text',
+                      Profile: 'person',
+                      Vehicles: 'car-sport',
+                    } as const)[route.name]
+                  : tabIcons[route.name]
+              }
+              size={24}
+            />
+          ),
+        tabBarItemStyle: styles.tabItem,
         tabBarLabel: tabLabels[route.name],
         tabBarLabelStyle: styles.tabLabel,
         tabBarStyle: styles.tabBar,
@@ -53,17 +76,17 @@ export function BottomTabs() {
       <Tab.Screen
         component={VehicleListScreen}
         name="Vehicles"
-        options={{ headerTitle: 'Véhicules' }}
+        options={{ headerShown: false }}
+      />
+      <Tab.Screen
+        component={ChooseVehicleTypeScreen}
+        name="Add"
+        options={{ headerShown: false }}
       />
       <Tab.Screen
         component={DocumentsListScreen}
         name="Documents"
         options={{ headerTitle: 'Documents' }}
-      />
-      <Tab.Screen
-        component={MaintenanceListScreen}
-        name="Maintenance"
-        options={{ headerTitle: 'Entretien' }}
       />
       <Tab.Screen
         component={ProfileScreen}
@@ -85,17 +108,29 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     backgroundColor: colors.surface,
-    borderTopColor: colors.border,
-    height: 68,
+    borderTopColor: '#EEF2F7',
+    height: 82,
     paddingBottom: spacing.sm,
     paddingTop: spacing.sm,
+    ...shadows.soft,
+  },
+  tabItem: {
+    paddingTop: spacing.xs,
   },
   tabLabel: {
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.weights.medium,
+    fontSize: 11,
+    fontWeight: typography.weights.semibold,
   },
-  icon: {
-    fontSize: 22,
-    fontWeight: typography.weights.bold,
+  addButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderColor: '#DDEAFF',
+    borderRadius: radii.round,
+    borderWidth: 5,
+    height: 64,
+    justifyContent: 'center',
+    marginTop: -28,
+    width: 64,
+    ...shadows.floating,
   },
 });

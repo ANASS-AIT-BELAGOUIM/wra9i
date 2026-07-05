@@ -1,10 +1,12 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+export type VehicleType = 'Voiture' | 'Taxi' | 'Camion' | 'Moto';
+
 export type BottomTabParamList = {
   Dashboard: undefined;
   Vehicles: undefined;
+  Add: undefined;
   Documents: undefined;
-  Maintenance: undefined;
   Profile: undefined;
 };
 
@@ -20,12 +22,13 @@ export type RootStackParamList = {
   Search: undefined;
   VehicleEmpty: undefined;
   ChooseVehicleType: undefined;
-  AddVehicle: undefined;
+  AddVehicle: { vehicleType: VehicleType };
   VehicleDetails: { vehicleId?: string } | undefined;
   EditVehicle: { vehicleId?: string } | undefined;
   AddDocument: undefined;
   ViewDocument: { documentId?: string } | undefined;
   AddMaintenance: undefined;
+  MaintenanceList: undefined;
   ExpensesList: undefined;
   AddExpense: undefined;
   NotificationsList: undefined;

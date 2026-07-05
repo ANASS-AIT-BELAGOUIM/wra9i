@@ -1,11 +1,9 @@
-import { PlaceholderScreen } from '@/components';
+import { DashboardEmptyScreen } from './DashboardEmptyScreen';
+import { DashboardPopulatedScreen } from './DashboardPopulatedScreen';
+import { useVehicle } from '@/context/VehicleContext';
 
 export function DashboardScreen() {
-  return (
-    <PlaceholderScreen
-      description="Le résumé de vos véhicules et prochaines échéances apparaîtra ici."
-      section="Accueil"
-      title="Bonjour 👋"
-    />
-  );
+  const { vehicle } = useVehicle();
+
+  return vehicle ? <DashboardPopulatedScreen /> : <DashboardEmptyScreen />;
 }

@@ -12,6 +12,7 @@ import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
 import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
 import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
 import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen';
+import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
 import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
 import { NotificationsListScreen } from '@/screens/notifications/NotificationsListScreen';
 import { CameraGalleryPermissionScreen } from '@/screens/permissions/CameraGalleryPermissionScreen';
@@ -77,7 +78,7 @@ export function AppNavigator() {
         <Stack.Screen
           component={DashboardEmptyScreen}
           name="DashboardEmpty"
-          options={{ title: 'Accueil' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen component={SearchScreen} name="Search" options={{ title: 'Recherche' }} />
         <Stack.Screen
@@ -88,12 +89,12 @@ export function AppNavigator() {
         <Stack.Screen
           component={ChooseVehicleTypeScreen}
           name="ChooseVehicleType"
-          options={{ title: 'Type de véhicule' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={AddVehicleScreen}
           name="AddVehicle"
-          options={{ title: 'Ajouter un véhicule' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={VehicleDetailsScreen}
@@ -119,6 +120,11 @@ export function AppNavigator() {
           component={AddMaintenanceScreen}
           name="AddMaintenance"
           options={{ title: 'Ajouter un entretien' }}
+        />
+        <Stack.Screen
+          component={MaintenanceListScreen}
+          name="MaintenanceList"
+          options={{ title: 'Entretiens' }}
         />
         <Stack.Screen
           component={ExpensesListScreen}

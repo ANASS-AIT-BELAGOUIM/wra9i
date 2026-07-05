@@ -20,14 +20,14 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./src/assets/images/logo.png"
+      "favicon": "./src/assets/images/splash-logo-mark-v2.png"
     },
     "plugins": [
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F6F8FB",
-          "image": "./src/assets/images/logo.png",
+          "backgroundColor": "#FFFFFF",
+          "image": "./src/assets/images/splash-logo-mark-v2.png",
           "imageWidth": 220,
           "resizeMode": "contain"
         }

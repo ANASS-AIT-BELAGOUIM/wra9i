@@ -1,5 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as ImagePicker from 'expo-image-picker';
+import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Linking,
@@ -9,27 +14,49 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import * as ImagePicker from 'expo-image-picker';
 
-import { AppButton, AppCard, AppHeader } from '@/components';
-import { colors, radii, spacing, typography } from '@/theme';
+import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CameraGalleryPermission'>;
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
-const mediaIllustration = require('../../assets/images/Camera _Gallery Permission.png');
+const mediaHero = require('../../assets/images/camera-gallery-permission-hero-v2.png');
 
-const benefits = [
-  'Scanner un document',
-  'Ajouter une photo depuis la galerie',
-  'Importer un justificatif',
+const benefits: Array<{
+  color: string;
+  description: string;
+  icon: IoniconName;
+  title: string;
+}> = [
+  {
+    color: '#1677FF',
+    description: "Capturez vos documents directement avec l'appareil photo.",
+    icon: 'camera-outline',
+    title: 'Prendre une photo',
+  },
+  {
+    color: '#20C27A',
+    description: 'Importez des images ou des fichiers depuis votre galerie.',
+    icon: 'images-outline',
+    title: 'Choisir dans la galerie',
+  },
+  {
+    color: '#1677FF',
+    description: "Nous n'accédons à vos photos que pour ajouter des documents.",
+    icon: 'shield-checkmark-outline',
+    title: 'Vos données sont protégées',
+  },
 ];
 
 export function CameraGalleryPermissionScreen({ navigation }: Props) {
   const [requesting, setRequesting] = useState(false);
+  const { height, width } = useWindowDimensions();
+  const compact = height < 760;
+  const heroHeight = Math.min(compact ? 185 : 225, width * 0.55);
 
   const openDashboard = () => {
     navigation.replace('MainTabs', { screen: 'Dashboard' });
@@ -43,7 +70,7 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
     if (mustOpenSettings) {
       Alert.alert(
         'Accès aux médias désactivé',
-        'Activez l’appareil photo et la galerie dans les réglages de votre téléphone pour ajouter vos documents.',
+        "Activez l'appareil photo et la galerie dans les réglages de votre téléphone pour ajouter vos documents.",
         [
           { text: 'Plus tard', style: 'cancel', onPress: openDashboard },
           { text: 'Ouvrir les réglages', onPress: openSettings },
@@ -55,7 +82,7 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
 
     Alert.alert(
       'Accès non autorisé',
-      'Vous pourrez autoriser l’appareil photo et la galerie plus tard depuis les réglages.',
+      "Vous pourrez autoriser l'appareil photo et la galerie plus tard depuis les réglages.",
       [{ text: 'Continuer', onPress: openDashboard }],
       { cancelable: false },
     );
@@ -109,50 +136,75 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         bounces={false}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          compact ? styles.contentCompact : undefined,
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.hero}>
-          <View style={styles.iconContainer}>
-            <Image
-              accessibilityLabel="Illustration de la caméra et de la galerie"
-              resizeMode="contain"
-              source={mediaIllustration}
-              style={styles.iconImage}
-            />
-          </View>
+        <Image
+          accessibilityLabel="Téléphone, appareil photo et cadenas au-dessus d'une voiture"
+          accessible
+          resizeMode="contain"
+          source={mediaHero}
+          style={[styles.heroImage, { height: heroHeight }]}
+        />
 
-          <AppHeader
-            containerStyle={styles.header}
-            subtitle="Ajoutez facilement vos documents"
-            title="Autorisation média"
-          />
-
-          <Text style={styles.explanation}>
-            Wra9i aura besoin plus tard d’accéder à votre appareil photo et à votre galerie pour
-            scanner ou importer les documents de vos véhicules.
+        <View style={styles.copy}>
+          <Text style={styles.title}>Prenez ou importez{'\n'}vos documents</Text>
+          <Text style={styles.subtitle}>
+            Autorisez l'accès à votre appareil photo et à votre galerie pour ajouter
+            facilement des documents.
           </Text>
         </View>
 
-        <AppCard padding="medium" style={styles.benefitsCard} variant="flat">
-          {benefits.map((benefit) => (
-            <View key={benefit} style={styles.benefitRow}>
-              <View style={styles.check}>
-                <Text style={styles.checkLabel}>✓</Text>
+        <View style={styles.benefitsCard}>
+          {benefits.map((benefit, index) => (
+            <View key={benefit.title}>
+              <View style={styles.benefitRow}>
+                <View style={styles.benefitIcon}>
+                  <Ionicons color={benefit.color} name={benefit.icon} size={28} />
+                </View>
+                <View style={styles.benefitCopy}>
+                  <Text style={styles.benefitTitle}>{benefit.title}</Text>
+                  <Text style={styles.benefitDescription}>{benefit.description}</Text>
+                </View>
               </View>
-              <Text style={styles.benefitText}>{benefit}</Text>
+              {index < benefits.length - 1 ? <View style={styles.divider} /> : null}
             </View>
           ))}
-        </AppCard>
+        </View>
 
         <View style={styles.actions}>
-          <AppButton
-            loading={requesting}
-            onPress={requestMediaPermissions}
-            size="large"
-            title="Autoriser l’accès"
-          />
           <Pressable
+            accessibilityLabel="Autoriser l'accès"
+            accessibilityRole="button"
+            accessibilityState={{ busy: requesting, disabled: requesting }}
+            disabled={requesting}
+            onPress={requestMediaPermissions}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed && !requesting && styles.primaryButtonPressed,
+              requesting && styles.disabled,
+            ]}
+          >
+            {requesting ? (
+              <ActivityIndicator color={colors.white} />
+            ) : (
+              <>
+                <Text style={styles.primaryButtonLabel}>Autoriser l'accès</Text>
+                <Ionicons
+                  color={colors.white}
+                  name="arrow-forward-outline"
+                  size={27}
+                  style={styles.buttonArrow}
+                />
+              </>
+            )}
+          </Pressable>
+
+          <Pressable
+            accessibilityLabel="Plus tard"
             accessibilityRole="button"
             accessibilityState={{ disabled: requesting }}
             disabled={requesting}
@@ -160,15 +212,17 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
             onPress={openDashboard}
             style={({ pressed }) => [
               styles.laterButton,
-              pressed && styles.pressed,
+              pressed && styles.laterButtonPressed,
               requesting && styles.disabled,
             ]}
           >
             <Text style={styles.laterLabel}>Plus tard</Text>
           </Pressable>
-          <Text style={styles.note}>
-            Vous pourrez modifier ces autorisations plus tard dans les réglages.
-          </Text>
+
+          <View accessibilityLabel="Étape 2 sur 2" style={styles.pagination}>
+            <View style={styles.pageDot} />
+            <View style={[styles.pageDot, styles.pageDotActive]} />
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -177,98 +231,150 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   safeArea: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.white,
     flex: 1,
   },
   content: {
     flexGrow: 1,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.md,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
   },
-  hero: {
-    alignItems: 'stretch',
-    gap: spacing.lg,
+  contentCompact: {
+    paddingTop: spacing.xs,
   },
-  iconContainer: {
-    alignItems: 'center',
+  heroImage: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
-    borderRadius: radii.xl,
-    height: 220,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: '100%',
+    marginHorizontal: -spacing.lg,
+    width: '116%',
   },
-  iconImage: {
-    backgroundColor: colors.white,
-    height: '100%',
-    width: '100%',
+  copy: {
+    alignItems: 'center',
+    gap: spacing.mdSm,
+    marginTop: spacing.sm,
   },
-  header: {
-    alignSelf: 'stretch',
+  title: {
+    color: '#092F59',
+    fontSize: 29,
+    fontWeight: typography.weights.bold,
+    letterSpacing: -0.6,
+    lineHeight: 35,
+    textAlign: 'center',
   },
-  explanation: {
-    color: colors.textMuted,
+  subtitle: {
+    color: '#607A9D',
     fontSize: typography.sizes.body,
-    lineHeight: typography.lineHeights.body,
+    lineHeight: 23,
+    maxWidth: 520,
+    textAlign: 'center',
   },
   benefitsCard: {
-    gap: spacing.md,
-    marginTop: spacing.xl,
+    backgroundColor: colors.white,
+    borderColor: '#EBF1F8',
+    borderRadius: radii.md,
+    borderWidth: 1,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    ...shadows.soft,
   },
   benefitRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.mdSm,
+    gap: spacing.md,
+    minHeight: 76,
+    paddingVertical: spacing.sm,
   },
-  check: {
+  benefitIcon: {
     alignItems: 'center',
-    backgroundColor: colors.secondarySoft,
-    borderRadius: radii.round,
-    height: 28,
+    backgroundColor: colors.white,
+    borderColor: '#EDF2F8',
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    height: 52,
     justifyContent: 'center',
-    width: 28,
+    width: 52,
+    ...shadows.soft,
   },
-  checkLabel: {
-    color: colors.secondary,
+  benefitCopy: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  benefitTitle: {
+    color: '#092F59',
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
-  benefitText: {
-    color: colors.text,
-    flex: 1,
-    fontSize: typography.sizes.body,
-    lineHeight: typography.lineHeights.body,
+  benefitDescription: {
+    color: '#607A9D',
+    fontSize: typography.sizes.small,
+    lineHeight: typography.lineHeights.small,
+  },
+  divider: {
+    backgroundColor: '#EDF2F8',
+    height: 1,
+    marginLeft: 68,
   },
   actions: {
-    gap: spacing.mdSm,
+    gap: spacing.sm,
     marginTop: 'auto',
-    paddingTop: spacing.xl,
+    paddingTop: spacing.lg,
+  },
+  primaryButton: {
+    alignItems: 'center',
+    backgroundColor: '#096BEE',
+    borderRadius: radii.sm,
+    height: 60,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+    position: 'relative',
+    ...shadows.card,
+  },
+  primaryButtonPressed: {
+    opacity: 0.86,
+    transform: [{ scale: 0.99 }],
+  },
+  primaryButtonLabel: {
+    color: colors.white,
+    fontSize: typography.sizes.subtitle,
+    fontWeight: typography.weights.semibold,
+  },
+  buttonArrow: {
+    position: 'absolute',
+    right: spacing.lg,
   },
   laterButton: {
     alignItems: 'center',
-    borderRadius: radii.md,
+    alignSelf: 'center',
+    borderRadius: radii.round,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 42,
     paddingHorizontal: spacing.lg,
   },
-  laterLabel: {
-    color: colors.primary,
-    fontSize: typography.sizes.button,
-    fontWeight: typography.weights.semibold,
-  },
-  pressed: {
+  laterButtonPressed: {
     opacity: 0.6,
   },
-  disabled: {
-    opacity: 0.45,
+  laterLabel: {
+    color: '#607A9D',
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.semibold,
   },
-  note: {
-    color: colors.textMuted,
-    fontSize: typography.sizes.caption,
-    lineHeight: typography.lineHeights.caption,
-    paddingHorizontal: spacing.md,
-    textAlign: 'center',
+  pagination: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+    justifyContent: 'center',
+    paddingTop: spacing.sm,
+  },
+  pageDot: {
+    backgroundColor: '#DCE5F3',
+    borderRadius: radii.round,
+    height: 9,
+    width: 9,
+  },
+  pageDotActive: {
+    backgroundColor: colors.primary,
+  },
+  disabled: {
+    opacity: 0.55,
   },
 });

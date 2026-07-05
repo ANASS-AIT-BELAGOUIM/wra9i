@@ -2,22 +2,24 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '@/types';
 
-import { OnboardingLayout } from './components/OnboardingLayout';
+import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding2'>;
 
-const documentsIllustration = require('../../assets/images/Organisez_vos_documents.png');
+const documentsHero = require('../../assets/images/onboarding-documents-hero-v2.png');
 
 export function Onboarding2Screen({ navigation }: Props) {
   return (
-    <OnboardingLayout
-      illustrationImage={documentsIllustration}
-      illustrationLabel="Illustration de vos documents"
+    <ShowcaseOnboardingLayout
+      activeDot={2}
+      heroImage={documentsHero}
+      heroLabel="Documents de véhicule organisés avec leurs échéances"
+      highlight="documents"
+      nextLabel="Suivant"
       onNext={() => navigation.navigate('Onboarding3')}
       onSkip={() => navigation.replace('NotificationPermission')}
-      step={2}
-      subtitle="Centralisez assurance, carte grise et contrôle technique pour les retrouver quand vous en avez besoin."
-      title="Vos documents toujours accessibles"
+      subtitle="Ajoutez, classez et retrouvez tous vos documents importants en un seul endroit."
+      title="Organisez vos"
     />
   );
 }
