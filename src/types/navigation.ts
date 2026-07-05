@@ -17,12 +17,18 @@ export type RootStackParamList = {
   Onboarding3: undefined;
   NotificationPermission: undefined;
   CameraGalleryPermission: undefined;
+  Loading: undefined;
+  NoConnection: undefined;
+  NotFound: undefined;
+  ServerError: undefined;
+  SupportHelp: undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
   DashboardEmpty: undefined;
   Search: undefined;
   VehicleEmpty: undefined;
   ChooseVehicleType: undefined;
   AddVehicle: { vehicleType: VehicleType };
+  VehicleAdded: { vehicleId: string };
   VehicleDetails: { vehicleId?: string } | undefined;
   EditVehicle: { vehicleId?: string } | undefined;
   AddDocument: undefined;

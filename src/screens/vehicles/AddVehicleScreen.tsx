@@ -221,7 +221,7 @@ export function AddVehicleScreen({ navigation, route }: Props) {
       return;
     }
 
-    addVehicle({
+    const vehicleId = addVehicle({
       brand: resolvedBrand,
       engineCapacity: type === 'Moto' ? engineCapacity.trim() : undefined,
       energy,
@@ -233,7 +233,7 @@ export function AddVehicleScreen({ navigation, route }: Props) {
       type,
       year,
     });
-    close();
+    navigation.replace('VehicleAdded', { vehicleId });
   };
 
   const chooseOption = (option: string) => {

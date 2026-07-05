@@ -85,13 +85,20 @@ export function DashboardEmptyScreen() {
           <Text style={styles.wordmarkAccent}>9i</Text>
         </View>
 
-        <View>
+        <View style={styles.headerActions}>
           <HeaderButton
-            accessibilityLabel="Ouvrir les notifications"
-            icon="notifications-outline"
-            onPress={() => navigation.navigate('NotificationsList')}
+            accessibilityLabel="Rechercher"
+            icon="search-outline"
+            onPress={() => navigation.navigate('Search')}
           />
-          <View style={styles.notificationDot} />
+          <View>
+            <HeaderButton
+              accessibilityLabel="Ouvrir les notifications"
+              icon="notifications-outline"
+              onPress={() => navigation.navigate('NotificationsList')}
+            />
+            <View style={styles.notificationDot} />
+          </View>
         </View>
       </View>
 
@@ -233,6 +240,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 48,
     ...shadows.soft,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   notificationDot: {
     backgroundColor: colors.secondary,

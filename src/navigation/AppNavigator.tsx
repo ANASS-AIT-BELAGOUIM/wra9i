@@ -1,4 +1,9 @@
-import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import {
+  DefaultTheme,
+  NavigationContainer,
+  type LinkingOptions,
+  type Theme,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { Onboarding1Screen } from '@/screens/auth/Onboarding1Screen';
@@ -6,7 +11,12 @@ import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { DashboardEmptyScreen } from '@/screens/dashboard/DashboardEmptyScreen';
+import { LoadingScreen } from '@/screens/dashboard/LoadingScreen';
 import { SearchScreen } from '@/screens/dashboard/SearchScreen';
+import { NoConnectionScreen } from '@/screens/errors/NoConnectionScreen';
+import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
+import { ServerErrorScreen } from '@/screens/errors/ServerErrorScreen';
+import { SupportHelpScreen } from '@/screens/errors/SupportHelpScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
 import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
 import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
@@ -20,6 +30,7 @@ import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { AddVehicleScreen } from '@/screens/vehicles/AddVehicleScreen';
 import { ChooseVehicleTypeScreen } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 import { EditVehicleScreen } from '@/screens/vehicles/EditVehicleScreen';
+import { VehicleAddedScreen } from '@/screens/vehicles/VehicleAddedScreen';
 import { VehicleDetailsScreen } from '@/screens/vehicles/VehicleDetailsScreen';
 import { VehicleEmptyScreen } from '@/screens/vehicles/VehicleEmptyScreen';
 import { colors, typography } from '@/theme';
@@ -41,9 +52,21 @@ const navigationTheme: Theme = {
   },
 };
 
+const linking: LinkingOptions<RootStackParamList> = {
+  config: {
+    screens: {
+      NoConnection: 'offline',
+      ServerError: 'server-error',
+      SupportHelp: 'help',
+      NotFound: '*',
+    },
+  },
+  prefixes: [],
+};
+
 export function AppNavigator() {
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer linking={linking} theme={navigationTheme}>
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{
@@ -72,7 +95,12 @@ export function AppNavigator() {
             component={CameraGalleryPermissionScreen}
             name="CameraGalleryPermission"
           />
+          <Stack.Screen component={LoadingScreen} name="Loading" />
           <Stack.Screen component={BottomTabs} name="MainTabs" />
+          <Stack.Screen component={NoConnectionScreen} name="NoConnection" />
+          <Stack.Screen component={ServerErrorScreen} name="ServerError" />
+          <Stack.Screen component={SupportHelpScreen} name="SupportHelp" />
+          <Stack.Screen component={NotFoundScreen} name="NotFound" />
         </Stack.Group>
 
         <Stack.Screen
@@ -80,7 +108,11 @@ export function AppNavigator() {
           name="DashboardEmpty"
           options={{ headerShown: false }}
         />
-        <Stack.Screen component={SearchScreen} name="Search" options={{ title: 'Recherche' }} />
+        <Stack.Screen
+          component={SearchScreen}
+          name="Search"
+          options={{ headerShown: false }}
+        />
         <Stack.Screen
           component={VehicleEmptyScreen}
           name="VehicleEmpty"
@@ -97,14 +129,19 @@ export function AppNavigator() {
           options={{ headerShown: false }}
         />
         <Stack.Screen
+          component={VehicleAddedScreen}
+          name="VehicleAdded"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
           component={VehicleDetailsScreen}
           name="VehicleDetails"
-          options={{ title: 'Détails du véhicule' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={EditVehicleScreen}
           name="EditVehicle"
-          options={{ title: 'Modifier le véhicule' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={AddDocumentScreen}

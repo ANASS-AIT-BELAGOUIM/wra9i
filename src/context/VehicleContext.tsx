@@ -17,7 +17,9 @@ export type Vehicle = {
 };
 
 type VehicleContextValue = {
-  addVehicle: (vehicle: Omit<Vehicle, 'id'>) => void;
+  addVehicle: (vehicle: Omit<Vehicle, 'id'>) => string;
+  deleteVehicle: (vehicleId: string) => void;
+  updateVehicle: (vehicleId: string, vehicle: Omit<Vehicle, 'id'>) => void;
   vehicle: Vehicle | null;
   vehicles: Vehicle[];
 };
@@ -30,13 +32,29 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       addVehicle: (newVehicle: Omit<Vehicle, 'id'>) => {
+        const vehicleId = `${Date.now()}`;
         setVehicles((currentVehicles) => [
           ...currentVehicles,
           {
             ...newVehicle,
-            id: `${Date.now()}`,
+            id: vehicleId,
           },
         ]);
+        return vehicleId;
+      },
+      deleteVehicle: (vehicleId: string) => {
+        setVehicles((currentVehicles) =>
+          currentVehicles.filter((vehicle) => vehicle.id !== vehicleId),
+        );
+      },
+      updateVehicle: (vehicleId: string, updatedVehicle: Omit<Vehicle, 'id'>) => {
+        setVehicles((currentVehicles) =>
+          currentVehicles.map((vehicle) =>
+            vehicle.id === vehicleId
+              ? { ...updatedVehicle, id: vehicleId }
+              : vehicle,
+          ),
+        );
       },
       vehicle: vehicles[0] ?? null,
       vehicles,

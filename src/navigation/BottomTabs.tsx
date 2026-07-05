@@ -86,7 +86,7 @@ export function BottomTabs() {
       <Tab.Screen
         component={DocumentsListScreen}
         name="Documents"
-        options={{ headerTitle: 'Documents' }}
+        options={{ headerShown: false }}
       />
       <Tab.Screen
         component={ProfileScreen}

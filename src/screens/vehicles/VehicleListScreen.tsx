@@ -3,6 +3,7 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import {
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,18 +16,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/components';
 import { useVehicle, type Vehicle } from '@/context/VehicleContext';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
-import type { RootStackParamList } from '@/types';
+import type { RootStackParamList, VehicleType } from '@/types';
 
 const emptyHero = require('../../assets/images/vehicles-empty-hero-v1.png');
+const vehicleImages: Record<VehicleType, number> = {
+  Camion: require('../../assets/images/vehicle-type-truck-3d-v1.png'),
+  Moto: require('../../assets/images/vehicle-type-moto-3d-v1.png'),
+  Taxi: require('../../assets/images/vehicle-type-taxi-3d-v1.png'),
+  Voiture: require('../../assets/images/vehicle-type-car-3d-v1.png'),
+};
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 type Filter = 'all' | 'active' | 'inactive';
 
 export function VehicleListScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const { vehicles } = useVehicle();
+  const { deleteVehicle, vehicles } = useVehicle();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [filtersVisible, setFiltersVisible] = useState(false);
+  const [actionVehicle, setActionVehicle] = useState<Vehicle | null>(null);
+  const [deleteConfirmationVisible, setDeleteConfirmationVisible] =
+    useState(false);
 
   const filteredVehicles = useMemo(() => {
     if (filter === 'inactive') {
@@ -80,9 +91,19 @@ export function VehicleListScreen() {
             <Pressable
               accessibilityLabel="Afficher les filtres"
               accessibilityRole="button"
-              style={({ pressed }) => [styles.filterButton, pressed && styles.pressed]}
+              accessibilityState={{ expanded: filtersVisible }}
+              onPress={() => setFiltersVisible((visible) => !visible)}
+              style={({ pressed }) => [
+                styles.filterButton,
+                filtersVisible && styles.filterButtonActive,
+                pressed && styles.pressed,
+              ]}
             >
-              <Ionicons color={colors.text} name="options-outline" size={26} />
+              <Ionicons
+                color={filtersVisible ? colors.white : colors.text}
+                name="options-outline"
+                size={26}
+              />
             </Pressable>
           </View>
 
@@ -95,6 +116,7 @@ export function VehicleListScreen() {
               <Text style={styles.summaryValue}>{vehicles.length}</Text>
             </View>
             <Pressable
+              accessibilityLabel="Ajouter un véhicule"
               accessibilityRole="button"
               onPress={() => navigation.navigate('ChooseVehicleType')}
               style={({ pressed }) => [styles.addLink, pressed && styles.pressed]}
@@ -102,31 +124,39 @@ export function VehicleListScreen() {
               <View style={styles.addLinkIcon}>
                 <Ionicons color={colors.white} name="add" size={20} />
               </View>
-              <Text style={styles.addLinkText}>Ajouter un véhicule</Text>
             </Pressable>
           </View>
 
-          <View style={styles.filters}>
-            <FilterChip
-              active={filter === 'all'}
-              label={`Tous (${vehicles.length})`}
-              onPress={() => setFilter('all')}
-            />
-            <FilterChip
-              active={filter === 'active'}
-              label={`Actifs (${vehicles.length})`}
-              onPress={() => setFilter('active')}
-            />
-            <FilterChip
-              active={filter === 'inactive'}
-              label="Inactifs (0)"
-              onPress={() => setFilter('inactive')}
-            />
-          </View>
+          {filtersVisible ? (
+            <View style={styles.filters}>
+              <FilterChip
+                active={filter === 'all'}
+                label={`Tous (${vehicles.length})`}
+                onPress={() => setFilter('all')}
+              />
+              <FilterChip
+                active={filter === 'active'}
+                label={`Actifs (${vehicles.length})`}
+                onPress={() => setFilter('active')}
+              />
+              <FilterChip
+                active={filter === 'inactive'}
+                label="Inactifs (0)"
+                onPress={() => setFilter('inactive')}
+              />
+            </View>
+          ) : null}
 
           {filteredVehicles.length ? (
             filteredVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+              <VehicleCard
+                key={vehicle.id}
+                onOpenActions={() => {
+                  setDeleteConfirmationVisible(false);
+                  setActionVehicle(vehicle);
+                }}
+                vehicle={vehicle}
+              />
             ))
           ) : (
             <View style={styles.noResult}>
@@ -147,6 +177,29 @@ export function VehicleListScreen() {
           </View>
         </ScrollView>
       )}
+      <VehicleActionsModal
+        confirmDelete={deleteConfirmationVisible}
+        onBack={() => setDeleteConfirmationVisible(false)}
+        onClose={() => {
+          setActionVehicle(null);
+          setDeleteConfirmationVisible(false);
+        }}
+        onDelete={() => {
+          if (actionVehicle) {
+            deleteVehicle(actionVehicle.id);
+          }
+          setActionVehicle(null);
+          setDeleteConfirmationVisible(false);
+        }}
+        onEdit={() => {
+          if (actionVehicle) {
+            navigation.navigate('EditVehicle', { vehicleId: actionVehicle.id });
+          }
+          setActionVehicle(null);
+        }}
+        onRequestDelete={() => setDeleteConfirmationVisible(true)}
+        vehicle={actionVehicle}
+      />
     </SafeAreaView>
   );
 }
@@ -224,9 +277,14 @@ function EmptyVehicles() {
   );
 }
 
-function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+function VehicleCard({
+  onOpenActions,
+  vehicle,
+}: {
+  onOpenActions: () => void;
+  vehicle: Vehicle;
+}) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const icon = getVehicleIcon(vehicle.type);
 
   return (
     <Pressable
@@ -247,7 +305,12 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
               style={styles.vehiclePhoto}
             />
           ) : (
-            <Ionicons color={colors.primary} name={icon} size={72} />
+            <Image
+              accessibilityLabel={`Illustration de ${vehicle.type}`}
+              resizeMode="contain"
+              source={vehicleImages[vehicle.type]}
+              style={styles.vehiclePhoto}
+            />
           )}
         </View>
 
@@ -256,7 +319,21 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <Text numberOfLines={1} style={styles.vehicleTitle}>
               {vehicle.brand} {vehicle.model}
             </Text>
-            <Ionicons color="#60789E" name="ellipsis-vertical" size={23} />
+            <Pressable
+              accessibilityLabel={`Gérer ${vehicle.brand} ${vehicle.model}`}
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={(event) => {
+                event.stopPropagation();
+                onOpenActions();
+              }}
+              style={({ pressed }) => [
+                styles.vehicleActionsButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons color="#60789E" name="ellipsis-vertical" size={23} />
+            </Pressable>
           </View>
           <Text style={styles.registration}>{vehicle.registration}</Text>
           <View style={styles.vehicleMeta}>
@@ -280,11 +357,142 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   );
 }
 
-function getVehicleIcon(type?: string): IoniconName {
-  if (type === 'Moto') return 'bicycle';
-  if (type === 'Camion') return 'bus';
-  if (type === 'Taxi') return 'car';
-  return 'car-sport';
+function VehicleActionsModal({
+  confirmDelete,
+  onBack,
+  onClose,
+  onDelete,
+  onEdit,
+  onRequestDelete,
+  vehicle,
+}: {
+  confirmDelete: boolean;
+  onBack: () => void;
+  onClose: () => void;
+  onDelete: () => void;
+  onEdit: () => void;
+  onRequestDelete: () => void;
+  vehicle: Vehicle | null;
+}) {
+  return (
+    <Modal
+      animationType="fade"
+      onRequestClose={onClose}
+      transparent
+      visible={vehicle !== null}
+    >
+      <Pressable
+        onPress={onClose}
+        style={[
+          styles.actionsBackdrop,
+          confirmDelete && styles.confirmationBackdrop,
+        ]}
+      >
+        <Pressable
+          onPress={() => undefined}
+          style={[styles.actionsCard, confirmDelete && styles.confirmationCard]}
+        >
+          {!confirmDelete ? <View style={styles.actionsHandle} /> : null}
+          {confirmDelete ? (
+            <>
+              <View style={styles.deleteWarningIcon}>
+                <Ionicons color={colors.danger} name="trash-outline" size={27} />
+              </View>
+              <Text style={styles.actionsTitle}>Supprimer le véhicule</Text>
+              <Text style={styles.actionsDescription}>
+                Êtes-vous sûr de vouloir supprimer{'\n'}
+                <Text style={styles.confirmationVehicleName}>
+                  {vehicle?.brand} {vehicle?.model}
+                </Text>
+                {' ?\n'}Cette action est irréversible.
+              </Text>
+              <View style={styles.confirmationActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onBack}
+                  style={({ pressed }) => [
+                    styles.cancelActionButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.cancelActionText}>Annuler</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onDelete}
+                  style={({ pressed }) => [
+                    styles.confirmDeleteButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Ionicons color={colors.white} name="trash-outline" size={20} />
+                  <Text style={styles.confirmDeleteText}>Supprimer</Text>
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.actionsTitle}>Que souhaitez-vous faire ?</Text>
+              <Text style={styles.actionsDescription}>
+                {vehicle ? `${vehicle.brand} ${vehicle.model}` : ''}
+              </Text>
+              <ActionOption
+                icon="create-outline"
+                label="Modifier le véhicule"
+                onPress={onEdit}
+              />
+              <ActionOption
+                danger
+                icon="trash-outline"
+                label="Supprimer le véhicule"
+                onPress={onRequestDelete}
+              />
+            </>
+          )}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function ActionOption({
+  danger = false,
+  icon,
+  label,
+  onPress,
+}: {
+  danger?: boolean;
+  icon: IoniconName;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.actionOption,
+        danger && styles.deleteActionOption,
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={danger ? styles.deleteActionIcon : styles.editActionIcon}>
+        <Ionicons
+          color={danger ? colors.danger : colors.primary}
+          name={icon}
+          size={23}
+        />
+      </View>
+      <Text style={danger ? styles.deleteActionText : styles.actionOptionText}>
+        {label}
+      </Text>
+      <Ionicons
+        color={danger ? colors.danger : '#60789E'}
+        name="chevron-forward"
+        size={21}
+      />
+    </Pressable>
+  );
 }
 
 type MetricProps = {
@@ -505,6 +713,10 @@ const styles = StyleSheet.create({
     width: 56,
     ...shadows.soft,
   },
+  filterButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
   summaryCard: {
     alignItems: 'center',
     backgroundColor: colors.white,
@@ -540,7 +752,6 @@ const styles = StyleSheet.create({
   addLink: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.sm,
     marginLeft: 'auto',
   },
   addLinkIcon: {
@@ -550,11 +761,6 @@ const styles = StyleSheet.create({
     height: 34,
     justifyContent: 'center',
     width: 34,
-  },
-  addLinkText: {
-    color: colors.primary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
   },
   filters: {
     flexDirection: 'row',
@@ -637,6 +843,12 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.subtitle,
     fontWeight: typography.weights.bold,
   },
+  vehicleActionsButton: {
+    alignItems: 'center',
+    height: 34,
+    justifyContent: 'center',
+    width: 34,
+  },
   registration: {
     alignSelf: 'flex-start',
     backgroundColor: colors.primarySoft,
@@ -716,6 +928,141 @@ const styles = StyleSheet.create({
     color: '#506A91',
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.semibold,
+  },
+  actionsBackdrop: {
+    backgroundColor: colors.overlay,
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  actionsCard: {
+    alignSelf: 'center',
+    backgroundColor: colors.white,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    gap: spacing.mdSm,
+    maxWidth: 760,
+    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.mdLg,
+    paddingTop: spacing.mdSm,
+    width: '100%',
+  },
+  confirmationBackdrop: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.mdLg,
+  },
+  confirmationCard: {
+    borderRadius: radii.lg,
+    maxWidth: 560,
+    padding: spacing.lg,
+  },
+  actionsHandle: {
+    alignSelf: 'center',
+    backgroundColor: '#D7E0EC',
+    borderRadius: radii.round,
+    height: 5,
+    marginBottom: spacing.sm,
+    width: 52,
+  },
+  actionsTitle: {
+    color: colors.text,
+    fontSize: typography.sizes.heading,
+    fontWeight: typography.weights.bold,
+    textAlign: 'center',
+  },
+  actionsDescription: {
+    color: colors.textMuted,
+    fontSize: typography.sizes.small,
+    marginBottom: spacing.sm,
+    textAlign: 'center',
+  },
+  confirmationVehicleName: {
+    color: colors.text,
+    fontWeight: typography.weights.bold,
+  },
+  actionOption: {
+    alignItems: 'center',
+    borderColor: '#DDE6F4',
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.mdSm,
+    minHeight: 68,
+    padding: spacing.mdSm,
+  },
+  deleteActionOption: {
+    borderColor: '#F5D5D7',
+  },
+  editActionIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.primarySoft,
+    borderRadius: radii.round,
+    height: 42,
+    justifyContent: 'center',
+    width: 42,
+  },
+  deleteActionIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radii.round,
+    height: 42,
+    justifyContent: 'center',
+    width: 42,
+  },
+  actionOptionText: {
+    color: colors.text,
+    flex: 1,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  deleteActionText: {
+    color: colors.danger,
+    flex: 1,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  deleteWarningIcon: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radii.round,
+    height: 62,
+    justifyContent: 'center',
+    width: 62,
+  },
+  confirmDeleteButton: {
+    alignItems: 'center',
+    backgroundColor: colors.danger,
+    borderRadius: radii.md,
+    flex: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    justifyContent: 'center',
+    minHeight: 52,
+  },
+  confirmDeleteText: {
+    color: colors.white,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  cancelActionButton: {
+    alignItems: 'center',
+    borderColor: colors.primary,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 52,
+  },
+  cancelActionText: {
+    color: colors.primary,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.semibold,
+  },
+  confirmationActions: {
+    flexDirection: 'row',
+    gap: spacing.mdSm,
+    marginTop: spacing.sm,
   },
   pressed: {
     opacity: 0.72,

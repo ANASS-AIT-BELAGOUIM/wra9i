@@ -59,7 +59,7 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
   const heroHeight = Math.min(compact ? 185 : 225, width * 0.55);
 
   const openDashboard = () => {
-    navigation.replace('MainTabs', { screen: 'Dashboard' });
+    navigation.replace('Loading');
   };
 
   const openSettings = () => {
