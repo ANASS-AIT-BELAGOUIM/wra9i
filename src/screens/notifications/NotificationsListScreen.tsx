@@ -3,10 +3,11 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppCard, AppHeader, AppInput, Screen, StateView } from '@/components';
+import { AppCard, AppHeader, AppInput, Badge, Screen, StateView } from '@/components';
 import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
+import type { BadgeVariant } from '@/components/Badge';
 import { formatDate } from '@/utils/date';
 
 type Filter = 'all' | 'unread' | 'document' | 'maintenance';
@@ -50,7 +51,11 @@ export function NotificationsListScreen() {
           <Pressable
             key={item.key}
             onPress={() => setFilter(item.key)}
-            style={[styles.filter, filter === item.key && styles.filterSelected]}
+            style={({ pressed }) => [
+              styles.filter,
+              filter === item.key && styles.filterSelected,
+              pressed && styles.pressed,
+            ]}
           >
             <Text
               style={[
@@ -65,7 +70,7 @@ export function NotificationsListScreen() {
       </View>
       <AppInput
         leftAccessory={
-          <Ionicons color={colors.textMuted} name="search-outline" size={20} />
+          <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
         }
         onChangeText={setQuery}
         placeholder="Rechercher une notification"
@@ -100,59 +105,75 @@ export function NotificationsListScreen() {
           title="Aucun résultat"
         />
       ) : (
-        visible.map((notification) => (
-          <AppCard
-            key={notification.id}
-            onPress={() => {
-              void markAsRead(notification.id);
-              navigation.navigate('NotificationDetails', {
-                notificationId: notification.id,
-              });
-            }}
-            style={styles.card}
-          >
-            <View
-              style={[
-                styles.icon,
-                notification.priority === 'critical'
-                  ? styles.iconCritical
-                  : notification.priority === 'high'
-                    ? styles.iconHigh
-                    : styles.iconNormal,
-              ]}
+        visible.map((notification) => {
+          let badgeLabel = 'Rappel';
+          let badgeVariant: BadgeVariant = 'info';
+          if (notification.priority === 'critical') {
+            badgeLabel = 'Urgent';
+            badgeVariant = 'danger';
+          } else if (notification.priority === 'high') {
+            badgeLabel = 'Important';
+            badgeVariant = 'warning';
+          }
+
+          return (
+            <AppCard
+              key={notification.id}
+              onPress={() => {
+                void markAsRead(notification.id);
+                navigation.navigate('NotificationDetails', {
+                  notificationId: notification.id,
+                });
+              }}
+              style={styles.card}
+              padding="medium"
             >
-              <Ionicons
-                color={
+              <View
+                style={[
+                  styles.icon,
                   notification.priority === 'critical'
-                    ? colors.danger
+                    ? styles.iconCritical
                     : notification.priority === 'high'
-                      ? colors.warning
-                      : colors.primary
-                }
-                name={
-                  notification.type === 'document'
-                    ? 'document-text-outline'
-                    : 'construct-outline'
-                }
-                size={24}
-              />
-            </View>
-            <View style={styles.copy}>
-              <View style={styles.titleRow}>
-                <Text style={styles.title}>{notification.title}</Text>
-                {notification.status === 'unread' ? (
-                  <View style={styles.unread} />
-                ) : null}
+                      ? styles.iconHigh
+                      : styles.iconNormal,
+                ]}
+              >
+                <Ionicons
+                  color={
+                    notification.priority === 'critical'
+                      ? colors.danger
+                      : notification.priority === 'high'
+                        ? colors.warning
+                        : colors.primary
+                  }
+                  name={
+                    notification.type === 'document'
+                      ? 'document-text-outline'
+                      : 'construct-outline'
+                  }
+                  size={22}
+                />
               </View>
-              <Text numberOfLines={2} style={styles.message}>
-                {notification.message}
-              </Text>
-              <Text style={styles.date}>
-                {formatDate(notification.scheduledDate)}
-              </Text>
-            </View>
-          </AppCard>
-        ))
+              <View style={styles.copy}>
+                <View style={styles.titleRow}>
+                  <Text numberOfLines={1} style={styles.title}>{notification.title}</Text>
+                  {notification.status === 'unread' ? (
+                    <View style={styles.unread} />
+                  ) : null}
+                </View>
+                <Text numberOfLines={2} style={styles.message}>
+                  {notification.message}
+                </Text>
+                <View style={styles.footerRow}>
+                  <Text style={styles.date}>
+                    {formatDate(notification.scheduledDate)}
+                  </Text>
+                  <Badge label={badgeLabel} variant={badgeVariant} />
+                </View>
+              </View>
+            </AppCard>
+          );
+        })
       )}
     </Screen>
   );
@@ -163,12 +184,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: 2,
   },
   filter: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -179,22 +201,27 @@ const styles = StyleSheet.create({
   filterText: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   filterTextSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
+  },
+  pressed: {
+    transform: [{ scale: 0.96 }],
   },
   card: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   icon: {
     alignItems: 'center',
-    borderRadius: radii.sm,
-    height: 48,
+    borderRadius: radii.round,
+    height: 44,
     justifyContent: 'center',
-    width: 48,
+    width: 44,
   },
   iconCritical: {
     backgroundColor: colors.dangerSoft,
@@ -207,7 +234,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   titleRow: {
     alignItems: 'center',
@@ -218,7 +245,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   unread: {
     backgroundColor: colors.primary,
@@ -230,6 +257,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     lineHeight: typography.lineHeights.small,
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xs,
   },
   date: {
     color: colors.textMuted,

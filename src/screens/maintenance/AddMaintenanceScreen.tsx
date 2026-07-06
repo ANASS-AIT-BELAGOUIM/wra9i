@@ -17,7 +17,11 @@ export function AddMaintenanceScreen({ navigation, route }: Props) {
   if (vehicles.length === 0) {
     return (
       <Screen>
-        <AppHeader onBack={() => navigation.goBack()} title="Ajouter un entretien" />
+        <AppHeader
+          onBack={() => navigation.goBack()}
+          title="Ajouter un entretien"
+          align="center"
+        />
         <StateView
           actionLabel="Ajouter un véhicule"
           description="Chaque entretien doit être rattaché à un véhicule."
@@ -30,7 +34,11 @@ export function AddMaintenanceScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Ajouter un entretien" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Ajouter un entretien"
+        align="center"
+      />
       <MaintenanceForm
         initialVehicleId={route.params?.vehicleId}
         onCancel={() => navigation.goBack()}

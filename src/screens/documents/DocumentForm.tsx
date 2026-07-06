@@ -6,6 +6,7 @@ import {
   AppButton,
   AppCard,
   AppInput,
+  AttachmentPlaceholder,
   DateInput,
   VehiclePicker,
 } from '@/components';
@@ -83,42 +84,52 @@ export function DocumentForm({
         value={vehicleId}
         vehicles={vehicles}
       />
-      <Text style={styles.label}>
-        Type de document <Text style={styles.required}>*</Text>
-      </Text>
-      <View style={styles.types}>
-        {documentTypes.map((option) => {
-          const selected = option === type;
-          return (
-            <Pressable
-              key={option}
-              onPress={() => setType(option)}
-              style={[styles.typeOption, selected && styles.typeOptionSelected]}
-            >
-              <Text
-                style={[styles.typeText, selected && styles.typeTextSelected]}
+      
+      <View style={styles.group}>
+        <Text style={styles.label}>
+          Type de document <Text style={styles.required}>*</Text>
+        </Text>
+        <View style={styles.types}>
+          {documentTypes.map((option) => {
+            const selected = option === type;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => setType(option)}
+                style={({ pressed }) => [
+                  styles.typeOption,
+                  selected && styles.typeOptionSelected,
+                  pressed && styles.pressed,
+                ]}
               >
-                {option}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text
+                  style={[styles.typeText, selected && styles.typeTextSelected]}
+                >
+                  {option}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {submitted && !type ? (
+          <Text style={styles.error}>Choisissez un type de document.</Text>
+        ) : null}
       </View>
-      {submitted && !type ? (
-        <Text style={styles.error}>Choisissez un type de document.</Text>
-      ) : null}
+
       <AppInput
         label="Numéro (optionnel)"
         onChangeText={setNumber}
         placeholder="Ex. POL-123456"
         value={number}
       />
+      
       <AppInput
         label="Émetteur (optionnel)"
         onChangeText={setIssuer}
-        placeholder="Ex. Assurance Maroc"
+        placeholder="Ex. AXA Assurance"
         value={issuer}
       />
+      
       <DateInput
         error={
           submitted && !expirationDate
@@ -130,51 +141,49 @@ export function DocumentForm({
         required
         value={expirationDate}
       />
+      
       {expirationDate ? (
-        <AppCard variant="flat">
-          <Text style={styles.status}>
+        <AppCard variant="flat" style={styles.statusPreview}>
+          <Ionicons color={colors.primary} name="information-circle" size={20} />
+          <Text style={styles.statusText}>
             Statut calculé automatiquement :{' '}
-            {getStatusLabel(getDocumentStatus(expirationDate))}
+            <Text style={styles.statusBold}>
+              {getStatusLabel(getDocumentStatus(expirationDate))}
+            </Text>
           </Text>
         </AppCard>
       ) : null}
+      
       <AppInput
         label="Notes (optionnel)"
         maxLength={500}
         multiline
         onChangeText={setNotes}
-        placeholder="Informations utiles"
+        placeholder="Informations utiles sur ce document"
         value={notes}
       />
-      <AppCard style={styles.pdf} variant="outlined">
-        <Ionicons color={colors.primary} name="document-outline" size={28} />
-        <View style={styles.pdfCopy}>
-          <Text style={styles.pdfTitle}>Repère PDF (optionnel)</Text>
-          <Text style={styles.pdfDescription}>
-            Le MVP conserve seulement un repère local, sans OCR ni cloud.
-          </Text>
-        </View>
+      
+      <AttachmentPlaceholder
+        label="Repère PDF (optionnel)"
+        description="Le MVP conserve seulement un repère local, sans OCR ni cloud."
+        placeholderValue="Document PDF à ajouter"
+        value={fileName}
+        onChange={setFileName}
+      />
+
+      <View style={styles.formActions}>
         <AppButton
-          fullWidth={false}
-          onPress={() =>
-            setFileName(fileName ? undefined : 'Document PDF à ajouter')
-          }
-          size="small"
-          title={fileName ? 'Retirer' : 'Ajouter'}
-          variant="outline"
+          loading={saving}
+          onPress={() => void submit()}
+          title={initial ? 'Enregistrer les modifications' : 'Ajouter le document'}
         />
-      </AppCard>
-      <AppButton
-        loading={saving}
-        onPress={() => void submit()}
-        title={initial ? 'Enregistrer les modifications' : 'Ajouter le document'}
-      />
-      <AppButton
-        disabled={saving}
-        onPress={onCancel}
-        title="Annuler"
-        variant="ghost"
-      />
+        <AppButton
+          disabled={saving}
+          onPress={onCancel}
+          title="Annuler"
+          variant="ghost"
+        />
+      </View>
     </View>
   );
 }
@@ -189,6 +198,9 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
   },
+  group: {
+    gap: spacing.sm,
+  },
   label: {
     color: colors.text,
     fontSize: typography.sizes.small,
@@ -201,12 +213,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: 2,
   },
   typeOption: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -217,35 +230,39 @@ const styles = StyleSheet.create({
   typeText: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   typeTextSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
+  },
+  pressed: {
+    transform: [{ scale: 0.96 }],
   },
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
   },
-  status: {
-    color: colors.text,
-    fontSize: typography.sizes.small,
-  },
-  pdf: {
-    alignItems: 'center',
+  statusPreview: {
     flexDirection: 'row',
-    gap: spacing.md,
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.primarySoft,
   },
-  pdfCopy: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  pdfTitle: {
+  statusText: {
     color: colors.text,
     fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
+    flex: 1,
   },
-  pdfDescription: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
+  statusBold: {
+    fontWeight: typography.weights.bold,
+    color: colors.primary,
+  },
+  formActions: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

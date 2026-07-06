@@ -99,31 +99,37 @@ export function MaintenanceForm({
         value={vehicleId}
         vehicles={vehicles}
       />
-      <Text style={styles.label}>
-        Type d’entretien <Text style={styles.required}>*</Text>
-      </Text>
-      <View style={styles.options}>
-        {maintenanceTypes.map((option) => {
-          const selected = option === type;
-          return (
-            <Pressable
-              key={option}
-              onPress={() => setType(option)}
-              style={[styles.option, selected && styles.optionSelected]}
-            >
-              <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                {option}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={styles.group}>
+        <Text style={styles.label}>
+          Type d’entretien <Text style={styles.required}>*</Text>
+        </Text>
+        <View style={styles.options}>
+          {maintenanceTypes.map((option) => {
+            const selected = option === type;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => setType(option)}
+                style={({ pressed }) => [
+                  styles.option,
+                  selected && styles.optionSelected,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                  {option}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {submitted && !type ? (
+          <Text style={styles.error}>Choisissez un type d’entretien.</Text>
+        ) : null}
       </View>
-      {submitted && !type ? (
-        <Text style={styles.error}>Choisissez un type d’entretien.</Text>
-      ) : null}
       <DateInput
         error={submitted && !date ? 'La date est obligatoire.' : undefined}
-        label="Date"
+        label="Date d'opération"
         onChange={setDate}
         required
         value={date}
@@ -135,6 +141,7 @@ export function MaintenanceForm({
           keyboardType="number-pad"
           label="Kilométrage (optionnel)"
           onChangeText={setMileage}
+          placeholder="Ex. 85000"
           value={mileage}
         />
         <AppInput
@@ -143,12 +150,14 @@ export function MaintenanceForm({
           keyboardType="decimal-pad"
           label="Coût en DH (optionnel)"
           onChangeText={setCost}
+          placeholder="Ex. 450"
           value={cost}
         />
       </View>
       <AppInput
         label="Garage (optionnel)"
         onChangeText={setGarage}
+        placeholder="Ex. Garage Riad"
         value={garage}
       />
       <DateInput
@@ -166,19 +175,22 @@ export function MaintenanceForm({
         maxLength={500}
         multiline
         onChangeText={setNotes}
+        placeholder="Détails de l'opération"
         value={notes}
       />
-      <AppButton
-        loading={saving}
-        onPress={() => void submit()}
-        title={initial ? 'Enregistrer les modifications' : 'Ajouter l’entretien'}
-      />
-      <AppButton
-        disabled={saving}
-        onPress={onCancel}
-        title="Annuler"
-        variant="ghost"
-      />
+      <View style={styles.formActions}>
+        <AppButton
+          loading={saving}
+          onPress={() => void submit()}
+          title={initial ? 'Enregistrer les modifications' : 'Ajouter l’entretien'}
+        />
+        <AppButton
+          disabled={saving}
+          onPress={onCancel}
+          title="Annuler"
+          variant="ghost"
+        />
+      </View>
     </View>
   );
 }
@@ -186,6 +198,9 @@ export function MaintenanceForm({
 const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
+  },
+  group: {
+    gap: spacing.sm,
   },
   label: {
     color: colors.text,
@@ -199,12 +214,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: 2,
   },
   option: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -212,17 +228,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
+  pressed: {
+    transform: [{ scale: 0.96 }],
+  },
   optionText: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   optionTextSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
   },
   row: {
     flexDirection: 'row',
@@ -230,5 +251,9 @@ const styles = StyleSheet.create({
   },
   half: {
     flex: 1,
+  },
+  formActions: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

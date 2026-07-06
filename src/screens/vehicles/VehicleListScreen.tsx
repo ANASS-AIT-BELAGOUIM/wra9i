@@ -76,7 +76,7 @@ export function VehicleListScreen() {
             accessibilityLabel="Ajouter un véhicule"
             accessibilityRole="button"
             onPress={() => navigation.navigate('ChooseVehicleType')}
-            style={styles.addButton}
+            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
             <Ionicons color={colors.white} name="add" size={24} />
           </Pressable>
@@ -102,7 +102,7 @@ export function VehicleListScreen() {
       ) : vehicles.length === 0 ? (
         <StateView
           actionLabel="Ajouter un véhicule"
-          description="Ajoutez votre première voiture, votre taxi ou votre camion."
+          description="Ajoutez votre premier véhicule pour organiser ses documents, entretiens et dépenses."
           icon="car-sport-outline"
           onAction={() => navigation.navigate('ChooseVehicleType')}
           title="Aucun véhicule"
@@ -111,7 +111,7 @@ export function VehicleListScreen() {
         <>
           <AppInput
             leftAccessory={
-              <Ionicons color={colors.textMuted} name="search-outline" size={20} />
+              <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
             }
             onChangeText={setQuery}
             placeholder="Rechercher un véhicule"
@@ -151,7 +151,7 @@ export function VehicleListScreen() {
                       <Ionicons
                         color={colors.primary}
                         name="car-sport-outline"
-                        size={26}
+                        size={24}
                       />
                     </View>
                     <View style={styles.vehicleCopy}>
@@ -164,16 +164,17 @@ export function VehicleListScreen() {
                     </View>
                     <Pressable
                       accessibilityLabel="Supprimer ce véhicule"
-                      hitSlop={8}
+                      hitSlop={12}
                       onPress={(event) => {
                         event.stopPropagation();
                         confirmDelete(vehicle);
                       }}
+                      style={({ pressed }) => [styles.deleteBtn, pressed && styles.deleteBtnPressed]}
                     >
                       <Ionicons
                         color={colors.danger}
                         name="trash-outline"
-                        size={21}
+                        size={18}
                       />
                     </Pressable>
                   </View>
@@ -205,13 +206,18 @@ const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radii.button,
+    borderRadius: radii.round,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
   },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.95 }],
+  },
   card: {
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   cardHeader: {
     alignItems: 'center',
@@ -222,25 +228,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primarySoft,
     borderRadius: radii.md,
-    height: 52,
+    height: 48,
     justifyContent: 'center',
-    width: 52,
+    width: 48,
   },
   vehicleCopy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   vehicleTitle: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
   vehicleMeta: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
   },
+  deleteBtn: {
+    padding: spacing.xs,
+    borderRadius: radii.round,
+    backgroundColor: colors.dangerSoft,
+  },
+  deleteBtnPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.96 }],
+  },
   metrics: {
-    borderTopColor: colors.border,
+    borderTopColor: 'rgba(13, 43, 69, 0.06)',
     borderTopWidth: 1,
     flexDirection: 'row',
     paddingTop: spacing.md,
@@ -248,11 +263,11 @@ const styles = StyleSheet.create({
   metric: {
     alignItems: 'center',
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   metricValue: {
     color: colors.text,
-    fontSize: typography.sizes.body,
+    fontSize: typography.sizes.small,
     fontWeight: typography.weights.bold,
   },
   metricLabel: {

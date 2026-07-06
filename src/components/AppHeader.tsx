@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, componentSizes, radii, spacing, typography } from '@/theme';
+import { colors, componentSizes, radii, shadows, spacing, typography } from '@/theme';
 
 type AppHeaderProps = {
   action?: ReactNode;
@@ -18,6 +18,7 @@ type AppHeaderProps = {
   onBack?: () => void;
   subtitle?: string;
   title: string;
+  align?: 'left' | 'center';
 };
 
 export function AppHeader({
@@ -27,7 +28,10 @@ export function AppHeader({
   onBack,
   subtitle,
   title,
+  align = 'left',
 }: AppHeaderProps) {
+  const isCentered = align === 'center';
+
   return (
     <View style={[styles.container, containerStyle]}>
       {onBack ? (
@@ -36,17 +40,27 @@ export function AppHeader({
           accessibilityRole="button"
           hitSlop={8}
           onPress={onBack}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.backButton,
+            isCentered && styles.backButtonAbsolute,
+            pressed && styles.pressed,
+          ]}
         >
-          <Ionicons color={colors.text} name="chevron-back" size={24} />
+          <Ionicons color={colors.text} name="chevron-back" size={22} />
         </Pressable>
       ) : null}
-      <View style={styles.copy}>
+      
+      <View style={[styles.copy, isCentered && styles.copyCentered, onBack && !isCentered && styles.copyPaddingLeft]}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Text style={[styles.title, isCentered && styles.titleCentered]}>{title}</Text>
+        {subtitle ? <Text style={[styles.subtitle, isCentered && styles.subtitleCentered]}>{subtitle}</Text> : null}
       </View>
-      {action ? <View style={styles.action}>{action}</View> : null}
+
+      {action ? (
+        <View style={[styles.action, isCentered && styles.actionAbsolute]}>
+          {action}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -57,23 +71,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     justifyContent: 'space-between',
+    minHeight: 56,
+    paddingVertical: spacing.xs,
   },
   backButton: {
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: radii.button,
+    borderRadius: radii.round,
     borderWidth: 1,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
+    ...shadows.soft,
+  },
+  backButtonAbsolute: {
+    position: 'absolute',
+    left: 0,
+    zIndex: 10,
   },
   pressed: {
     opacity: 0.7,
+    transform: [{ scale: 0.96 }],
   },
   copy: {
     flex: 1,
     gap: spacing.xs,
+  },
+  copyCentered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 56, // Avoid overlapping with absolute buttons
+  },
+  copyPaddingLeft: {
+    paddingLeft: spacing.xs,
   },
   eyebrow: {
     color: colors.primary,
@@ -88,13 +119,26 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold,
     lineHeight: typography.lineHeights.title,
   },
+  titleCentered: {
+    textAlign: 'center',
+    fontSize: typography.sizes.titleL,
+    lineHeight: typography.lineHeights.titleL,
+  },
   subtitle: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     lineHeight: typography.lineHeights.small,
   },
+  subtitleCentered: {
+    textAlign: 'center',
+  },
   action: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  actionAbsolute: {
+    position: 'absolute',
+    right: 0,
+    zIndex: 10,
   },
 });

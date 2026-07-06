@@ -34,7 +34,11 @@ export function ChoiceChips<T extends string>({
               accessibilityState={{ selected }}
               key={option}
               onPress={() => onChange(option)}
-              style={[styles.option, selected && styles.optionSelected]}
+              style={({ pressed }) => [
+                styles.option,
+                selected && styles.optionSelected,
+                pressed && styles.pressed,
+              ]}
             >
               <Text style={[styles.text, selected && styles.textSelected]}>
                 {option}
@@ -74,23 +78,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     justifyContent: 'center',
     minHeight: 44,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   optionSelected: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
+  pressed: {
+    transform: [{ scale: 0.96 }],
+  },
   text: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   textSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   error: {
     color: colors.danger,

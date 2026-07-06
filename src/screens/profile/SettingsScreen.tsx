@@ -57,11 +57,16 @@ export function SettingsScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Paramètres" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Paramètres"
+        align="center"
+      />
+      
       <Text style={styles.sectionTitle}>Application</Text>
-      <AppCard padding="none">
+      <AppCard padding="none" style={styles.groupCard}>
         <MenuRow
-          description="Statut et raccourci vers les réglages de l’appareil"
+          description="Statut des alertes et raccourci système"
           icon="notifications-outline"
           label="Notifications"
           onPress={() => void Linking.openSettings()}
@@ -69,7 +74,7 @@ export function SettingsScreen({ navigation }: Props) {
         />
         <Divider />
         <MenuRow
-          description="Données enregistrées uniquement sur cet appareil"
+          description="Données stockées hors ligne"
           icon="phone-portrait-outline"
           label="Stockage local"
           value="AsyncStorage"
@@ -97,14 +102,14 @@ export function SettingsScreen({ navigation }: Props) {
       </AppCard>
 
       <Text style={styles.sectionTitle}>Préférences</Text>
-      <AppCard padding="none">
+      <AppCard padding="none" style={styles.groupCard}>
         <MenuRow icon="language-outline" label="Langue" value="Français" />
         <Divider />
         <MenuRow icon="sunny-outline" label="Apparence" value="Clair" />
       </AppCard>
 
       <Text style={styles.sectionTitle}>Informations</Text>
-      <AppCard padding="none">
+      <AppCard padding="none" style={styles.groupCard}>
         <MenuRow
           icon="information-circle-outline"
           label="À propos"
@@ -119,7 +124,7 @@ export function SettingsScreen({ navigation }: Props) {
         />
         <Divider />
         <MenuRow
-          description="Contenu requis avant la bêta"
+          description="Contenu légal requis avant la bêta"
           icon="document-lock-outline"
           label="Confidentialité et conditions"
           value="À finaliser"
@@ -141,18 +146,25 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
     marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+    paddingLeft: spacing.xs,
+  },
+  groupCard: {
+    overflow: 'hidden',
   },
   divider: {
-    backgroundColor: colors.border,
-    height: 1,
-    marginLeft: spacing.xxl,
+    backgroundColor: 'rgba(13, 43, 69, 0.05)',
+    height: 1.5,
+    marginLeft: 68,
   },
   note: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    lineHeight: typography.lineHeights.small,
+    fontSize: typography.sizes.caption,
+    lineHeight: typography.lineHeights.caption,
     textAlign: 'center',
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
   },
 });

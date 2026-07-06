@@ -19,6 +19,7 @@ type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   scroll?: boolean;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle'>;
+  hasTabBar?: boolean;
 };
 
 export function Screen({
@@ -26,9 +27,17 @@ export function Screen({
   contentStyle,
   scroll = true,
   scrollProps,
+  hasTabBar = true, // By default, assume it might have tab bar, giving breathing room
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomInset = { paddingBottom: spacing.xl + insets.bottom };
+  
+  // Tab bar height is 68 + spacing.md (16) = 84.
+  // Add another spacing.xl (32) for padding above it.
+  const paddingBottomVal = hasTabBar 
+    ? 96 + insets.bottom 
+    : spacing.xl + insets.bottom;
+
+  const bottomInset = { paddingBottom: paddingBottomVal };
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
@@ -56,8 +65,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: spacing.md,
-    padding: spacing.md,
+    gap: spacing.mdLg, // 20px gap for premium layout
+    padding: spacing.mdLg, // 20px padding for screen margins
   },
   flex: {
     flex: 1,

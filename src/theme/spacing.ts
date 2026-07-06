@@ -13,8 +13,10 @@ export const spacing = {
 export const radii = {
   xs: 8,
   sm: 12,
-  button: 14,
+  input: 14,
+  button: 16,
   md: 16,
+  card: 20,
   lg: 20,
   xl: 24,
   round: 999,
@@ -22,7 +24,7 @@ export const radii = {
 
 export const componentSizes = {
   input: 52,
-  button: 52,
+  button: 54,
   buttonSmall: 44,
   buttonLarge: 58,
   iconButton: 44,

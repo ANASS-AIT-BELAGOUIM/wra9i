@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, Screen, StateView } from '@/components';
+import { AppButton, AppCard, AppHeader, Badge, Screen, StateView } from '@/components';
 import { useDocuments } from '@/context/DocumentContext';
 import { useVehicle } from '@/context/VehicleContext';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
+import type { BadgeVariant } from '@/components/Badge';
 import { formatDate, getDocumentStatus } from '@/utils/date';
 import { vehicleName } from '@/utils/vehicle';
 
@@ -34,6 +35,17 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
   const vehicle = vehicles.find((item) => item.id === document.vehicleId);
   const status = getDocumentStatus(document.expirationDate);
 
+  // Setup Badge properties
+  let badgeLabel = 'À jour';
+  let badgeVariant: BadgeVariant = 'success';
+  if (status === 'expired') {
+    badgeLabel = 'Expiré';
+    badgeVariant = 'danger';
+  } else if (status === 'expiringSoon') {
+    badgeLabel = 'Expire bientôt';
+    badgeVariant = 'warning';
+  }
+
   const confirmDelete = () => {
     Alert.alert(
       'Supprimer le document',
@@ -60,28 +72,38 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title={document.type} />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title={document.type}
+        align="center"
+      />
       <AppCard style={styles.hero}>
-        <Ionicons
-          color={
+        <View
+          style={[
+            styles.iconContainer,
             status === 'expired'
-              ? colors.danger
+              ? styles.iconExpired
               : status === 'expiringSoon'
-                ? colors.warning
-                : colors.success
-          }
-          name="document-text-outline"
-          size={46}
-        />
-        <Text style={styles.status}>
-          {status === 'expired'
-            ? 'Expiré'
-            : status === 'expiringSoon'
-              ? 'Expire bientôt'
-              : 'À jour'}
-        </Text>
+                ? styles.iconWarning
+                : styles.iconSuccess,
+          ]}
+        >
+          <Ionicons
+            color={
+              status === 'expired'
+                ? colors.danger
+                : status === 'expiringSoon'
+                  ? colors.warning
+                  : colors.success
+            }
+            name="document-text-outline"
+            size={40}
+          />
+        </View>
+        <Badge label={badgeLabel} variant={badgeVariant} style={styles.badge} />
       </AppCard>
-      <AppCard style={styles.details}>
+
+      <AppCard style={styles.details} padding="large">
         <Detail
           label="Véhicule"
           value={
@@ -95,28 +117,32 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
         <Detail label="Émetteur" value={document.issuer ?? 'Non renseigné'} />
         <Detail label="Notes" value={document.notes ?? 'Aucune note'} />
         <Detail
-          label="PDF"
+          label="Repère PDF"
           value={document.fileName ?? 'Aucun repère PDF'}
+          isLast
         />
       </AppCard>
-      <AppButton
-        onPress={() =>
-          navigation.navigate('EditDocument', { documentId: document.id })
-        }
-        title="Modifier le document"
-      />
-      <AppButton
-        onPress={confirmDelete}
-        title="Supprimer le document"
-        variant="danger"
-      />
+
+      <View style={styles.actions}>
+        <AppButton
+          onPress={() =>
+            navigation.navigate('EditDocument', { documentId: document.id })
+          }
+          title="Modifier le document"
+        />
+        <AppButton
+          onPress={confirmDelete}
+          title="Supprimer le document"
+          variant="danger"
+        />
+      </View>
     </Screen>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({ label, value, isLast = false }: { label: string; value: string; isLast?: boolean }) {
   return (
-    <View style={styles.detail}>
+    <View style={[styles.detail, isLast && styles.detailLast]}>
       <Text style={styles.label}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
     </View>
@@ -126,28 +152,55 @@ function Detail({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    borderRadius: radii.card,
+    paddingVertical: spacing.lg,
   },
-  status: {
-    color: colors.text,
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.bold,
+  iconContainer: {
+    alignItems: 'center',
+    borderRadius: radii.round,
+    height: 80,
+    justifyContent: 'center',
+    width: 80,
+  },
+  iconSuccess: {
+    backgroundColor: colors.successSoft,
+  },
+  iconWarning: {
+    backgroundColor: colors.warningSoft,
+  },
+  iconExpired: {
+    backgroundColor: colors.dangerSoft,
+  },
+  badge: {
+    alignSelf: 'center',
   },
   details: {
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   detail: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(13, 43, 69, 0.05)',
+    borderBottomWidth: 1.5,
     gap: spacing.xs,
     paddingBottom: spacing.md,
+  },
+  detailLast: {
+    borderBottomWidth: 0,
+    paddingBottom: 0,
   },
   label: {
     color: colors.textSecondary,
     fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.medium,
   },
   value: {
     color: colors.text,
     fontSize: typography.sizes.body,
+    fontWeight: typography.weights.semibold,
+  },
+  actions: {
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
 });

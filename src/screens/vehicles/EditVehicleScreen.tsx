@@ -30,7 +30,11 @@ export function EditVehicleScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Modifier le véhicule" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Modifier le véhicule"
+        align="center"
+      />
       <VehicleForm
         initial={vehicle}
         onCancel={() => navigation.goBack()}

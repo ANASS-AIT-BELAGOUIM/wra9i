@@ -7,6 +7,7 @@ import {
   AppCard,
   AppHeader,
   AppInput,
+  Badge,
   Screen,
   StateView,
 } from '@/components';
@@ -15,6 +16,7 @@ import { useVehicle } from '@/context/VehicleContext';
 import { colors, componentSizes, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import type { DocumentStatus } from '@/types/models';
+import type { BadgeVariant } from '@/components/Badge';
 import { formatDate, getDocumentStatus } from '@/utils/date';
 import { vehicleName } from '@/utils/vehicle';
 
@@ -61,7 +63,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
           <Pressable
             accessibilityLabel="Ajouter un document"
             onPress={() => navigation.navigate('AddDocument', { vehicleId })}
-            style={styles.addButton}
+            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
             <Ionicons color={colors.white} name="add" size={24} />
           </Pressable>
@@ -69,6 +71,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
         onBack={() => navigation.goBack()}
         subtitle={`${scopedDocuments.length} document${scopedDocuments.length > 1 ? 's' : ''}`}
         title="Documents"
+        align="center"
       />
       {loading ? (
         <StateView description="Chargement des documents." loading title="Chargement" />
@@ -83,7 +86,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
       ) : scopedDocuments.length === 0 ? (
         <StateView
           actionLabel="Ajouter un document"
-          description="Ajoutez une assurance, une carte grise ou une visite technique."
+          description="Ajoutez une assurance, une carte grise ou une visite technique pour commencer."
           icon="document-text-outline"
           onAction={() => navigation.navigate('AddDocument', { vehicleId })}
           title="Aucun document"
@@ -92,7 +95,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
         <>
           <AppInput
             leftAccessory={
-              <Ionicons color={colors.textMuted} name="search-outline" size={20} />
+              <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
             }
             onChangeText={setQuery}
             placeholder="Rechercher un document"
@@ -103,9 +106,10 @@ export function DocumentsListScreen({ navigation, route }: Props) {
               <Pressable
                 key={item.key}
                 onPress={() => setFilter(item.key)}
-                style={[
+                style={({ pressed }) => [
                   styles.filter,
                   filter === item.key && styles.filterSelected,
+                  pressed && styles.pressed,
                 ]}
               >
                 <Text
@@ -136,6 +140,18 @@ export function DocumentsListScreen({ navigation, route }: Props) {
               const vehicle = vehicles.find(
                 (item) => item.id === document.vehicleId,
               );
+
+              // Setup Badge properties
+              let badgeLabel = 'À jour';
+              let badgeVariant: BadgeVariant = 'success';
+              if (status === 'expired') {
+                badgeLabel = 'Expiré';
+                badgeVariant = 'danger';
+              } else if (status === 'expiringSoon') {
+                badgeLabel = 'Bientôt';
+                badgeVariant = 'warning';
+              }
+
               return (
                 <AppCard
                   key={document.id}
@@ -144,13 +160,13 @@ export function DocumentsListScreen({ navigation, route }: Props) {
                       documentId: document.id,
                     })
                   }
-                  style={styles.document}
+                  style={styles.documentCard}
                 >
                   <View style={[styles.icon, styles[`icon_${status}`]]}>
                     <Ionicons
                       color={getStatusColor(status)}
                       name="document-text-outline"
-                      size={25}
+                      size={22}
                     />
                   </View>
                   <View style={styles.copy}>
@@ -160,13 +176,11 @@ export function DocumentsListScreen({ navigation, route }: Props) {
                         ? vehicleName(vehicle.brand, vehicle.model)
                         : 'Véhicule supprimé'}
                     </Text>
-                    <Text style={styles.documentMeta}>
+                    <Text style={styles.expirationMeta}>
                       Échéance : {formatDate(document.expirationDate)}
                     </Text>
                   </View>
-                  <Text style={[styles.status, { color: getStatusColor(status) }]}>
-                    {getStatusLabel(status)}
-                  </Text>
+                  <Badge label={badgeLabel} variant={badgeVariant} />
                 </AppCard>
               );
             })
@@ -183,31 +197,30 @@ function getStatusColor(status: DocumentStatus) {
   return colors.success;
 }
 
-function getStatusLabel(status: DocumentStatus) {
-  if (status === 'expired') return 'Expiré';
-  if (status === 'expiringSoon') return 'Bientôt';
-  return 'À jour';
-}
-
 const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radii.button,
+    borderRadius: radii.round,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
+  },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.96 }],
   },
   filters: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   filter: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -218,22 +231,25 @@ const styles = StyleSheet.create({
   filterText: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   filterTextSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
-  document: {
+  documentCard: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.card,
   },
   icon: {
     alignItems: 'center',
-    borderRadius: radii.sm,
-    height: 48,
+    borderRadius: radii.round,
+    height: 44,
     justifyContent: 'center',
-    width: 48,
+    width: 44,
   },
   icon_upToDate: {
     backgroundColor: colors.successSoft,
@@ -246,19 +262,20 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   documentTitle: {
     color: colors.text,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   documentMeta: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
+    fontSize: typography.sizes.small,
   },
-  status: {
+  expirationMeta: {
+    color: colors.textMuted,
     fontSize: typography.sizes.caption,
-    fontWeight: typography.weights.bold,
+    marginTop: 2,
   },
 });

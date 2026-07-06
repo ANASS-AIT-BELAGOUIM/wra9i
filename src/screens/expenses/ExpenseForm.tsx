@@ -85,34 +85,40 @@ export function ExpenseForm({
         value={vehicleId}
         vehicles={vehicles}
       />
-      <Text style={styles.label}>
-        Catégorie <Text style={styles.required}>*</Text>
-      </Text>
-      <View style={styles.options}>
-        {categories.map((option) => {
-          const selected = option === category;
-          return (
-            <Pressable
-              key={option}
-              onPress={() => setCategory(option)}
-              style={[styles.option, selected && styles.optionSelected]}
-            >
-              <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                {option}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={styles.group}>
+        <Text style={styles.label}>
+          Catégorie <Text style={styles.required}>*</Text>
+        </Text>
+        <View style={styles.options}>
+          {categories.map((option) => {
+            const selected = option === category;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => setCategory(option)}
+                style={({ pressed }) => [
+                  styles.option,
+                  selected && styles.optionSelected,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                  {option}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {submitted && !category ? (
+          <Text style={styles.error}>Choisissez une catégorie.</Text>
+        ) : null}
       </View>
-      {submitted && !category ? (
-        <Text style={styles.error}>Choisissez une catégorie.</Text>
-      ) : null}
       <AppInput
         error={submitted && amountInvalid ? 'Saisissez un montant supérieur à zéro.' : undefined}
         keyboardType="decimal-pad"
         label="Montant (DH)"
         onChangeText={setAmount}
-        placeholder="0,00"
+        placeholder="0.00"
         required
         value={amount}
       />
@@ -127,6 +133,7 @@ export function ExpenseForm({
         label="Titre (optionnel)"
         maxLength={100}
         onChangeText={setTitle}
+        placeholder="Ex. Plein complet"
         value={title}
       />
       <AppInput
@@ -140,19 +147,22 @@ export function ExpenseForm({
         maxLength={500}
         multiline
         onChangeText={setNotes}
+        placeholder="Informations additionnelles"
         value={notes}
       />
-      <AppButton
-        loading={saving}
-        onPress={() => void submit()}
-        title={initial ? 'Enregistrer les modifications' : 'Ajouter la dépense'}
-      />
-      <AppButton
-        disabled={saving}
-        onPress={onCancel}
-        title="Annuler"
-        variant="ghost"
-      />
+      <View style={styles.formActions}>
+        <AppButton
+          loading={saving}
+          onPress={() => void submit()}
+          title={initial ? 'Enregistrer les modifications' : 'Ajouter la dépense'}
+        />
+        <AppButton
+          disabled={saving}
+          onPress={onCancel}
+          title="Annuler"
+          variant="ghost"
+        />
+      </View>
     </View>
   );
 }
@@ -160,6 +170,9 @@ export function ExpenseForm({
 const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
+  },
+  group: {
+    gap: spacing.sm,
   },
   label: {
     color: colors.text,
@@ -173,12 +186,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: 2,
   },
   option: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radii.round,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -186,16 +200,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
+  pressed: {
+    transform: [{ scale: 0.96 }],
+  },
   optionText: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   optionTextSelected: {
     color: colors.primary,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
+  },
+  formActions: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

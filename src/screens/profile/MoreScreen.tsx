@@ -16,7 +16,7 @@ export function MoreScreen() {
           Profil, réglages et informations utiles.
         </Text>
       </View>
-      <AppCard padding="none">
+      <AppCard padding="none" style={styles.card}>
         <MenuRow
           icon="person-outline"
           label="Profil"
@@ -58,7 +58,7 @@ function Divider() {
 const styles = StyleSheet.create({
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   title: {
     color: colors.text,
@@ -69,9 +69,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
   },
+  card: {
+    overflow: 'hidden',
+  },
   divider: {
-    backgroundColor: colors.border,
-    height: 1,
-    marginLeft: 76,
+    backgroundColor: 'rgba(13, 43, 69, 0.05)',
+    height: 1.5,
+    marginLeft: 68,
   },
 });

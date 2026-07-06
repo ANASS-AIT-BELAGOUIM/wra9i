@@ -31,7 +31,11 @@ export function EditExpenseScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Modifier la dépense" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Modifier la dépense"
+        align="center"
+      />
       <ExpenseForm
         initial={expense}
         onCancel={() => navigation.goBack()}

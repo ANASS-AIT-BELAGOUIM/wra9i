@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Linking, StyleSheet, Text } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Contact'>;
@@ -21,8 +21,12 @@ export function ContactScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Contact" />
-      <AppCard style={styles.card}>
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Contact"
+        align="center"
+      />
+      <AppCard style={styles.card} padding="large">
         <Text style={styles.title}>Besoin d’aide ?</Text>
         <Text style={styles.description}>
           Décrivez le problème rencontré sans joindre de données personnelles ou de
@@ -31,7 +35,7 @@ export function ContactScreen({ navigation }: Props) {
         <Text selectable style={styles.email}>
           {supportEmail}
         </Text>
-        <AppButton onPress={() => void openEmail()} title="Envoyer un e-mail" />
+        <AppButton onPress={() => void openEmail()} title="Envoyer un e-mail" style={styles.button} />
       </AppCard>
     </Screen>
   );
@@ -40,10 +44,11 @@ export function ContactScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.heading,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
   },
   description: {
@@ -54,6 +59,10 @@ const styles = StyleSheet.create({
   email: {
     color: colors.primary,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
+    marginVertical: spacing.xs,
+  },
+  button: {
+    marginTop: spacing.xs,
   },
 });

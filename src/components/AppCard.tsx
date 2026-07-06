@@ -12,7 +12,7 @@ import { colors, radii, shadows, spacing } from '@/theme';
 
 type AppCardProps = ViewProps & {
   onPress?: PressableProps['onPress'];
-  padding?: 'none' | 'small' | 'medium' | 'large';
+  padding?: 'none' | 'small' | 'medium' | 'large' | 'xlarge';
   style?: StyleProp<ViewStyle>;
   variant?: 'elevated' | 'outlined' | 'flat';
 };
@@ -50,14 +50,14 @@ export function AppCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radii.md,
+    borderRadius: radii.card,
   },
   elevated: {
     ...shadows.card,
   },
   outlined: {
     borderColor: colors.border,
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
   flat: {
     backgroundColor: colors.backgroundSubtle,
@@ -74,8 +74,11 @@ const styles = StyleSheet.create({
   padding_large: {
     padding: spacing.mdLg,
   },
+  padding_xlarge: {
+    padding: spacing.xl,
+  },
   pressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.995 }],
+    opacity: 0.92,
+    transform: [{ scale: 0.985 }],
   },
 });

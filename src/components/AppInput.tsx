@@ -83,7 +83,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
             multiline={multiline}
             onBlur={handleBlur}
             onFocus={handleFocus}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             ref={ref}
             style={[styles.input, multiline && styles.multilineInput, style]}
             {...props}
@@ -119,23 +119,25 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    borderWidth: 1,
+    backgroundColor: colors.backgroundSubtle,
+    borderColor: colors.transparent,
+    borderRadius: radii.input,
+    borderWidth: 1.5,
     flexDirection: 'row',
     minHeight: componentSizes.input,
     paddingHorizontal: spacing.md,
   },
   inputFocused: {
+    backgroundColor: colors.surface,
     borderColor: colors.primary,
-    borderWidth: 1.5,
   },
   inputError: {
     borderColor: colors.danger,
+    backgroundColor: colors.surface,
   },
   inputDisabled: {
-    backgroundColor: colors.backgroundSubtle,
+    backgroundColor: colors.border,
+    opacity: 0.6,
   },
   multilineContainer: {
     alignItems: 'flex-start',
@@ -154,7 +156,8 @@ const styles = StyleSheet.create({
   accessory: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 24,
+    marginRight: spacing.sm,
+    minWidth: 20,
   },
   error: {
     color: colors.danger,

@@ -33,7 +33,11 @@ export function EditMaintenanceScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Modifier l’entretien" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Modifier l’entretien"
+        align="center"
+      />
       <MaintenanceForm
         initial={record}
         onCancel={() => navigation.goBack()}

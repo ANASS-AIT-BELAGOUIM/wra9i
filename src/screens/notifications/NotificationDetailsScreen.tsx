@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, Screen, StateView } from '@/components';
+import { AppButton, AppCard, AppHeader, Badge, Screen, StateView } from '@/components';
 import { useNotifications } from '@/context/NotificationContext';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
+import type { BadgeVariant } from '@/components/Badge';
 import { formatDate } from '@/utils/date';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NotificationDetails'>;
@@ -39,42 +40,68 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
     );
   }
 
+  // Setup priority label & badge variant
+  let badgeLabel = 'Priorité normale';
+  let badgeVariant: BadgeVariant = 'info';
+  if (notification.priority === 'critical') {
+    badgeLabel = 'Priorité critique';
+    badgeVariant = 'danger';
+  } else if (notification.priority === 'high') {
+    badgeLabel = 'Priorité haute';
+    badgeVariant = 'warning';
+  }
+
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Détail du rappel" />
-      <AppCard style={styles.hero}>
-        <Ionicons
-          color={
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Détail du rappel"
+        align="center"
+      />
+      <AppCard style={styles.hero} padding="large">
+        <View
+          style={[
+            styles.iconContainer,
             notification.priority === 'critical'
-              ? colors.danger
+              ? styles.iconCritical
               : notification.priority === 'high'
-                ? colors.warning
-                : colors.primary
-          }
-          name={
-            notification.type === 'document'
-              ? 'document-text-outline'
-              : 'construct-outline'
-          }
-          size={46}
-        />
+                ? styles.iconHigh
+                : styles.iconNormal,
+          ]}
+        >
+          <Ionicons
+            color={
+              notification.priority === 'critical'
+                ? colors.danger
+                : notification.priority === 'high'
+                  ? colors.warning
+                  : colors.primary
+            }
+            name={
+              notification.type === 'document'
+                ? 'document-text-outline'
+                : 'construct-outline'
+            }
+            size={40}
+          />
+        </View>
         <Text style={styles.title}>{notification.title}</Text>
         <Text style={styles.message}>{notification.message}</Text>
       </AppCard>
-      <AppCard style={styles.details}>
-        <Text style={styles.label}>Échéance</Text>
-        <Text style={styles.value}>
-          {formatDate(notification.scheduledDate)}
-        </Text>
-        <Text style={styles.label}>Priorité</Text>
-        <Text style={styles.value}>
-          {notification.priority === 'critical'
-            ? 'Critique'
-            : notification.priority === 'high'
-              ? 'Haute'
-              : 'Normale'}
-        </Text>
+
+      <AppCard style={styles.details} padding="large">
+        <View style={styles.detailRow}>
+          <Text style={styles.label}>Date d'échéance</Text>
+          <Text style={styles.value}>
+            {formatDate(notification.scheduledDate)}
+          </Text>
+        </View>
+        <View style={[styles.detailRow, styles.lastRow]}>
+          <Text style={styles.label}>Niveau d'alerte</Text>
+          <Badge label={badgeLabel} variant={badgeVariant} style={styles.badge} />
+        </View>
       </AppCard>
+
       <AppButton
         onPress={() =>
           notification.type === 'document'
@@ -99,10 +126,28 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     gap: spacing.md,
+    borderRadius: radii.card,
+  },
+  iconContainer: {
+    alignItems: 'center',
+    borderRadius: radii.round,
+    height: 80,
+    justifyContent: 'center',
+    width: 80,
+    marginBottom: spacing.xs,
+  },
+  iconCritical: {
+    backgroundColor: colors.dangerSoft,
+  },
+  iconHigh: {
+    backgroundColor: colors.warningSoft,
+  },
+  iconNormal: {
+    backgroundColor: colors.primarySoft,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.heading,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },
@@ -113,15 +158,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   details: {
-    gap: spacing.sm,
+    gap: spacing.md,
+    borderRadius: radii.card,
+  },
+  detailRow: {
+    borderBottomWidth: 1.5,
+    borderBottomColor: 'rgba(13, 43, 69, 0.05)',
+    paddingBottom: spacing.md,
+    gap: spacing.xs,
+  },
+  lastRow: {
+    borderBottomWidth: 0,
+    paddingBottom: 0,
   },
   label: {
     color: colors.textSecondary,
     fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.medium,
   },
   value: {
     color: colors.text,
     fontSize: typography.sizes.body,
-    marginBottom: spacing.sm,
+    fontWeight: typography.weights.semibold,
+  },
+  badge: {
+    marginTop: 2,
   },
 });

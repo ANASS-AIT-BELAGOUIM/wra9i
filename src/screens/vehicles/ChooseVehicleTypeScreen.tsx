@@ -36,8 +36,9 @@ export function ChooseVehicleTypeScreen() {
     <Screen>
       <AppHeader
         onBack={() => navigation.goBack()}
-        subtitle="Choisissez une catégorie prise en charge par le MVP."
+        subtitle="Choisissez une catégorie prise en charge."
         title="Type de véhicule"
+        align="center"
       />
       {options.map((option) => (
         <AppCard
@@ -48,13 +49,13 @@ export function ChooseVehicleTypeScreen() {
           style={styles.option}
         >
           <View style={styles.icon}>
-            <Ionicons color={colors.primary} name={option.icon} size={30} />
+            <Ionicons color={colors.primary} name={option.icon} size={26} />
           </View>
           <View style={styles.copy}>
             <Text style={styles.title}>{vehicleTypeLabels[option.type]}</Text>
             <Text style={styles.description}>{option.description}</Text>
           </View>
-          <Ionicons color={colors.textMuted} name="chevron-forward" size={22} />
+          <Ionicons color={colors.textDisabled} name="chevron-forward" size={18} />
         </AppCard>
       ))}
     </Screen>
@@ -66,23 +67,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    borderRadius: radii.card,
+    padding: spacing.md,
   },
   icon: {
     alignItems: 'center',
     backgroundColor: colors.primarySoft,
-    borderRadius: radii.md,
-    height: 56,
+    borderRadius: radii.round,
+    height: 52,
     justifyContent: 'center',
-    width: 56,
+    width: 52,
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.semibold,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
   },
   description: {
     color: colors.textSecondary,

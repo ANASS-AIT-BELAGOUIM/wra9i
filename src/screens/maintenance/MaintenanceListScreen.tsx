@@ -74,7 +74,7 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
           <Pressable
             accessibilityLabel="Ajouter un entretien"
             onPress={() => navigation.navigate('AddMaintenance', { vehicleId })}
-            style={styles.addButton}
+            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
             <Ionicons color={colors.white} name="add" size={24} />
           </Pressable>
@@ -82,6 +82,7 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
         onBack={() => navigation.goBack()}
         subtitle={`${scopedRecords.length} opération${scopedRecords.length > 1 ? 's' : ''}`}
         title="Entretiens"
+        align="center"
       />
       {loading ? (
         <StateView description="Chargement des entretiens." loading title="Chargement" />
@@ -96,7 +97,7 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
       ) : scopedRecords.length === 0 ? (
         <StateView
           actionLabel="Ajouter un entretien"
-          description="Enregistrez votre première opération de maintenance."
+          description="Enregistrez votre première opération de maintenance pour commencer."
           icon="construct-outline"
           onAction={() => navigation.navigate('AddMaintenance', { vehicleId })}
           title="Aucun entretien"
@@ -105,7 +106,7 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
         <>
           <AppInput
             leftAccessory={
-              <Ionicons color={colors.textMuted} name="search-outline" size={20} />
+              <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
             }
             onChangeText={setQuery}
             placeholder="Rechercher un entretien"
@@ -124,40 +125,44 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
                 (item) => item.id === record.vehicleId,
               );
               return (
-                <AppCard key={record.id} style={styles.card}>
-              <View style={styles.icon}>
-                <Ionicons color={colors.secondary} name="construct-outline" size={24} />
-              </View>
-              <View style={styles.copy}>
-                <Text style={styles.title}>{record.type}</Text>
-                <Text style={styles.meta}>
-                  {vehicle
-                    ? vehicleName(vehicle.brand, vehicle.model)
-                    : 'Véhicule introuvable'}
-                </Text>
-                <Text style={styles.meta}>
-                  {formatDate(record.date)}
-                  {record.cost !== undefined ? ` · ${record.cost.toFixed(2)} DH` : ''}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityLabel="Modifier l’entretien"
-                hitSlop={8}
-                onPress={() =>
-                  navigation.navigate('EditMaintenance', {
-                    maintenanceId: record.id,
-                  })
-                }
-              >
-                <Ionicons color={colors.primary} name="create-outline" size={21} />
-              </Pressable>
-              <Pressable
-                accessibilityLabel="Supprimer l’entretien"
-                hitSlop={8}
-                onPress={() => confirmDelete(record.id)}
-              >
-                <Ionicons color={colors.danger} name="trash-outline" size={21} />
-              </Pressable>
+                <AppCard key={record.id} style={styles.card} padding="medium">
+                  <View style={styles.icon}>
+                    <Ionicons color={colors.secondary} name="construct-outline" size={22} />
+                  </View>
+                  <View style={styles.copy}>
+                    <Text style={styles.title}>{record.type}</Text>
+                    <Text style={styles.meta}>
+                      {vehicle
+                        ? vehicleName(vehicle.brand, vehicle.model)
+                        : 'Véhicule introuvable'}
+                    </Text>
+                    <Text style={styles.subMeta}>
+                      {formatDate(record.date)}
+                      {record.cost !== undefined ? ` · ${record.cost.toFixed(0)} DH` : ''}
+                    </Text>
+                  </View>
+                  <View style={styles.actions}>
+                    <Pressable
+                      accessibilityLabel="Modifier l’entretien"
+                      hitSlop={8}
+                      onPress={() =>
+                        navigation.navigate('EditMaintenance', {
+                          maintenanceId: record.id,
+                        })
+                      }
+                      style={({ pressed }) => [styles.actionBtn, styles.editBtn, pressed && styles.actionPressed]}
+                    >
+                      <Ionicons color={colors.primary} name="create-outline" size={18} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityLabel="Supprimer l’entretien"
+                      hitSlop={8}
+                      onPress={() => confirmDelete(record.id)}
+                      style={({ pressed }) => [styles.actionBtn, styles.deleteBtn, pressed && styles.actionPressed]}
+                    >
+                      <Ionicons color={colors.danger} name="trash-outline" size={18} />
+                    </Pressable>
+                  </View>
                 </AppCard>
               );
             })
@@ -172,35 +177,66 @@ const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radii.button,
+    borderRadius: radii.round,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
+  },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.96 }],
   },
   card: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   icon: {
     alignItems: 'center',
     backgroundColor: colors.secondarySoft,
-    borderRadius: radii.sm,
-    height: 48,
+    borderRadius: radii.round,
+    height: 44,
     justifyContent: 'center',
-    width: 48,
+    width: 44,
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   title: {
     color: colors.text,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   meta: {
     color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+  },
+  subMeta: {
+    color: colors.textMuted,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  actionBtn: {
+    height: 36,
+    width: 36,
+    borderRadius: radii.round,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editBtn: {
+    backgroundColor: colors.primarySoft,
+  },
+  deleteBtn: {
+    backgroundColor: colors.dangerSoft,
+  },
+  actionPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.95 }],
   },
 });

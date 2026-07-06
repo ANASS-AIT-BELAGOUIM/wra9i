@@ -7,7 +7,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'DocumentAdded'>;
 
 export function DocumentAddedScreen({ navigation, route }: Props) {
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <StateView
         actionLabel="Voir le document"
         description="Son statut et ses rappels sont calculés automatiquement."

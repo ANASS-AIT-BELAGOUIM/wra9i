@@ -10,6 +10,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { colors, componentSizes, radii, spacing, typography } from '@/theme';
 
@@ -46,27 +47,23 @@ export function AppButton({
   const isLightVariant = variant === 'outline' || variant === 'ghost';
   const indicatorColor = isLightVariant ? colors.primary : colors.white;
 
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityRole="button"
-      accessibilityState={{ busy: loading, disabled: isDisabled }}
-      disabled={isDisabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        styles[variant],
-        styles[`size_${size}`],
-        fullWidth && styles.fullWidth,
-        pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
-        style,
-      ]}
-    >
+  // Define gradients
+  const getGradientColors = (): readonly [string, string, ...string[]] | null => {
+    if (isDisabled) return null;
+    if (variant === 'primary') return [colors.primaryGradientStart, colors.primaryGradientEnd];
+    if (variant === 'secondary') return [colors.secondary, colors.secondaryDark];
+    if (variant === 'danger') return [colors.danger, '#C53030']; // Darker shade of red
+    return null;
+  };
+
+  const gradientColors = getGradientColors();
+
+  const renderContent = () => (
+    <View style={styles.content}>
       {loading ? (
         <ActivityIndicator color={indicatorColor} />
       ) : (
-        <View style={styles.content}>
+        <>
           {leftIcon}
           <Text
             style={[
@@ -79,7 +76,39 @@ export function AppButton({
             {title}
           </Text>
           {rightIcon}
-        </View>
+        </>
+      )}
+    </View>
+  );
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityRole="button"
+      accessibilityState={{ busy: loading, disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        fullWidth && styles.fullWidth,
+        pressed && !isDisabled && styles.pressed,
+        isDisabled && styles.disabled,
+        !gradientColors && styles[variant],
+        styles[`size_${size}`],
+        style,
+      ]}
+    >
+      {gradientColors ? (
+        <LinearGradient
+          colors={gradientColors}
+          end={{ x: 1, y: 1 }}
+          start={{ x: 0, y: 0 }}
+          style={[styles.gradient, styles[`size_${size}`]]}
+        >
+          {renderContent()}
+        </LinearGradient>
+      ) : (
+        renderContent()
       )}
     </Pressable>
   );
@@ -90,7 +119,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radii.button,
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
+    overflow: 'hidden',
+  },
+  gradient: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
   },
   fullWidth: {
     width: '100%',
@@ -104,7 +138,7 @@ const styles = StyleSheet.create({
   outline: {
     backgroundColor: colors.surface,
     borderColor: colors.primary,
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
   ghost: {
     backgroundColor: colors.primarySoft,
@@ -118,14 +152,15 @@ const styles = StyleSheet.create({
   },
   size_medium: {
     minHeight: componentSizes.button,
+    paddingHorizontal: spacing.lg,
   },
   size_large: {
     minHeight: componentSizes.buttonLarge,
     paddingHorizontal: spacing.xl,
   },
   pressed: {
-    opacity: 0.86,
-    transform: [{ scale: 0.99 }],
+    opacity: 0.9,
+    transform: [{ scale: 0.97 }],
   },
   disabled: {
     opacity: 0.5,
@@ -145,6 +180,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   smallLabel: {
-    fontSize: typography.sizes.body,
+    fontSize: typography.sizes.small,
   },
 });

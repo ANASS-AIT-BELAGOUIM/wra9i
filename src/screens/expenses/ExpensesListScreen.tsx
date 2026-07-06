@@ -47,6 +47,7 @@ export function ExpensesListScreen({ navigation, route }: Props) {
           new Date(right.date).getTime() - new Date(left.date).getTime(),
       );
   }, [query, scopedRecords, vehicles]);
+  
   const total = scopedRecords.reduce(
     (sum, expense) => sum + expense.amount,
     0,
@@ -77,14 +78,15 @@ export function ExpensesListScreen({ navigation, route }: Props) {
           <Pressable
             accessibilityLabel="Ajouter une dépense"
             onPress={() => navigation.navigate('AddExpense', { vehicleId })}
-            style={styles.addButton}
+            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
             <Ionicons color={colors.white} name="add" size={24} />
           </Pressable>
         }
         onBack={() => navigation.goBack()}
-        subtitle={`Total : ${total.toFixed(2)} DH`}
+        subtitle={`Total : ${total.toFixed(0)} DH`}
         title="Dépenses"
+        align="center"
       />
       {loading ? (
         <StateView description="Chargement des dépenses." loading title="Chargement" />
@@ -99,7 +101,7 @@ export function ExpensesListScreen({ navigation, route }: Props) {
       ) : scopedRecords.length === 0 ? (
         <StateView
           actionLabel="Ajouter une dépense"
-          description="Enregistrez votre première dépense véhicule."
+          description="Enregistrez votre première dépense véhicule pour commencer."
           icon="wallet-outline"
           onAction={() => navigation.navigate('AddExpense', { vehicleId })}
           title="Aucune dépense"
@@ -108,7 +110,7 @@ export function ExpensesListScreen({ navigation, route }: Props) {
         <>
           <AppInput
             leftAccessory={
-              <Ionicons color={colors.textMuted} name="search-outline" size={20} />
+              <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
             }
             onChangeText={setQuery}
             placeholder="Rechercher une dépense"
@@ -127,38 +129,44 @@ export function ExpensesListScreen({ navigation, route }: Props) {
                 (item) => item.id === expense.vehicleId,
               );
               return (
-                <AppCard key={expense.id} style={styles.card}>
-              <View style={styles.icon}>
-                <Ionicons color={colors.warning} name="wallet-outline" size={24} />
-              </View>
-              <View style={styles.copy}>
-                <Text style={styles.title}>
-                  {expense.title || expense.category}
-                </Text>
-                <Text style={styles.meta}>
-                  {vehicle
-                    ? vehicleName(vehicle.brand, vehicle.model)
-                    : 'Véhicule introuvable'}
-                </Text>
-                <Text style={styles.meta}>{formatDate(expense.date)}</Text>
-              </View>
-              <Text style={styles.amount}>{expense.amount.toFixed(2)} DH</Text>
-              <Pressable
-                accessibilityLabel="Modifier la dépense"
-                hitSlop={8}
-                onPress={() =>
-                  navigation.navigate('EditExpense', { expenseId: expense.id })
-                }
-              >
-                <Ionicons color={colors.primary} name="create-outline" size={21} />
-              </Pressable>
-              <Pressable
-                accessibilityLabel="Supprimer la dépense"
-                hitSlop={8}
-                onPress={() => confirmDelete(expense.id)}
-              >
-                <Ionicons color={colors.danger} name="trash-outline" size={21} />
-              </Pressable>
+                <AppCard key={expense.id} style={styles.card} padding="medium">
+                  <View style={styles.icon}>
+                    <Ionicons color={colors.warning} name="wallet-outline" size={22} />
+                  </View>
+                  <View style={styles.copy}>
+                    <Text style={styles.title}>
+                      {expense.title || expense.category}
+                    </Text>
+                    <Text style={styles.meta}>
+                      {vehicle
+                        ? vehicleName(vehicle.brand, vehicle.model)
+                        : 'Véhicule introuvable'}
+                    </Text>
+                    <Text style={styles.subMeta}>{formatDate(expense.date)}</Text>
+                  </View>
+                  <View style={styles.rightSection}>
+                    <Text style={styles.amount}>{expense.amount.toFixed(0)} DH</Text>
+                    <View style={styles.actions}>
+                      <Pressable
+                        accessibilityLabel="Modifier la dépense"
+                        hitSlop={8}
+                        onPress={() =>
+                          navigation.navigate('EditExpense', { expenseId: expense.id })
+                        }
+                        style={({ pressed }) => [styles.actionBtn, styles.editBtn, pressed && styles.actionPressed]}
+                      >
+                        <Ionicons color={colors.primary} name="create-outline" size={16} />
+                      </Pressable>
+                      <Pressable
+                        accessibilityLabel="Supprimer la dépense"
+                        hitSlop={8}
+                        onPress={() => confirmDelete(expense.id)}
+                        style={({ pressed }) => [styles.actionBtn, styles.deleteBtn, pressed && styles.actionPressed]}
+                      >
+                        <Ionicons color={colors.danger} name="trash-outline" size={16} />
+                      </Pressable>
+                    </View>
+                  </View>
                 </AppCard>
               );
             })
@@ -173,40 +181,75 @@ const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radii.button,
+    borderRadius: radii.round,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
+  },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.96 }],
   },
   card: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   icon: {
     alignItems: 'center',
     backgroundColor: colors.warningSoft,
-    borderRadius: radii.sm,
-    height: 48,
+    borderRadius: radii.round,
+    height: 44,
     justifyContent: 'center',
-    width: 48,
+    width: 44,
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   title: {
     color: colors.text,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   meta: {
     color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+  },
+  subMeta: {
+    color: colors.textMuted,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
+  },
+  rightSection: {
+    alignItems: 'flex-end',
+    gap: spacing.xs,
   },
   amount: {
     color: colors.text,
-    fontSize: typography.sizes.small,
+    fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  actionBtn: {
+    height: 30,
+    width: 30,
+    borderRadius: radii.round,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editBtn: {
+    backgroundColor: colors.primarySoft,
+  },
+  deleteBtn: {
+    backgroundColor: colors.dangerSoft,
+  },
+  actionPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.95 }],
   },
 });

@@ -101,10 +101,11 @@ export function VehicleForm({
 
   return (
     <View style={styles.form}>
-      <AppCard variant="outlined">
-        <Text style={styles.typeLabel}>Type de véhicule</Text>
+      <AppCard variant="outlined" style={styles.typeCard}>
+        <Text style={styles.typeLabel}>Catégorie de véhicule</Text>
         <Text style={styles.typeValue}>{vehicleTypeLabels[type]}</Text>
       </AppCard>
+
       <AppInput
         error={submitted && !brand.trim() ? 'La marque est obligatoire.' : undefined}
         label="Marque"
@@ -139,7 +140,7 @@ export function VehicleForm({
           containerStyle={styles.half}
           error={submitted && yearInvalid ? 'Année invalide.' : undefined}
           keyboardType="number-pad"
-          label="Année (optionnel)"
+          label="Année"
           maxLength={4}
           onChangeText={setYear}
           placeholder="2022"
@@ -147,7 +148,7 @@ export function VehicleForm({
         />
         <AppInput
           containerStyle={styles.half}
-          label="Carburant (optionnel)"
+          label="Carburant"
           onChangeText={setFuelType}
           placeholder="Diesel"
           value={fuelType}
@@ -156,20 +157,21 @@ export function VehicleForm({
       <AppInput
         error={submitted && mileageInvalid ? 'Le kilométrage doit être positif.' : undefined}
         keyboardType="number-pad"
-        label="Kilométrage (optionnel)"
+        label="Kilométrage"
         onChangeText={setCurrentMileage}
         placeholder="85000"
         value={currentMileage}
       />
       <AppInput
-        label="Notes (optionnel)"
+        label="Notes"
         maxLength={500}
         multiline
         onChangeText={setNotes}
         placeholder="Informations utiles sur ce véhicule"
         value={notes}
       />
-      <AppCard style={styles.photoCard} variant="outlined">
+
+      <AppCard style={[styles.photoCard, !photo && styles.photoCardDashed]} variant="outlined">
         {photo ? (
           <Image resizeMode="cover" source={{ uri: photo }} style={styles.photo} />
         ) : (
@@ -179,19 +181,23 @@ export function VehicleForm({
           onPress={() => void pickPhoto()}
           title={photo ? 'Changer la photo' : 'Ajouter une photo'}
           variant="outline"
+          size="small"
         />
       </AppCard>
-      <AppButton
-        loading={saving}
-        onPress={() => void submit()}
-        title={initial ? 'Enregistrer les modifications' : 'Ajouter le véhicule'}
-      />
-      <AppButton
-        disabled={saving}
-        onPress={onCancel}
-        title="Annuler"
-        variant="ghost"
-      />
+
+      <View style={styles.formActions}>
+        <AppButton
+          loading={saving}
+          onPress={() => void submit()}
+          title={initial ? 'Enregistrer les modifications' : 'Ajouter le véhicule'}
+        />
+        <AppButton
+          disabled={saving}
+          onPress={onCancel}
+          title="Annuler"
+          variant="ghost"
+        />
+      </View>
     </View>
   );
 }
@@ -200,15 +206,21 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
   },
+  typeCard: {
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.backgroundSubtle,
+    borderColor: 'rgba(13, 43, 69, 0.05)',
+  },
   typeLabel: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.small,
+    fontSize: typography.sizes.caption,
   },
   typeValue: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.body,
     fontWeight: typography.weights.semibold,
-    marginTop: spacing.xs,
+    marginTop: 2,
   },
   row: {
     flexDirection: 'row',
@@ -219,6 +231,15 @@ const styles = StyleSheet.create({
   },
   photoCard: {
     gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoCardDashed: {
+    borderStyle: 'dashed',
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.backgroundSubtle,
   },
   photo: {
     borderRadius: radii.sm,
@@ -229,5 +250,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     textAlign: 'center',
+  },
+  formActions: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

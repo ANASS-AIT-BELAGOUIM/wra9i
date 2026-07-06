@@ -38,7 +38,7 @@ export function DateInput({
       </Text>
       {Platform.OS === 'web' ? (
         <View style={[styles.field, error && styles.invalid]}>
-          <Ionicons color={colors.textMuted} name="calendar-outline" size={20} />
+          <Ionicons color={colors.textSecondary} name="calendar-outline" size={20} style={styles.icon} />
           {createElement('input', {
             'aria-label': label,
             onChange: (event: { target: { value: string } }) =>
@@ -60,9 +60,14 @@ export function DateInput({
         <>
           <Pressable
             onPress={() => setVisible(true)}
-            style={[styles.field, error && styles.invalid]}
+            style={({ pressed }) => [
+              styles.field,
+              error && styles.invalid,
+              visible && styles.focused,
+              pressed && styles.pressed,
+            ]}
           >
-            <Ionicons color={colors.textMuted} name="calendar-outline" size={20} />
+            <Ionicons color={colors.textSecondary} name="calendar-outline" size={20} style={styles.icon} />
             <Text style={value ? styles.value : styles.placeholder}>
               {value ? formatDate(value) : 'Sélectionner une date'}
             </Text>
@@ -80,6 +85,7 @@ export function DateInput({
               onPress={() => setVisible(false)}
               title="Valider la date"
               variant="outline"
+              style={styles.iosSubmitBtn}
             />
           ) : null}
         </>
@@ -103,31 +109,45 @@ const styles = StyleSheet.create({
   },
   field: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    borderWidth: 1,
+    backgroundColor: colors.backgroundSubtle,
+    borderColor: colors.transparent,
+    borderRadius: radii.input,
+    borderWidth: 1.5,
     flexDirection: 'row',
     minHeight: 52,
     paddingHorizontal: spacing.md,
   },
   invalid: {
     borderColor: colors.danger,
+    backgroundColor: colors.surface,
+  },
+  focused: {
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+  icon: {
+    marginRight: spacing.sm,
   },
   value: {
     color: colors.text,
     flex: 1,
     fontSize: typography.sizes.body,
-    padding: spacing.mdSm,
+    paddingVertical: spacing.mdSm,
   },
   placeholder: {
-    color: colors.textMuted,
+    color: colors.textSecondary,
     flex: 1,
     fontSize: typography.sizes.body,
-    padding: spacing.mdSm,
+    paddingVertical: spacing.mdSm,
   },
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,
+  },
+  iosSubmitBtn: {
+    marginTop: spacing.sm,
   },
 });

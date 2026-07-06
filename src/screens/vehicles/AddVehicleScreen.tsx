@@ -14,7 +14,11 @@ export function AddVehicleScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Ajouter un véhicule" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Ajouter un véhicule"
+        align="center"
+      />
       <VehicleForm
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {

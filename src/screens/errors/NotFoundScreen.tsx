@@ -7,7 +7,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'NotFound'>;
 
 export function NotFoundScreen({ navigation }: Props) {
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <StateView
         actionLabel="Retour au tableau de bord"
         description="La page demandée n’existe pas ou n’est plus disponible."

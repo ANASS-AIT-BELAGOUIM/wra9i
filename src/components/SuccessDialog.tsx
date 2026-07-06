@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from './AppButton';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
@@ -39,7 +39,7 @@ export function SuccessDialog({
             {title}
           </Text>
           <Text style={styles.description}>{description}</Text>
-          <AppButton onPress={onClose} title={actionLabel} />
+          <AppButton onPress={onClose} title={actionLabel} style={styles.button} />
         </View>
       </View>
     </Modal>
@@ -57,10 +57,10 @@ const styles = StyleSheet.create({
   dialog: {
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.xl, // 24px corner radius
     gap: spacing.md,
     maxWidth: 420,
-    padding: spacing.lg,
+    padding: spacing.xl, // Generous xlarge padding
     width: '100%',
     ...shadows.floating,
   },
@@ -68,13 +68,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.successSoft,
     borderRadius: radii.round,
-    height: 80,
+    height: 88,
     justifyContent: 'center',
-    width: 80,
+    width: 88,
+    marginBottom: spacing.xs,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.heading,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },
@@ -83,5 +84,9 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.body,
     lineHeight: typography.lineHeights.body,
     textAlign: 'center',
+    marginBottom: spacing.sm,
+  },
+  button: {
+    width: '100%',
   },
 });

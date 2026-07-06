@@ -36,14 +36,20 @@ export function VehiclePicker({
               accessibilityState={{ selected }}
               key={vehicle.id}
               onPress={() => onChange(vehicle.id)}
-              style={[styles.option, selected && styles.optionSelected]}
+              style={({ pressed }) => [
+                styles.option,
+                selected && styles.optionSelected,
+                pressed && styles.pressed,
+              ]}
             >
-              <Ionicons
-                color={selected ? colors.primary : colors.textMuted}
-                name="car-outline"
-                size={20}
-              />
-              <View>
+              <View style={[styles.iconContainer, selected && styles.iconContainerSelected]}>
+                <Ionicons
+                  color={selected ? colors.primary : colors.textSecondary}
+                  name="car-outline"
+                  size={20}
+                />
+              </View>
+              <View style={styles.details}>
                 <Text style={[styles.name, selected && styles.nameSelected]}>
                   {vehicleName(vehicle.brand, vehicle.model)}
                 </Text>
@@ -72,21 +78,39 @@ const styles = StyleSheet.create({
   },
   options: {
     gap: spacing.sm,
+    paddingVertical: spacing.xs, // avoid shadow clips
   },
   option: {
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: radii.sm,
-    borderWidth: 1,
+    borderRadius: radii.md, // 16px corner radius
+    borderWidth: 1.5,
     flexDirection: 'row',
     gap: spacing.sm,
-    minWidth: 180,
+    minWidth: 190,
     padding: spacing.md,
   },
   optionSelected: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+  },
+  iconContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.backgroundSubtle,
+    borderRadius: radii.sm,
+    height: 38,
+    justifyContent: 'center',
+    width: 38,
+  },
+  iconContainerSelected: {
+    backgroundColor: colors.white,
+  },
+  details: {
+    flex: 1,
   },
   name: {
     color: colors.text,
@@ -95,11 +119,12 @@ const styles = StyleSheet.create({
   },
   nameSelected: {
     color: colors.primary,
+    fontWeight: typography.weights.bold,
   },
   plate: {
     color: colors.textSecondary,
     fontSize: typography.sizes.caption,
-    marginTop: spacing.xs,
+    marginTop: 2,
   },
   error: {
     color: colors.danger,

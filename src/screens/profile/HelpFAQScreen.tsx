@@ -1,8 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { AppCard, AppHeader, Screen } from '@/components';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HelpFAQ'>;
@@ -33,9 +33,13 @@ const questions = [
 export function HelpFAQScreen({ navigation }: Props) {
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Aide / FAQ" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Aide / FAQ"
+        align="center"
+      />
       {questions.map((item) => (
-        <AppCard key={item.question} style={styles.card}>
+        <AppCard key={item.question} style={styles.card} padding="large">
           <Text style={styles.question}>{item.question}</Text>
           <Text style={styles.answer}>{item.answer}</Text>
         </AppCard>
@@ -47,11 +51,12 @@ export function HelpFAQScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   card: {
     gap: spacing.sm,
+    borderRadius: radii.card,
   },
   question: {
     color: colors.text,
     fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
   },
   answer: {
     color: colors.textSecondary,

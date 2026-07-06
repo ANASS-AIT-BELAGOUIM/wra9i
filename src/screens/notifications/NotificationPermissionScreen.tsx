@@ -79,17 +79,18 @@ export function NotificationPermissionScreen({ navigation }: Props) {
   };
 
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         subtitle="Cette autorisation est facultative."
         title="Rappels importants"
+        align="center"
       />
       <View style={styles.hero}>
         <View style={styles.heroIcon}>
           <Ionicons
             color={colors.primary}
             name="notifications-outline"
-            size={54}
+            size={48}
           />
         </View>
         <Text style={styles.title}>Ne manquez plus une échéance</Text>
@@ -98,26 +99,30 @@ export function NotificationPermissionScreen({ navigation }: Props) {
           prochain entretien.
         </Text>
       </View>
-      <AppCard style={styles.benefits}>
+      <AppCard style={styles.benefits} padding="large">
         <Benefit icon="document-text-outline" text="Expiration des documents" />
         <Benefit icon="construct-outline" text="Prochains entretiens" />
         <Benefit icon="phone-portrait-outline" text="Rappels stockés sur cet appareil" />
       </AppCard>
-      <AppButton
-        loading={requesting}
-        onPress={() => void requestPermission()}
-        title="Autoriser les notifications"
-      />
-      <AppButton
-        disabled={requesting}
-        onPress={() => void continueToApp()}
-        title="Plus tard"
-        variant="outline"
-      />
+      
+      <View style={styles.actions}>
+        <AppButton
+          loading={requesting}
+          onPress={() => void requestPermission()}
+          title="Autoriser les notifications"
+        />
+        <AppButton
+          disabled={requesting}
+          onPress={() => void continueToApp()}
+          title="Plus tard"
+          variant="outline"
+        />
+      </View>
     </Screen>
   );
 }
 
+// Keep Benefit clean and premium
 function Benefit({
   icon,
   text,
@@ -127,7 +132,9 @@ function Benefit({
 }) {
   return (
     <View style={styles.benefit}>
-      <Ionicons color={colors.secondary} name={icon} size={22} />
+      <View style={styles.benefitIconContainer}>
+        <Ionicons color={colors.secondary} name={icon} size={20} />
+      </View>
       <Text style={styles.benefitText}>{text}</Text>
     </View>
   );
@@ -137,7 +144,7 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.md,
   },
   heroIcon: {
     alignItems: 'center',
@@ -146,10 +153,11 @@ const styles = StyleSheet.create({
     height: 96,
     justifyContent: 'center',
     width: 96,
+    marginBottom: spacing.xs,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.heading,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },
@@ -157,20 +165,34 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     lineHeight: typography.lineHeights.body,
-    maxWidth: 360,
+    maxWidth: 340,
     textAlign: 'center',
   },
   benefits: {
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   benefit: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
   },
+  benefitIconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.secondarySoft,
+    height: 38,
+    width: 38,
+    borderRadius: radii.round,
+  },
   benefitText: {
     color: colors.text,
     flex: 1,
     fontSize: typography.sizes.body,
+    fontWeight: typography.weights.medium,
+  },
+  actions: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
 });

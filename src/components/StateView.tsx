@@ -41,7 +41,7 @@ export function StateView({
         : colors.primary;
 
   return (
-    <AppCard style={styles.card}>
+    <AppCard padding="xlarge" style={styles.card}>
       <View
         style={[
           styles.visual,
@@ -57,7 +57,7 @@ export function StateView({
         ) : illustration ? (
           <Image resizeMode="contain" source={illustration} style={styles.image} />
         ) : (
-          <Ionicons color={color} name={icon} size={48} />
+          <Ionicons color={color} name={icon} size={44} />
         )}
       </View>
       <View style={styles.copy}>
@@ -68,6 +68,7 @@ export function StateView({
         <AppButton
           fullWidth={false}
           onPress={onAction}
+          style={styles.actionBtn}
           title={actionLabel}
           variant={tone === 'error' ? 'danger' : 'primary'}
         />
@@ -79,9 +80,10 @@ export function StateView({
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.lg,
     justifyContent: 'center',
-    minHeight: 260,
+    minHeight: 280,
+    borderRadius: radii.card,
   },
   copy: {
     alignItems: 'center',
@@ -90,10 +92,10 @@ const styles = StyleSheet.create({
   visual: {
     alignItems: 'center',
     borderRadius: radii.round,
-    height: 104,
+    height: 96,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 104,
+    width: 96,
   },
   visualDefault: {
     backgroundColor: colors.primarySoft,
@@ -110,7 +112,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.heading,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },
@@ -118,7 +120,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     lineHeight: typography.lineHeights.body,
-    maxWidth: 340,
+    maxWidth: 320,
     textAlign: 'center',
+  },
+  actionBtn: {
+    marginTop: spacing.sm,
+    minWidth: 160,
   },
 });

@@ -41,20 +41,15 @@ export function ShowcaseOnboardingLayout({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={onSkip}
-          style={styles.skip}
-        >
-          <Text style={styles.skipText}>Passer</Text>
-        </Pressable>
-        <Image
-          accessibilityLabel={heroLabel}
-          resizeMode="contain"
-          source={heroImage}
-          style={styles.image}
-        />
+        <View style={styles.imageContainer}>
+          <Image
+            accessibilityLabel={heroLabel}
+            resizeMode="contain"
+            source={heroImage}
+            style={styles.image}
+          />
+        </View>
+
         <View accessibilityLabel={`Étape ${activeDot} sur 3`} style={styles.dots}>
           {[1, 2, 3].map((dot) => (
             <View
@@ -63,13 +58,26 @@ export function ShowcaseOnboardingLayout({
             />
           ))}
         </View>
+
         <View style={styles.copy}>
           <Text style={styles.title}>
             {title} <Text style={styles.highlight}>{highlight}</Text>
           </Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-        <AppButton onPress={onNext} size="large" title={nextLabel} />
+
+        <View style={styles.actions}>
+          <AppButton onPress={onNext} size="large" title={nextLabel} />
+          
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={12}
+            onPress={onSkip}
+            style={styles.skip}
+          >
+            <Text style={styles.skipText}>Passer</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -82,30 +90,27 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    gap: spacing.lg,
-    padding: spacing.lg,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  skip: {
-    alignSelf: 'flex-end',
-    borderRadius: radii.round,
-    padding: spacing.sm,
-  },
-  skipText: {
-    color: colors.primary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
+  imageContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    minHeight: 280,
+    marginTop: spacing.sm,
   },
   image: {
-    alignSelf: 'center',
-    flex: 1,
-    maxHeight: 340,
-    minHeight: 240,
+    maxHeight: 320,
     width: '100%',
   },
   dots: {
     flexDirection: 'row',
     gap: spacing.sm,
     justifyContent: 'center',
+    marginVertical: spacing.md,
   },
   dot: {
     backgroundColor: colors.border,
@@ -115,17 +120,20 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     backgroundColor: colors.primary,
-    width: 28,
+    width: 24,
   },
   copy: {
     alignItems: 'center',
     gap: spacing.md,
+    marginBottom: spacing.xl,
+    paddingHorizontal: spacing.sm,
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.title,
+    fontSize: typography.sizes.largeTitle,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
+    lineHeight: typography.lineHeights.largeTitle,
   },
   highlight: {
     color: colors.secondary,
@@ -135,5 +143,18 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.body,
     lineHeight: typography.lineHeights.body,
     textAlign: 'center',
+  },
+  actions: {
+    gap: spacing.md,
+    width: '100%',
+    alignItems: 'center',
+  },
+  skip: {
+    paddingVertical: spacing.sm,
+  },
+  skipText: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
   },
 });

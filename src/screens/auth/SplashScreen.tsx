@@ -37,17 +37,21 @@ export function SplashScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
-        <Image
-          accessibilityLabel="Logo Wra9i"
-          resizeMode="contain"
-          source={logo}
-          style={styles.logo}
-        />
-        <Text style={styles.brand}>Wra9i</Text>
-        <Text style={styles.tagline}>
-          Vos véhicules et leurs échéances, simplement.
-        </Text>
-        <ActivityIndicator color={colors.primary} size="small" />
+        <View style={styles.logoContainer}>
+          <Image
+            accessibilityLabel="Logo Wra9i"
+            resizeMode="contain"
+            source={logo}
+            style={styles.logo}
+          />
+        </View>
+        <View style={styles.branding}>
+          <Text style={styles.brand}>Wra9i</Text>
+          <Text style={styles.tagline}>
+            Vos véhicules et leurs échéances, simplement.
+          </Text>
+        </View>
+        <ActivityIndicator color={colors.primary} size="small" style={styles.spinner} />
       </View>
     </SafeAreaView>
   );
@@ -61,24 +65,37 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     flex: 1,
-    gap: spacing.md,
     justifyContent: 'center',
-    padding: spacing.lg,
+    padding: spacing.xl,
+  },
+  logoContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xl,
   },
   logo: {
-    height: 150,
-    width: 150,
+    height: 120,
+    width: 120,
+  },
+  branding: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.xxl,
   },
   brand: {
     color: colors.text,
     fontSize: typography.sizes.largeTitle,
     fontWeight: typography.weights.bold,
+    letterSpacing: typography.letterSpacing.tight,
   },
   tagline: {
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     lineHeight: typography.lineHeights.body,
-    maxWidth: 320,
+    maxWidth: 280,
     textAlign: 'center',
+  },
+  spinner: {
+    marginTop: spacing.md,
   },
 });

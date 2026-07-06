@@ -14,19 +14,24 @@ export function ProfileScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Profil" />
-      <AppCard style={styles.profileCard}>
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Profil"
+        align="center"
+      />
+      <AppCard style={styles.profileCard} padding="large">
         <View style={styles.avatar}>
-          <Ionicons color={colors.primary} name="person-outline" size={34} />
+          <Ionicons color={colors.primary} name="person" size={28} />
         </View>
         <View style={styles.copy}>
-          <Text style={styles.name}>Profil local</Text>
+          <Text style={styles.name}>Utilisateur local</Text>
           <Text style={styles.description}>
-            Aucune connexion requise. Vos données restent sur cet appareil.
+            Aucune connexion requise. Vos données restent stockées sur cet appareil.
           </Text>
         </View>
       </AppCard>
-      <AppCard padding="none">
+      
+      <AppCard padding="none" style={styles.menuCard}>
         <MenuRow
           description={`${vehicles.length} véhicule${vehicles.length > 1 ? 's' : ''} enregistré${vehicles.length > 1 ? 's' : ''}`}
           icon="car-outline"
@@ -51,22 +56,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    borderRadius: radii.card,
   },
   avatar: {
     alignItems: 'center',
     backgroundColor: colors.primarySoft,
     borderRadius: radii.round,
-    height: 64,
+    height: 56,
     justifyContent: 'center',
-    width: 64,
+    width: 56,
   },
   copy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   name: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
   description: {
@@ -74,9 +80,12 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.small,
     lineHeight: typography.lineHeights.small,
   },
+  menuCard: {
+    overflow: 'hidden',
+  },
   divider: {
-    backgroundColor: colors.border,
-    height: 1,
-    marginLeft: 76,
+    backgroundColor: 'rgba(13, 43, 69, 0.05)',
+    height: 1.5,
+    marginLeft: 68,
   },
 });

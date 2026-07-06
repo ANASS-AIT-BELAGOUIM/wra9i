@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Image, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, Screen, StateView } from '@/components';
+import { AppButton, AppCard, AppHeader, Badge, Screen, StateView } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
@@ -77,6 +77,7 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
         onBack={() => navigation.goBack()}
         subtitle={vehicle.licensePlate}
         title={vehicleName(vehicle.brand, vehicle.model)}
+        align="center"
       />
       <AppCard style={styles.hero}>
         {vehicle.photo ? (
@@ -86,38 +87,42 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
             <Ionicons
               color={colors.primary}
               name="car-sport-outline"
-              size={56}
+              size={48}
             />
           </View>
         )}
-        <Text style={styles.type}>{vehicleTypeLabels[vehicle.type]}</Text>
-        <Text style={styles.details}>
-          {vehicle.year ?? 'Année non renseignée'}
-          {vehicle.fuelType ? ` · ${vehicle.fuelType}` : ''}
-          {vehicle.currentMileage !== undefined
-            ? ` · ${vehicle.currentMileage.toLocaleString('fr-FR')} km`
-            : ''}
-        </Text>
+        <View style={styles.heroMeta}>
+          <Badge label={vehicleTypeLabels[vehicle.type]} variant="info" style={styles.badge} />
+          <Text style={styles.details}>
+            {vehicle.year ?? 'Année non renseignée'}
+            {vehicle.fuelType ? ` · ${vehicle.fuelType}` : ''}
+            {vehicle.currentMileage !== undefined
+              ? ` · ${vehicle.currentMileage.toLocaleString('fr-FR')} km`
+              : ''}
+          </Text>
+        </View>
       </AppCard>
-      <View style={styles.summary}>
+
+      <View style={styles.summaryGrid}>
         <Summary label="Documents" value={`${vehicleDocuments.length}`} />
         <Summary label="Entretiens" value={`${vehicleMaintenance.length}`} />
         <Summary label="Dépenses" value={`${expenseTotal.toFixed(0)} DH`} />
       </View>
+
       <Text style={styles.sectionTitle}>Ajouter</Text>
       <View style={styles.actions}>
         <AppButton
           onPress={() =>
             navigation.navigate('AddDocument', { vehicleId: vehicle.id })
           }
-          style={styles.action}
+          style={styles.actionBtn}
           title="Document"
         />
         <AppButton
           onPress={() =>
             navigation.navigate('AddMaintenance', { vehicleId: vehicle.id })
           }
-          style={styles.action}
+          style={styles.actionBtn}
           title="Entretien"
           variant="outline"
         />
@@ -125,45 +130,54 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
           onPress={() =>
             navigation.navigate('AddExpense', { vehicleId: vehicle.id })
           }
-          style={styles.action}
+          style={styles.actionBtn}
           title="Dépense"
           variant="outline"
         />
       </View>
+
       <Text style={styles.sectionTitle}>Historique</Text>
-      <AppButton
-        onPress={() =>
-          navigation.navigate('DocumentsList', { vehicleId: vehicle.id })
-        }
-        title="Voir les documents"
-        variant="outline"
-      />
-      <AppButton
-        onPress={() =>
-          navigation.navigate('MaintenanceList', { vehicleId: vehicle.id })
-        }
-        title="Voir les entretiens"
-        variant="outline"
-      />
-      <AppButton
-        onPress={() =>
-          navigation.navigate('ExpensesList', { vehicleId: vehicle.id })
-        }
-        title="Voir les dépenses"
-        variant="outline"
-      />
-      <AppButton
-        onPress={() =>
-          navigation.navigate('EditVehicle', { vehicleId: vehicle.id })
-        }
-        title="Modifier le véhicule"
-        variant="ghost"
-      />
-      <AppButton
-        onPress={confirmDelete}
-        title="Supprimer le véhicule"
-        variant="danger"
-      />
+      <View style={styles.historyList}>
+        <AppButton
+          onPress={() =>
+            navigation.navigate('DocumentsList', { vehicleId: vehicle.id })
+          }
+          title="Voir les documents"
+          variant="outline"
+          leftIcon={<Ionicons name="document-text-outline" size={18} />}
+        />
+        <AppButton
+          onPress={() =>
+            navigation.navigate('MaintenanceList', { vehicleId: vehicle.id })
+          }
+          title="Voir les entretiens"
+          variant="outline"
+          leftIcon={<Ionicons name="construct-outline" size={18} />}
+        />
+        <AppButton
+          onPress={() =>
+            navigation.navigate('ExpensesList', { vehicleId: vehicle.id })
+          }
+          title="Voir les dépenses"
+          variant="outline"
+          leftIcon={<Ionicons name="wallet-outline" size={18} />}
+        />
+      </View>
+
+      <View style={styles.dangerZone}>
+        <AppButton
+          onPress={() =>
+            navigation.navigate('EditVehicle', { vehicleId: vehicle.id })
+          }
+          title="Modifier le véhicule"
+          variant="ghost"
+        />
+        <AppButton
+          onPress={confirmDelete}
+          title="Supprimer le véhicule"
+          variant="danger"
+        />
+      </View>
     </Screen>
   );
 }
@@ -180,7 +194,10 @@ function Summary({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    borderRadius: radii.card,
+    overflow: 'hidden',
+    padding: spacing.md,
   },
   photo: {
     borderRadius: radii.md,
@@ -195,17 +212,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  type: {
-    color: colors.text,
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.bold,
+  heroMeta: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  badge: {
+    alignSelf: 'center',
   },
   details: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     textAlign: 'center',
   },
-  summary: {
+  summaryGrid: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
@@ -213,10 +232,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     gap: spacing.xs,
+    paddingVertical: spacing.md,
+    borderRadius: radii.md,
   },
   summaryValue: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
   summaryLabel: {
@@ -225,15 +246,22 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
+    marginTop: spacing.sm,
   },
   actions: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  action: {
+  actionBtn: {
     flex: 1,
-    paddingHorizontal: spacing.sm,
+  },
+  historyList: {
+    gap: spacing.sm,
+  },
+  dangerZone: {
+    marginTop: spacing.md,
+    gap: spacing.sm,
   },
 });

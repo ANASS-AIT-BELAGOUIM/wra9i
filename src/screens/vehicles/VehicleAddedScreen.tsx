@@ -7,7 +7,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'VehicleAdded'>;
 
 export function VehicleAddedScreen({ navigation, route }: Props) {
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <StateView
         actionLabel="Voir le véhicule"
         description="Vous pouvez maintenant ajouter ses documents, entretiens et dépenses."

@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 
 import {
   AppButton,
   AppCard,
   AppHeader,
+  Badge,
   Screen,
   StateView,
   StatCard,
@@ -14,6 +15,7 @@ import { useAppData } from '@/context/AppDataContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { colors, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
+import type { BadgeVariant } from '@/components/Badge';
 import { getDocumentStatus } from '@/utils/date';
 
 export function DashboardScreen() {
@@ -66,10 +68,12 @@ export function DashboardScreen() {
 
   return (
     <Screen>
-      <AppHeader
-        subtitle="Vos informations importantes en un coup d’œil."
-        title="Tableau de bord"
-      />
+      <View style={styles.headerContainer}>
+        <AppHeader
+          subtitle="Voici un aperçu de vos véhicules et documents."
+          title="Bonjour 👋"
+        />
+      </View>
 
       {vehicles.length === 0 ? (
         <StateView
@@ -81,14 +85,14 @@ export function DashboardScreen() {
         />
       ) : (
         <>
-          <View style={styles.stats}>
+          <View style={styles.statsGrid}>
             <StatCard
               icon={<Ionicons color={colors.primary} name="car-outline" size={20} />}
               label="Véhicules"
               onPress={() =>
                 navigation.navigate('MainTabs', { screen: 'Vehicles' })
               }
-              style={styles.stat}
+              style={styles.statCard}
               value={vehicles.length}
             />
             <StatCard
@@ -100,9 +104,9 @@ export function DashboardScreen() {
                   size={20}
                 />
               }
-              label="Documents expirés"
+              label="Docs expirés"
               onPress={() => navigation.navigate('MainTabs', { screen: 'Vehicles' })}
-              style={styles.stat}
+              style={styles.statCard}
               value={expiredDocuments}
             />
             <StatCard
@@ -112,7 +116,7 @@ export function DashboardScreen() {
               }
               label="Entretiens"
               onPress={() => navigation.navigate('MaintenanceList')}
-              style={styles.stat}
+              style={styles.statCard}
               value={maintenance.length}
             />
             <StatCard
@@ -123,16 +127,19 @@ export function DashboardScreen() {
               }
               label="Dépenses"
               onPress={() => navigation.navigate('ExpensesList')}
-              style={styles.stat}
-              value={`${monthlyExpenses.toFixed(2)} DH`}
+              style={styles.statCard}
+              value={`${monthlyExpenses.toFixed(0)} DH`}
             />
           </View>
 
-          <Text style={styles.sectionTitle}>Actions rapides</Text>
-          <AppCard style={styles.actions}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Actions rapides</Text>
+          </View>
+          
+          <AppCard padding="large" style={styles.actionsCard}>
             <AppButton
               leftIcon={
-                <Ionicons color={colors.white} name="document-text-outline" size={20} />
+                <Ionicons color={colors.white} name="document-text-outline" size={20} style={styles.btnIcon} />
               }
               onPress={() => navigation.navigate('AddDocument')}
               title="Ajouter un document"
@@ -155,13 +162,26 @@ export function DashboardScreen() {
             </View>
           </AppCard>
 
-          <Text style={styles.sectionTitle}>Prochains rappels</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Rappels à venir</Text>
+            {notifications.length > 0 ? (
+              <Pressable
+                onPress={() =>
+                  navigation.navigate('MainTabs', { screen: 'Notifications' })
+                }
+                style={styles.viewAllBtn}
+              >
+                <Text style={styles.viewAllText}>Voir tout</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
           {notifications.length === 0 ? (
-            <AppCard style={styles.reminder}>
+            <AppCard padding="large" style={styles.reminderEmpty}>
               <Ionicons
                 color={colors.secondary}
                 name="checkmark-circle-outline"
-                size={28}
+                size={24}
               />
               <View style={styles.reminderCopy}>
                 <Text style={styles.reminderTitle}>Tout est à jour</Text>
@@ -171,33 +191,45 @@ export function DashboardScreen() {
               </View>
             </AppCard>
           ) : (
-            notifications.slice(0, 3).map((notification) => (
-              <AppCard
-                key={notification.id}
-                onPress={() =>
-                  navigation.navigate('NotificationDetails', {
-                    notificationId: notification.id,
-                  })
-                }
-                style={styles.reminder}
-              >
-                <Ionicons
-                  color={
-                    notification.priority === 'critical'
-                      ? colors.danger
-                      : colors.warning
+            notifications.slice(0, 3).map((notification) => {
+              // Map dynamic badge color
+              let badgeLabel = 'Rappel';
+              let badgeVariant: BadgeVariant = 'info';
+              let accentBarColor: string = colors.primary;
+
+              if (notification.priority === 'critical') {
+                badgeLabel = 'Urgent';
+                badgeVariant = 'danger';
+                accentBarColor = colors.danger;
+              } else if (notification.priority === 'high') {
+                badgeLabel = 'Important';
+                badgeVariant = 'warning';
+                accentBarColor = colors.warning;
+              }
+
+              return (
+                <AppCard
+                  key={notification.id}
+                  onPress={() =>
+                    navigation.navigate('NotificationDetails', {
+                      notificationId: notification.id,
+                    })
                   }
-                  name="notifications-outline"
-                  size={26}
-                />
-                <View style={styles.reminderCopy}>
-                  <Text style={styles.reminderTitle}>{notification.title}</Text>
-                  <Text numberOfLines={2} style={styles.reminderText}>
-                    {notification.message}
-                  </Text>
-                </View>
-              </AppCard>
-            ))
+                  style={styles.reminderCard}
+                >
+                  <View style={[styles.accentBar, { backgroundColor: accentBarColor }]} />
+                  <View style={styles.reminderContent}>
+                    <View style={styles.reminderCopy}>
+                      <Text style={styles.reminderTitle}>{notification.title}</Text>
+                      <Text numberOfLines={1} style={styles.reminderText}>
+                        {notification.message}
+                      </Text>
+                    </View>
+                    <Badge label={badgeLabel} variant={badgeVariant} />
+                  </View>
+                </AppCard>
+              );
+            })
           )}
         </>
       )}
@@ -206,22 +238,42 @@ export function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  stats: {
+  headerContainer: {
+    marginBottom: spacing.xs,
+  },
+  statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
   },
-  stat: {
-    flexBasis: '46%',
+  statCard: {
+    flexBasis: '47%',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
   },
   sectionTitle: {
     color: colors.text,
-    fontSize: typography.sizes.subtitle,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
-    marginTop: spacing.sm,
   },
-  actions: {
+  viewAllBtn: {
+    paddingVertical: spacing.xs,
+  },
+  viewAllText: {
+    color: colors.primary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.bold,
+  },
+  actionsCard: {
     gap: spacing.md,
+  },
+  btnIcon: {
+    marginRight: 2,
   },
   secondaryActions: {
     flexDirection: 'row',
@@ -230,14 +282,34 @@ const styles = StyleSheet.create({
   secondaryButton: {
     flex: 1,
   },
-  reminder: {
+  reminderEmpty: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
   },
+  reminderCard: {
+    overflow: 'hidden',
+    position: 'relative',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.mdLg,
+  },
+  accentBar: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 5,
+  },
+  reminderContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: spacing.sm,
+  },
   reminderCopy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 2,
   },
   reminderTitle: {
     color: colors.text,

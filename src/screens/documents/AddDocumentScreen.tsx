@@ -17,7 +17,11 @@ export function AddDocumentScreen({ navigation, route }: Props) {
   if (vehicles.length === 0) {
     return (
       <Screen>
-        <AppHeader onBack={() => navigation.goBack()} title="Ajouter un document" />
+        <AppHeader
+          onBack={() => navigation.goBack()}
+          title="Ajouter un document"
+          align="center"
+        />
         <StateView
           actionLabel="Ajouter un véhicule"
           description="Chaque document doit être rattaché à un véhicule."
@@ -31,7 +35,11 @@ export function AddDocumentScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Ajouter un document" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Ajouter un document"
+        align="center"
+      />
       <DocumentForm
         initialVehicleId={route.params?.vehicleId}
         onCancel={() => navigation.goBack()}

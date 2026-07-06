@@ -31,7 +31,11 @@ export function EditDocumentScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Modifier le document" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Modifier le document"
+        align="center"
+      />
       <DocumentForm
         initial={document}
         onCancel={() => navigation.goBack()}

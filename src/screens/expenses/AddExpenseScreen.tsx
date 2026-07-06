@@ -17,7 +17,11 @@ export function AddExpenseScreen({ navigation, route }: Props) {
   if (vehicles.length === 0) {
     return (
       <Screen>
-        <AppHeader onBack={() => navigation.goBack()} title="Ajouter une dépense" />
+        <AppHeader
+          onBack={() => navigation.goBack()}
+          title="Ajouter une dépense"
+          align="center"
+        />
         <StateView
           actionLabel="Ajouter un véhicule"
           description="Chaque dépense doit être rattachée à un véhicule."
@@ -30,7 +34,11 @@ export function AddExpenseScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <AppHeader onBack={() => navigation.goBack()} title="Ajouter une dépense" />
+      <AppHeader
+        onBack={() => navigation.goBack()}
+        title="Ajouter une dépense"
+        align="center"
+      />
       <ExpenseForm
         initialVehicleId={route.params?.vehicleId}
         onCancel={() => navigation.goBack()}

@@ -3,6 +3,7 @@ export * from './AppCard';
 export * from './AppHeader';
 export * from './AppInput';
 export * from './AttachmentPlaceholder';
+export * from './Badge';
 export * from './ChoiceChips';
 export * from './DateInput';
 export * from './MenuRow';

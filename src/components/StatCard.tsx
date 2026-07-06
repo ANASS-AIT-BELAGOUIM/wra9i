@@ -51,28 +51,31 @@ export function StatCard({
       variant="elevated"
     >
       <View style={styles.topRow}>
-        <Text numberOfLines={1} style={styles.label}>
-          {label}
-        </Text>
+        <Text numberOfLines={1} style={styles.value}>{value}</Text>
         {icon ? (
-          <View style={[styles.icon, { backgroundColor: accentColor.background }]}>{icon}</View>
+          <View style={[styles.icon, { backgroundColor: accentColor.background }]}>
+            {icon}
+          </View>
         ) : null}
       </View>
 
-      <Text style={styles.value}>{value}</Text>
-
-      {trend || helperText ? (
-        <View style={styles.footer}>
-          {trend ? (
-            <Text style={[styles.trend, { color: accentColor.foreground }]}>{trend}</Text>
-          ) : null}
-          {helperText ? (
-            <Text numberOfLines={1} style={styles.helper}>
-              {helperText}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      <View style={styles.content}>
+        <Text numberOfLines={1} style={styles.label}>
+          {label}
+        </Text>
+        {trend || helperText ? (
+          <View style={styles.footer}>
+            {trend ? (
+              <Text style={[styles.trend, { color: accentColor.foreground }]}>{trend}</Text>
+            ) : null}
+            {helperText ? (
+              <Text numberOfLines={1} style={styles.helper}>
+                {helperText}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
     </AppCard>
   );
 }
@@ -80,39 +83,40 @@ export function StatCard({
 const styles = StyleSheet.create({
   card: {
     flexGrow: 1,
-    gap: spacing.mdSm,
-    minWidth: 148,
+    gap: spacing.sm,
+    minWidth: 140,
+    borderRadius: radii.card,
   },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.sm,
     justifyContent: 'space-between',
-  },
-  label: {
-    color: colors.textMuted,
-    flex: 1,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.medium,
   },
   icon: {
     alignItems: 'center',
     borderRadius: radii.sm,
-    height: 36,
+    height: 38,
     justifyContent: 'center',
-    width: 36,
+    width: 38,
   },
   value: {
     color: colors.text,
-    fontSize: typography.sizes.title,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     letterSpacing: typography.letterSpacing.tight,
-    lineHeight: typography.lineHeights.title,
+  },
+  content: {
+    gap: spacing.xs,
+  },
+  label: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
   footer: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   trend: {
     fontSize: typography.sizes.caption,

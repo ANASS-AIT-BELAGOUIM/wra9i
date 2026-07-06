@@ -23,7 +23,7 @@ export function MenuRow({
   const content = (
     <>
       <View style={styles.icon}>
-        <Ionicons color={colors.primary} name={icon} size={22} />
+        <Ionicons color={colors.primary} name={icon} size={20} />
       </View>
       <View style={styles.copy}>
         <Text style={styles.label}>{label}</Text>
@@ -33,7 +33,7 @@ export function MenuRow({
       </View>
       {value ? <Text style={styles.value}>{value}</Text> : null}
       {onPress ? (
-        <Ionicons color={colors.textMuted} name="chevron-forward" size={20} />
+        <Ionicons color={colors.textDisabled} name="chevron-forward" size={18} />
       ) : null}
     </>
   );
@@ -58,20 +58,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
-    minHeight: 68,
+    minHeight: 72,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.mdSm,
   },
   pressed: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.background,
   },
   icon: {
     alignItems: 'center',
     backgroundColor: colors.primarySoft,
-    borderRadius: radii.sm,
-    height: componentSizes.iconButton,
+    borderRadius: radii.round,
+    height: 40,
     justifyContent: 'center',
-    width: componentSizes.iconButton,
+    width: 40,
   },
   copy: {
     flex: 1,
@@ -89,5 +89,6 @@ const styles = StyleSheet.create({
   value: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
+    marginRight: spacing.xs,
   },
 });
