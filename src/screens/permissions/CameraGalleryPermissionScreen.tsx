@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import type { ComponentProps } from 'react';
@@ -59,7 +60,9 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
   const heroHeight = Math.min(compact ? 185 : 225, width * 0.55);
 
   const openDashboard = () => {
-    navigation.replace('Loading');
+    void AsyncStorage.setItem('@wra9i:onboarding-complete', 'true').finally(() => {
+      navigation.replace('MainTabs', { screen: 'Dashboard' });
+    });
   };
 
   const openSettings = () => {

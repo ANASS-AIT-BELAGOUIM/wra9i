@@ -1,4 +1,12 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import type { VehicleType } from '@/types';
 
@@ -25,9 +33,28 @@ type VehicleContextValue = {
 };
 
 const VehicleContext = createContext<VehicleContextValue | null>(null);
+const VEHICLES_STORAGE_KEY = '@wra9i:vehicles';
 
 export function VehicleProvider({ children }: { children: ReactNode }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(VEHICLES_STORAGE_KEY)
+      .then((storedVehicles) => {
+        if (storedVehicles) {
+          setVehicles(JSON.parse(storedVehicles) as Vehicle[]);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) {
+      void AsyncStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(vehicles));
+    }
+  }, [hydrated, vehicles]);
 
   const value = useMemo(
     () => ({

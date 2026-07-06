@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components';
+import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -37,6 +38,7 @@ const accentStyles: Record<Accent, { background: string; color: string }> = {
 
 export function DashboardEmptyScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
   const illustrationHeight = Math.min(270, Math.max(190, width * 0.56));
 
@@ -74,12 +76,6 @@ export function DashboardEmptyScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <View style={styles.header}>
-        <HeaderButton
-          accessibilityLabel="Ouvrir le profil"
-          icon="menu-outline"
-          onPress={() => navigation.navigate('MainTabs', { screen: 'Profile' })}
-        />
-
         <View accessibilityLabel="Wra9i" accessible style={styles.wordmark}>
           <Text style={styles.wordmarkPrimary}>Wra</Text>
           <Text style={styles.wordmarkAccent}>9i</Text>
@@ -97,7 +93,7 @@ export function DashboardEmptyScreen() {
               icon="notifications-outline"
               onPress={() => navigation.navigate('NotificationsList')}
             />
-            <View style={styles.notificationDot} />
+            {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
           </View>
         </View>
       </View>

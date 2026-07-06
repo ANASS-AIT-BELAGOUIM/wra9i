@@ -11,13 +11,15 @@ import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { DashboardEmptyScreen } from '@/screens/dashboard/DashboardEmptyScreen';
-import { LoadingScreen } from '@/screens/dashboard/LoadingScreen';
 import { SearchScreen } from '@/screens/dashboard/SearchScreen';
 import { NoConnectionScreen } from '@/screens/errors/NoConnectionScreen';
 import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
 import { ServerErrorScreen } from '@/screens/errors/ServerErrorScreen';
 import { SupportHelpScreen } from '@/screens/errors/SupportHelpScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
+import { DocumentAddedScreen } from '@/screens/documents/DocumentAddedScreen';
+import { EditDocumentScreen } from '@/screens/documents/EditDocumentScreen';
+import { UploadPdfScreen } from '@/screens/documents/UploadPdfScreen';
 import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
 import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
 import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
@@ -25,6 +27,7 @@ import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen
 import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
 import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
 import { NotificationsListScreen } from '@/screens/notifications/NotificationsListScreen';
+import { NotificationDetailsScreen } from '@/screens/notifications/NotificationDetailsScreen';
 import { CameraGalleryPermissionScreen } from '@/screens/permissions/CameraGalleryPermissionScreen';
 import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { AddVehicleScreen } from '@/screens/vehicles/AddVehicleScreen';
@@ -95,7 +98,6 @@ export function AppNavigator() {
             component={CameraGalleryPermissionScreen}
             name="CameraGalleryPermission"
           />
-          <Stack.Screen component={LoadingScreen} name="Loading" />
           <Stack.Screen component={BottomTabs} name="MainTabs" />
           <Stack.Screen component={NoConnectionScreen} name="NoConnection" />
           <Stack.Screen component={ServerErrorScreen} name="ServerError" />
@@ -146,12 +148,27 @@ export function AppNavigator() {
         <Stack.Screen
           component={AddDocumentScreen}
           name="AddDocument"
-          options={{ title: 'Ajouter un document' }}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          component={UploadPdfScreen}
+          name="UploadPdf"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          component={DocumentAddedScreen}
+          name="DocumentAdded"
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={ViewDocumentScreen}
           name="ViewDocument"
-          options={{ title: 'Document' }}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          component={EditDocumentScreen}
+          name="EditDocument"
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           component={AddMaintenanceScreen}
@@ -176,7 +193,12 @@ export function AppNavigator() {
         <Stack.Screen
           component={NotificationsListScreen}
           name="NotificationsList"
-          options={{ title: 'Notifications' }}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          component={NotificationDetailsScreen}
+          name="NotificationDetails"
+          options={{ headerShown: false }}
         />
         <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: 'Paramètres' }} />
       </Stack.Navigator>

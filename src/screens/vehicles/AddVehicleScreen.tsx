@@ -135,10 +135,15 @@ export function AddVehicleScreen({ navigation, route }: Props) {
       aspect: [4, 3],
       mediaTypes: ['images'],
       quality: 0.8,
+      base64: true,
     });
 
     if (!result.canceled && result.assets[0]?.uri) {
-      setImageUri(result.assets[0].uri);
+      if (result.assets[0].base64) {
+        setImageUri(`data:image/jpeg;base64,${result.assets[0].base64}`);
+      } else {
+        setImageUri(result.assets[0].uri);
+      }
     }
   };
 

@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
-import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,49 +13,57 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppButton } from '@/components';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NotificationPermission'>;
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const notificationHero = require('../../assets/images/notification-permission-hero-v2.png');
 
 const benefits: Array<{
   color: string;
-  description: string;
+  bg: string;
   icon: IoniconName;
   title: string;
+  description: string;
 }> = [
   {
-    color: '#20C27A',
-    description: "Recevez des alertes avant l'expiration de vos documents.",
+    color: '#8154FF',
+    bg: '#F4F0FF',
     icon: 'notifications-outline',
     title: 'Rappels à temps',
+    description: "Recevez des alertes pour vos échéances d'assurance, contrôle technique et plus.",
   },
   {
-    color: '#1677FF',
-    description: 'Ne manquez aucun entretien ou visite technique.',
-    icon: 'calendar-clear-outline',
-    title: 'Entretiens et visites',
+    color: colors.success,
+    bg: colors.successSoft,
+    icon: 'calendar-outline',
+    title: 'Suivi simplifié',
+    description: 'Soyez notifié de vos dépenses, paiements et entretiens.',
   },
   {
-    color: '#20C27A',
-    description: "Soyez serein, Wra9i s'occupe de vous avertir.",
-    icon: 'shield-checkmark-outline',
-    title: 'Plus de tranquillité',
+    color: '#F28C00',
+    bg: colors.warningSoft,
+    icon: 'warning-outline',
+    title: 'Alertes importantes',
+    description: "Soyez averti en cas de problème ou d'anomalie détectée.",
+  },
+  {
+    color: colors.primary,
+    bg: colors.primarySoft,
+    icon: 'bar-chart-outline',
+    title: 'Informations utiles',
+    description: 'Recevez des conseils et des informations personnalisées.',
   },
 ];
 
 export function NotificationPermissionScreen({ navigation }: Props) {
   const [requesting, setRequesting] = useState(false);
-  const { height, width } = useWindowDimensions();
-  const compact = height < 760;
-  const heroHeight = Math.min(compact ? 185 : 225, width * 0.55);
 
   const openMediaPermission = () => {
     navigation.replace('CameraGalleryPermission');
@@ -137,95 +144,74 @@ export function NotificationPermissionScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityLabel="Retour"
+          accessibilityRole="button"
+          onPress={() => navigation.goBack()}
+          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+        >
+          <Ionicons color={colors.text} name="arrow-back-outline" size={24} />
+        </Pressable>
+        <Text style={styles.headerTitle}>Notifications</Text>
+        <View style={{ width: 48 }} />
+      </View>
+
       <ScrollView
         bounces={false}
-        contentContainerStyle={[
-          styles.content,
-          compact ? styles.contentCompact : undefined,
-        ]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         <Image
-          accessibilityLabel="Cloche de notification au-dessus d'une voiture en ville"
+          accessibilityLabel="Illustration notifications"
           accessible
           resizeMode="contain"
           source={notificationHero}
-          style={[styles.heroImage, { height: heroHeight }]}
+          style={styles.heroImage}
         />
 
         <View style={styles.copy}>
-          <Text style={styles.title}>Restez toujours informé</Text>
+          <Text style={styles.title}>Restez informé !</Text>
           <Text style={styles.subtitle}>
-            Activez les notifications pour recevoir des rappels importants et ne manquer
-            aucune échéance.
+            Activez les notifications pour ne rien manquer des rappels importants concernant votre véhicule et vos dépenses.
           </Text>
         </View>
 
-        <View style={styles.benefitsCard}>
-          {benefits.map((benefit, index) => (
-            <View key={benefit.title}>
-              <View style={styles.benefitRow}>
-                <View style={styles.benefitIcon}>
-                  <Ionicons color={benefit.color} name={benefit.icon} size={28} />
-                </View>
-                <View style={styles.benefitCopy}>
-                  <Text style={styles.benefitTitle}>{benefit.title}</Text>
-                  <Text style={styles.benefitDescription}>{benefit.description}</Text>
-                </View>
+        <View style={styles.benefitsContainer}>
+          {benefits.map((benefit) => (
+            <View key={benefit.title} style={styles.benefitRow}>
+              <View style={[styles.benefitIconBox, { backgroundColor: benefit.bg }]}>
+                <Ionicons color={benefit.color} name={benefit.icon} size={24} />
               </View>
-              {index < benefits.length - 1 ? <View style={styles.divider} /> : null}
+              <View style={styles.benefitCopy}>
+                <Text style={styles.benefitTitle}>{benefit.title}</Text>
+                <Text style={styles.benefitDescription}>{benefit.description}</Text>
+              </View>
             </View>
           ))}
         </View>
 
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityLabel="Autoriser les notifications"
-            accessibilityRole="button"
-            accessibilityState={{ busy: requesting, disabled: requesting }}
-            disabled={requesting}
+        <View style={styles.actionsContainer}>
+          <AppButton
+            loading={requesting}
             onPress={requestNotificationPermission}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && !requesting && styles.primaryButtonPressed,
-              requesting && styles.disabled,
-            ]}
-          >
-            {requesting ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <>
-                <Text style={styles.primaryButtonLabel}>Autoriser les notifications</Text>
-                <Ionicons
-                  color={colors.white}
-                  name="arrow-forward-outline"
-                  size={27}
-                  style={styles.buttonArrow}
-                />
-              </>
-            )}
-          </Pressable>
-
-          <Pressable
-            accessibilityLabel="Plus tard"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: requesting }}
+            title="Autoriser les notifications"
+            leftIcon={<Ionicons color={colors.white} name="notifications-outline" size={20} />}
+          />
+          <AppButton
             disabled={requesting}
-            hitSlop={8}
             onPress={openMediaPermission}
-            style={({ pressed }) => [
-              styles.laterButton,
-              pressed && styles.laterButtonPressed,
-              requesting && styles.disabled,
-            ]}
-          >
-            <Text style={styles.laterLabel}>Plus tard</Text>
-          </Pressable>
+            style={styles.laterBtn}
+            title="Plus tard"
+            variant="outline"
+          />
 
-          <View accessibilityLabel="Étape 1 sur 2" style={styles.pagination}>
-            <View style={[styles.pageDot, styles.pageDotActive]} />
-            <View style={styles.pageDot} />
+          <View style={styles.footerNote}>
+            <Ionicons color="#607A9D" name="lock-closed-outline" size={16} />
+            <Text style={styles.footerNoteText}>
+              Vos données sont 100% sécurisées et privées.
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -238,147 +224,117 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     flex: 1,
   },
+  pressed: {
+    opacity: 0.72,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.mdSm,
+  },
+  headerButton: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderColor: '#E8EEF8',
+    borderRadius: radii.md,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+    ...shadows.soft,
+  },
+  headerTitle: {
+    color: '#0B2B5A',
+    fontSize: typography.sizes.heading,
+    fontWeight: typography.weights.bold,
+  },
   content: {
     flexGrow: 1,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-  },
-  contentCompact: {
-    paddingTop: spacing.xs,
+    alignItems: 'center',
   },
   heroImage: {
-    alignSelf: 'center',
-    marginHorizontal: -spacing.lg,
-    width: '116%',
+    aspectRatio: 1824 / 864,
+    maxWidth: 420,
+    width: '100%',
   },
   copy: {
     alignItems: 'center',
-    gap: spacing.mdSm,
-    marginTop: spacing.sm,
+    gap: spacing.sm,
+    marginTop: spacing.md,
+    marginBottom: spacing.xl,
   },
   title: {
-    color: '#092F59',
-    fontSize: 29,
+    color: '#0B2B5A',
+    fontSize: 26,
     fontWeight: typography.weights.bold,
-    letterSpacing: -0.6,
-    lineHeight: 36,
     textAlign: 'center',
   },
   subtitle: {
-    color: '#607A9D',
+    color: '#5874A3',
     fontSize: typography.sizes.body,
-    lineHeight: 23,
-    maxWidth: 520,
+    lineHeight: 22,
     textAlign: 'center',
   },
-  benefitsCard: {
+  benefitsContainer: {
     backgroundColor: colors.white,
-    borderColor: '#EBF1F8',
+    borderColor: '#E8EFF8',
     borderRadius: radii.md,
     borderWidth: 1,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.md,
+    padding: spacing.md,
+    gap: spacing.lg,
+    width: '100%',
     ...shadows.soft,
+    marginBottom: spacing.xxl,
   },
   benefitRow: {
-    alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.md,
-    minHeight: 76,
-    paddingVertical: spacing.sm,
-  },
-  benefitIcon: {
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderColor: '#EDF2F8',
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    height: 52,
+    gap: spacing.md,
+  },
+  benefitIconBox: {
+    alignItems: 'center',
     justifyContent: 'center',
     width: 52,
-    ...shadows.soft,
+    height: 52,
+    borderRadius: radii.round,
   },
   benefitCopy: {
     flex: 1,
-    gap: spacing.xs,
+    gap: 4,
   },
   benefitTitle: {
-    color: '#092F59',
+    color: '#0B2B5A',
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
   benefitDescription: {
-    color: '#607A9D',
+    color: '#5874A3',
     fontSize: typography.sizes.small,
     lineHeight: typography.lineHeights.small,
   },
-  divider: {
-    backgroundColor: '#EDF2F8',
-    height: 1,
-    marginLeft: 68,
-  },
-  actions: {
+  actionsContainer: {
+    width: '100%',
     gap: spacing.sm,
     marginTop: 'auto',
-    paddingTop: spacing.lg,
   },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: '#096BEE',
-    borderRadius: radii.sm,
-    height: 60,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    position: 'relative',
-    ...shadows.card,
+  laterBtn: {
+    borderColor: '#E8EFF8',
   },
-  primaryButtonPressed: {
-    opacity: 0.86,
-    transform: [{ scale: 0.99 }],
-  },
-  primaryButtonLabel: {
-    color: colors.white,
-    fontSize: typography.sizes.button,
-    fontWeight: typography.weights.semibold,
-  },
-  buttonArrow: {
-    position: 'absolute',
-    right: spacing.lg,
-  },
-  laterButton: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    borderRadius: radii.round,
-    justifyContent: 'center',
-    minHeight: 42,
-    paddingHorizontal: spacing.lg,
-  },
-  laterButtonPressed: {
-    opacity: 0.6,
-  },
-  laterLabel: {
-    color: '#607A9D',
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
-  },
-  pagination: {
-    alignItems: 'center',
+  footerNote: {
     flexDirection: 'row',
-    gap: spacing.md,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: spacing.sm,
+    gap: 6,
+    marginTop: spacing.sm,
   },
-  pageDot: {
-    backgroundColor: '#DCE5F3',
-    borderRadius: radii.round,
-    height: 9,
-    width: 9,
-  },
-  pageDotActive: {
-    backgroundColor: colors.primary,
-  },
-  disabled: {
-    opacity: 0.55,
+  footerNoteText: {
+    color: '#607A9D',
+    fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.medium,
   },
 });

@@ -17,7 +17,6 @@ export type RootStackParamList = {
   Onboarding3: undefined;
   NotificationPermission: undefined;
   CameraGalleryPermission: undefined;
-  Loading: undefined;
   NoConnection: undefined;
   NotFound: undefined;
   ServerError: undefined;
@@ -32,12 +31,23 @@ export type RootStackParamList = {
   VehicleDetails: { vehicleId?: string } | undefined;
   EditVehicle: { vehicleId?: string } | undefined;
   AddDocument: undefined;
+  UploadPdf: {
+    document: {
+      expiryDate: string;
+      issuer: string;
+      number: string;
+      title: string;
+    };
+  };
+  DocumentAdded: { documentId: string };
   ViewDocument: { documentId?: string } | undefined;
+  EditDocument: { documentId: string };
   AddMaintenance: undefined;
   MaintenanceList: undefined;
   ExpensesList: undefined;
   AddExpense: undefined;
   NotificationsList: undefined;
+  NotificationDetails: { notificationId: string };
   Settings: undefined;
 };
 

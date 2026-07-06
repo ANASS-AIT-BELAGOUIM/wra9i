@@ -18,6 +18,7 @@ import {
   type DocumentStatus,
   type VehicleDocument,
 } from '@/context/DocumentContext';
+import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -50,6 +51,7 @@ const statusConfig: Record<
 export function DocumentsListScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { documents } = useDocuments();
+  const { unreadCount } = useNotifications();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [ascending, setAscending] = useState(true);
@@ -94,7 +96,11 @@ export function DocumentsListScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <View style={styles.header}>
-        <View style={styles.headerSpacer} />
+        <HeaderButton
+          accessibilityLabel="Retour"
+          icon="chevron-back-outline"
+          onPress={() => navigation.goBack()}
+        />
         <Text style={styles.headerTitle}>Documents</Text>
         <View>
           <HeaderButton
@@ -102,7 +108,7 @@ export function DocumentsListScreen() {
             icon="notifications-outline"
             onPress={() => navigation.navigate('NotificationsList')}
           />
-          <View style={styles.notificationDot} />
+          {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
         </View>
       </View>
 
@@ -346,7 +352,7 @@ function StatCard({
   return (
     <View style={[styles.statCard, { backgroundColor: soft }]}>
       <View style={[styles.statIcon, { backgroundColor: `${color}12` }]}>
-        <Ionicons color={color} name={icon} size={25} />
+        <Ionicons color={color} name={icon} size={20} />
       </View>
       <Text style={styles.statValue}>{value}</Text>
       <Text numberOfLines={2} style={[styles.statLabel, { color }]}>
@@ -411,9 +417,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.mdSm,
   },
-  headerSpacer: {
-    width: 48,
-  },
+
   headerTitle: {
     color: '#0B2B5A',
     fontSize: typography.sizes.heading,
@@ -483,26 +487,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radii.md,
     flex: 1,
-    minHeight: 108,
+    minHeight: 82,
     minWidth: 0,
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: 4,
+    paddingVertical: 6,
   },
   statIcon: {
     alignItems: 'center',
     borderRadius: radii.round,
-    height: 40,
+    height: 32,
     justifyContent: 'center',
-    width: 40,
+    width: 32,
   },
   statValue: {
     color: colors.text,
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: typography.weights.bold,
-    marginTop: spacing.xs,
+    marginTop: 2,
   },
   statLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },

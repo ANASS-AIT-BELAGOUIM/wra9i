@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useVehicle } from '@/context/VehicleContext';
+import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -38,6 +39,7 @@ const accentStyles: Record<Accent, { background: string; color: string }> = {
 export function DashboardPopulatedScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { vehicle, vehicles } = useVehicle();
+  const { unreadCount } = useNotifications();
 
   const stats: StatItem[] = [
     {
@@ -77,12 +79,6 @@ export function DashboardPopulatedScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <View style={styles.header}>
-        <HeaderButton
-          accessibilityLabel="Ouvrir le profil"
-          icon="menu-outline"
-          onPress={() => navigation.navigate('MainTabs', { screen: 'Profile' })}
-        />
-
         <View accessibilityLabel="Wra9i" accessible style={styles.wordmark}>
           <Text style={styles.wordmarkPrimary}>Wra</Text>
           <Text style={styles.wordmarkAccent}>9i</Text>
@@ -100,7 +96,7 @@ export function DashboardPopulatedScreen() {
               icon="notifications-outline"
               onPress={() => navigation.navigate('NotificationsList')}
             />
-            <View style={styles.notificationDot} />
+            {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
           </View>
         </View>
       </View>

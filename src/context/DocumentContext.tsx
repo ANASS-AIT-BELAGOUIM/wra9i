@@ -1,22 +1,60 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
 export type VehicleDocument = {
+  addedAt?: string;
   id: string;
   expiryDate: string;
+  fileName?: string;
+  fileSize?: string;
+  fileType?: string;
+  fileUri?: string;
   issuer: string;
   number: string;
+  pages?: string;
   title: string;
 };
 
 type DocumentContextValue = {
   addDocument: (document: Omit<VehicleDocument, 'id'>) => string;
+  deleteDocument: (documentId: string) => void;
   documents: VehicleDocument[];
+  updateDocument: (
+    documentId: string,
+    updates: Partial<Omit<VehicleDocument, 'id'>>,
+  ) => void;
 };
 
 const DocumentContext = createContext<DocumentContextValue | null>(null);
+const DOCUMENTS_STORAGE_KEY = '@wra9i:documents';
 
 export function DocumentProvider({ children }: { children: ReactNode }) {
   const [documents, setDocuments] = useState<VehicleDocument[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(DOCUMENTS_STORAGE_KEY)
+      .then((storedDocuments) => {
+        if (storedDocuments) {
+          setDocuments(JSON.parse(storedDocuments) as VehicleDocument[]);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) {
+      void AsyncStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(documents));
+    }
+  }, [documents, hydrated]);
 
   const value = useMemo(
     () => ({
@@ -25,7 +63,24 @@ export function DocumentProvider({ children }: { children: ReactNode }) {
         setDocuments((current) => [...current, { ...document, id }]);
         return id;
       },
+      deleteDocument: (documentId: string) => {
+        setDocuments((current) =>
+          current.filter((document) => document.id !== documentId),
+        );
+      },
       documents,
+      updateDocument: (
+        documentId: string,
+        updates: Partial<Omit<VehicleDocument, 'id'>>,
+      ) => {
+        setDocuments((current) =>
+          current.map((document) =>
+            document.id === documentId
+              ? { ...document, ...updates, id: document.id }
+              : document,
+          ),
+        );
+      },
     }),
     [documents],
   );

@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef } from 'react';
 import {
@@ -59,7 +60,13 @@ export function SplashScreen({ navigation }: Props) {
     animation.start();
 
     const timeout = setTimeout(() => {
-      navigation.replace('Onboarding1');
+      void AsyncStorage.getItem('@wra9i:onboarding-complete').then((completed) => {
+        if (completed === 'true') {
+          navigation.replace('MainTabs', { screen: 'Dashboard' });
+        } else {
+          navigation.replace('Onboarding1');
+        }
+      });
     }, 2400);
 
     return () => {

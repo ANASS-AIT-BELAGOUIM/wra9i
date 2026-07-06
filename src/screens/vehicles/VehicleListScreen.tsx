@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components';
 import { useVehicle, type Vehicle } from '@/context/VehicleContext';
+import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList, VehicleType } from '@/types';
 
@@ -206,13 +207,14 @@ export function VehicleListScreen() {
 
 function VehicleHeader() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const { unreadCount } = useNotifications();
 
   return (
     <View style={styles.header}>
       <HeaderButton
-        accessibilityLabel="Ouvrir le profil"
-        icon="menu-outline"
-        onPress={() => navigation.navigate('MainTabs', { screen: 'Profile' })}
+        accessibilityLabel="Retour"
+        icon="chevron-back-outline"
+        onPress={() => navigation.goBack()}
       />
       <Text style={styles.headerTitle}>Mes véhicules</Text>
       <View>
@@ -221,7 +223,7 @@ function VehicleHeader() {
           icon="notifications-outline"
           onPress={() => navigation.navigate('NotificationsList')}
         />
-        <View style={styles.notificationDot} />
+        {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
       </View>
     </View>
   );
