@@ -88,7 +88,7 @@ export function AppButton({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    borderRadius: radii.md,
+    borderRadius: radii.button,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -37,10 +38,9 @@ export function AppHeader({
           onPress={onBack}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
         >
-          <Text style={styles.backIcon}>‹</Text>
+          <Ionicons color={colors.text} name="chevron-back" size={24} />
         </Pressable>
       ) : null}
-
       <View style={styles.copy}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={styles.title}>{title}</Text>
@@ -60,18 +60,13 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: colors.backgroundSubtle,
-    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.button,
+    borderWidth: 1,
     height: componentSizes.iconButton,
     justifyContent: 'center',
     width: componentSizes.iconButton,
-  },
-  backIcon: {
-    color: colors.text,
-    fontSize: 34,
-    fontWeight: typography.weights.regular,
-    lineHeight: 36,
-    marginTop: -2,
   },
   pressed: {
     opacity: 0.7,
@@ -82,7 +77,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: colors.primary,
-    fontSize: typography.sizes.overline,
+    fontSize: typography.sizes.caption,
     fontWeight: typography.weights.bold,
     letterSpacing: typography.letterSpacing.wide,
     textTransform: 'uppercase',
@@ -94,9 +89,9 @@ const styles = StyleSheet.create({
     lineHeight: typography.lineHeights.title,
   },
   subtitle: {
-    color: colors.textMuted,
-    fontSize: typography.sizes.body,
-    lineHeight: typography.lineHeights.body,
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    lineHeight: typography.lineHeights.small,
   },
   action: {
     alignItems: 'center',

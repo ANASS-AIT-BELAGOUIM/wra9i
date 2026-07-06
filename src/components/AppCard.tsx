@@ -20,7 +20,7 @@ type AppCardProps = ViewProps & {
 export function AppCard({
   children,
   onPress,
-  padding = 'large',
+  padding = 'medium',
   style,
   variant = 'elevated',
   ...props
@@ -50,7 +50,7 @@ export function AppCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.md,
   },
   elevated: {
     ...shadows.card,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   padding_large: {
-    padding: spacing.lg,
+    padding: spacing.mdLg,
   },
   pressed: {
     opacity: 0.88,

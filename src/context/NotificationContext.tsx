@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,112 +8,106 @@ import {
   type ReactNode,
 } from 'react';
 
-import { getDocumentStatus, useDocuments } from './DocumentContext';
+import { useAppData } from './AppDataContext';
+import {
+  notificationService,
+  type AppNotification,
+} from '@/services/notificationService';
 
-export type AppNotificationType = 'alert' | 'reminder';
-
-export type AppNotification = {
-  createdAt: string;
-  description: string;
-  documentId: string;
-  id: string;
-  tag: string;
-  title: string;
-  type: AppNotificationType;
-  unread: boolean;
-};
+export type {
+  AppNotification,
+  AppNotificationPriority,
+  AppNotificationStatus,
+  AppNotificationType,
+} from '@/services/notificationService';
 
 type NotificationContextValue = {
-  deleteNotification: (notificationId: string) => void;
-  markAsRead: (notificationId: string) => void;
+  error: string | null;
+  loading: boolean;
+  markAsRead: (notificationId: string) => Promise<void>;
   notifications: AppNotification[];
+  retry: () => Promise<void>;
   unreadCount: number;
 };
 
 const NotificationContext = createContext<NotificationContextValue | null>(null);
-const DISMISSED_STORAGE_KEY = '@wra9i:dismissed-notifications';
-const READ_STORAGE_KEY = '@wra9i:read-notifications';
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
-  const { documents } = useDocuments();
-  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+  const {
+    documents,
+    loading: appDataLoading,
+    maintenance,
+  } = useAppData();
   const [readIds, setReadIds] = useState<string[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    void Promise.all([
-      AsyncStorage.getItem(DISMISSED_STORAGE_KEY),
-      AsyncStorage.getItem(READ_STORAGE_KEY),
-    ])
-      .then(([dismissed, read]) => {
-        if (dismissed) setDismissedIds(JSON.parse(dismissed) as string[]);
-        if (read) setReadIds(JSON.parse(read) as string[]);
-      })
-      .catch(() => undefined)
-      .finally(() => setHydrated(true));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setReadIds(await notificationService.loadReadIds());
+    } catch {
+      setError("Impossible de charger l’état des notifications.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    void AsyncStorage.multiSet([
-      [DISMISSED_STORAGE_KEY, JSON.stringify(dismissedIds)],
-      [READ_STORAGE_KEY, JSON.stringify(readIds)],
-    ]);
-  }, [dismissedIds, hydrated, readIds]);
+    void load();
+  }, [load]);
 
-  const notifications = useMemo<AppNotification[]>(
-    () =>
-      documents
-        .flatMap<AppNotification>((document) => {
-          const status = getDocumentStatus(document.expiryDate);
-          if (status === 'current') return [];
-
-          const id = `document:${document.id}:${status}`;
-          if (dismissedIds.includes(id)) return [];
-
-          const expired = status === 'expired';
-          return [
-            {
-              createdAt: document.expiryDate,
-              description: expired
-                ? `${document.title} (${document.number}) a expiré le ${formatDate(document.expiryDate)}.`
-                : `${document.title} (${document.number}) expire bientôt, le ${formatDate(document.expiryDate)}.`,
-              documentId: document.id,
-              id,
-              tag: expired ? 'Alerte' : 'Rappel',
-              title: expired
-                ? `${document.title} a expiré`
-                : `${document.title} arrive à échéance`,
-              type: expired ? 'alert' : 'reminder',
-              unread: !readIds.includes(id),
-            },
-          ];
-        })
-        .sort(
-          (left, right) =>
-            new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
+  useEffect(() => {
+    if (appDataLoading || loading) return;
+    void notificationService
+      .syncScheduledReminders(documents, maintenance)
+      .catch(() =>
+        setError(
+          'Impossible de programmer les rappels sur cet appareil. Réessayez.',
         ),
-    [dismissedIds, documents, readIds],
+      );
+  }, [appDataLoading, documents, loading, maintenance]);
+
+  const notifications = useMemo(
+    () => notificationService.build(documents, maintenance, readIds),
+    [documents, maintenance, readIds],
   );
 
-  const value = useMemo(
+  const retry = useCallback(async () => {
+    await load();
+    try {
+      await notificationService.syncScheduledReminders(documents, maintenance);
+    } catch {
+      setError(
+        'Impossible de programmer les rappels sur cet appareil. Réessayez.',
+      );
+    }
+  }, [documents, load, maintenance]);
+
+  const value = useMemo<NotificationContextValue>(
     () => ({
-      deleteNotification: (notificationId: string) => {
-        setDismissedIds((current) =>
-          current.includes(notificationId)
-            ? current
-            : [...current, notificationId],
-        );
-      },
-      markAsRead: (notificationId: string) => {
-        setReadIds((current) =>
-          current.includes(notificationId) ? current : [...current, notificationId],
-        );
+      error,
+      loading,
+      markAsRead: async (notificationId) => {
+        if (readIds.includes(notificationId)) return;
+        const nextReadIds = [...readIds, notificationId];
+        setError(null);
+        try {
+          await notificationService.saveReadIds(nextReadIds);
+          setReadIds(nextReadIds);
+        } catch {
+          setError("Impossible d’enregistrer ce changement.");
+          throw new Error('notification-storage-write-failed');
+        }
       },
       notifications,
-      unreadCount: notifications.filter((notification) => notification.unread).length,
+      retry,
+      unreadCount: notifications.filter(
+        (notification) => notification.status === 'unread',
+      ).length,
     }),
-    [notifications],
+    [error, loading, notifications, readIds, retry],
   );
 
   return (
@@ -129,9 +123,4 @@ export function useNotifications() {
     throw new Error('useNotifications must be used inside NotificationProvider');
   }
   return context;
-}
-
-function formatDate(value: string) {
-  const [year, month, day] = value.split('-');
-  return `${day}/${month}/${year}`;
 }

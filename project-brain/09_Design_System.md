@@ -586,9 +586,9 @@ Vehicles
 
 Notifications
 
-Profile
+More
 
-Settings
+Profile, Settings, Help / FAQ, Contact and About belong inside More.
 
 Keep labels short.
 

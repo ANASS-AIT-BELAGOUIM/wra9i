@@ -1,5 +1,53 @@
-import { PlaceholderScreen } from '@/components';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Alert } from 'react-native';
 
-export function AddMaintenanceScreen() {
-  return <PlaceholderScreen section="Entretien" title="Ajouter un entretien" />;
+import { AppHeader, Screen, StateView } from '@/components';
+import { useMaintenance } from '@/context/MaintenanceContext';
+import { useVehicle } from '@/context/VehicleContext';
+import type { RootStackParamList } from '@/types';
+
+import { MaintenanceForm } from './MaintenanceForm';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'AddMaintenance'>;
+
+export function AddMaintenanceScreen({ navigation, route }: Props) {
+  const { addMaintenance } = useMaintenance();
+  const { vehicles } = useVehicle();
+
+  if (vehicles.length === 0) {
+    return (
+      <Screen>
+        <AppHeader onBack={() => navigation.goBack()} title="Ajouter un entretien" />
+        <StateView
+          actionLabel="Ajouter un véhicule"
+          description="Chaque entretien doit être rattaché à un véhicule."
+          onAction={() => navigation.navigate('ChooseVehicleType')}
+          title="Aucun véhicule"
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <AppHeader onBack={() => navigation.goBack()} title="Ajouter un entretien" />
+      <MaintenanceForm
+        initialVehicleId={route.params?.vehicleId}
+        onCancel={() => navigation.goBack()}
+        onSubmit={async (values) => {
+          try {
+            await addMaintenance(values);
+            Alert.alert('Entretien ajouté', 'L’historique a été mis à jour.');
+            navigation.goBack();
+          } catch {
+            Alert.alert(
+              'Enregistrement impossible',
+              'Vos données précédentes sont conservées. Réessayez.',
+            );
+          }
+        }}
+        vehicles={vehicles}
+      />
+    </Screen>
+  );
 }

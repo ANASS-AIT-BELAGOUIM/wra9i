@@ -1,5 +1,53 @@
-import { PlaceholderScreen } from '@/components';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Alert } from 'react-native';
 
-export function AddExpenseScreen() {
-  return <PlaceholderScreen section="Dépenses" title="Ajouter une dépense" />;
+import { AppHeader, Screen, StateView } from '@/components';
+import { useExpenses } from '@/context/ExpenseContext';
+import { useVehicle } from '@/context/VehicleContext';
+import type { RootStackParamList } from '@/types';
+
+import { ExpenseForm } from './ExpenseForm';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'AddExpense'>;
+
+export function AddExpenseScreen({ navigation, route }: Props) {
+  const { addExpense } = useExpenses();
+  const { vehicles } = useVehicle();
+
+  if (vehicles.length === 0) {
+    return (
+      <Screen>
+        <AppHeader onBack={() => navigation.goBack()} title="Ajouter une dépense" />
+        <StateView
+          actionLabel="Ajouter un véhicule"
+          description="Chaque dépense doit être rattachée à un véhicule."
+          onAction={() => navigation.navigate('ChooseVehicleType')}
+          title="Aucun véhicule"
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <AppHeader onBack={() => navigation.goBack()} title="Ajouter une dépense" />
+      <ExpenseForm
+        initialVehicleId={route.params?.vehicleId}
+        onCancel={() => navigation.goBack()}
+        onSubmit={async (values) => {
+          try {
+            await addExpense(values);
+            Alert.alert('Dépense ajoutée', 'Le total a été mis à jour.');
+            navigation.goBack();
+          } catch {
+            Alert.alert(
+              'Enregistrement impossible',
+              'Vos données précédentes sont conservées. Réessayez.',
+            );
+          }
+        }}
+        vehicles={vehicles}
+      />
+    </Screen>
+  );
 }

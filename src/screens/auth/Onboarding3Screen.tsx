@@ -5,20 +5,19 @@ import type { RootStackParamList } from '@/types';
 import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding3'>;
-
-const remindersHero = require('../../assets/images/onboarding-reminders-hero-v2.png');
+const hero = require('../../assets/images/onboarding-reminders-hero-v2.png');
 
 export function Onboarding3Screen({ navigation }: Props) {
   return (
     <ShowcaseOnboardingLayout
       activeDot={3}
-      heroImage={remindersHero}
-      heroLabel="Rappels d'assurance, de visite technique et d'entretien"
+      heroImage={hero}
+      heroLabel="Rappels d’échéances"
       highlight="rappels"
-      nextLabel="Suivant"
+      nextLabel="Continuer"
       onNext={() => navigation.replace('NotificationPermission')}
       onSkip={() => navigation.replace('NotificationPermission')}
-      subtitle="Ne manquez plus aucune échéance importante grâce aux notifications."
+      subtitle="Recevez des rappels utiles avant les échéances importantes."
       title="Recevez des"
     />
   );

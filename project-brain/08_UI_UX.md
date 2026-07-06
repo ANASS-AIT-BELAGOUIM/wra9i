@@ -94,9 +94,15 @@ Vehicles
 
 Notifications
 
-Profile
+More
 
-Settings
+The More screen contains:
+
+- Profile
+- Settings
+- Help / FAQ
+- Contact
+- About
 
 Never hide important navigation.
 

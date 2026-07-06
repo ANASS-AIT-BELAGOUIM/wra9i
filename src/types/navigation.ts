@@ -1,13 +1,12 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
-export type VehicleType = 'Voiture' | 'Taxi' | 'Camion' | 'Moto';
+import type { VehicleType } from './models';
 
 export type BottomTabParamList = {
   Dashboard: undefined;
   Vehicles: undefined;
-  Add: undefined;
-  Documents: undefined;
-  Profile: undefined;
+  Notifications: undefined;
+  More: undefined;
 };
 
 export type RootStackParamList = {
@@ -16,47 +15,30 @@ export type RootStackParamList = {
   Onboarding2: undefined;
   Onboarding3: undefined;
   NotificationPermission: undefined;
-  CameraGalleryPermission: undefined;
-  NoConnection: undefined;
-  NotFound: undefined;
-  ServerError: undefined;
-  SupportHelp: undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
-  DashboardEmpty: undefined;
-  Search: undefined;
-  VehicleEmpty: undefined;
+  NotFound: undefined;
   ChooseVehicleType: undefined;
   AddVehicle: { vehicleType: VehicleType };
   VehicleAdded: { vehicleId: string };
-  VehicleDetails: { vehicleId?: string } | undefined;
-  EditVehicle: { vehicleId?: string } | undefined;
-  AddDocument: undefined;
-  UploadPdf: {
-    document: {
-      expiryDate: string;
-      issuer: string;
-      number: string;
-      title: string;
-    };
-  };
+  VehicleDetails: { vehicleId: string };
+  EditVehicle: { vehicleId: string };
+  AddDocument: { vehicleId?: string } | undefined;
+  DocumentsList: { vehicleId?: string } | undefined;
   DocumentAdded: { documentId: string };
-  ViewDocument: { documentId?: string } | undefined;
+  ViewDocument: { documentId: string };
   EditDocument: { documentId: string };
-  AddMaintenance: undefined;
-  MaintenanceList: undefined;
-  ExpensesList: undefined;
-  AddExpense: undefined;
-  NotificationsList: undefined;
+  AddMaintenance: { vehicleId?: string } | undefined;
+  EditMaintenance: { maintenanceId: string };
+  MaintenanceList: { vehicleId?: string } | undefined;
+  ExpensesList: { vehicleId?: string } | undefined;
+  AddExpense: { vehicleId?: string } | undefined;
+  EditExpense: { expenseId: string };
   NotificationDetails: { notificationId: string };
+  Profile: undefined;
   Settings: undefined;
+  HelpFAQ: undefined;
+  Contact: undefined;
+  About: undefined;
 };
 
-/**
- * Reserved for the future cloud-sync and web authentication flow.
- * These routes are intentionally not registered in the MVP navigator.
- */
-export type FutureAuthStackParamList = {
-  Login: undefined;
-  Register: undefined;
-  MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
-};
+export type { VehicleType };

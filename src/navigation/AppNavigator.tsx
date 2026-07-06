@@ -1,49 +1,61 @@
 import {
   DefaultTheme,
   NavigationContainer,
+  createNavigationContainerRef,
   type LinkingOptions,
   type Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as Notifications from 'expo-notifications';
+import { useEffect } from 'react';
 
 import { Onboarding1Screen } from '@/screens/auth/Onboarding1Screen';
 import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
-import { DashboardEmptyScreen } from '@/screens/dashboard/DashboardEmptyScreen';
-import { SearchScreen } from '@/screens/dashboard/SearchScreen';
-import { NoConnectionScreen } from '@/screens/errors/NoConnectionScreen';
-import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
-import { ServerErrorScreen } from '@/screens/errors/ServerErrorScreen';
-import { SupportHelpScreen } from '@/screens/errors/SupportHelpScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
 import { DocumentAddedScreen } from '@/screens/documents/DocumentAddedScreen';
+import { DocumentsListScreen } from '@/screens/documents/DocumentsListScreen';
 import { EditDocumentScreen } from '@/screens/documents/EditDocumentScreen';
-import { UploadPdfScreen } from '@/screens/documents/UploadPdfScreen';
 import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
+import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
 import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
+import { EditExpenseScreen } from '@/screens/expenses/EditExpenseScreen';
 import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
 import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen';
+import { EditMaintenanceScreen } from '@/screens/maintenance/EditMaintenanceScreen';
 import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
-import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
-import { NotificationsListScreen } from '@/screens/notifications/NotificationsListScreen';
 import { NotificationDetailsScreen } from '@/screens/notifications/NotificationDetailsScreen';
-import { CameraGalleryPermissionScreen } from '@/screens/permissions/CameraGalleryPermissionScreen';
+import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
+import { AboutScreen } from '@/screens/profile/AboutScreen';
+import { ContactScreen } from '@/screens/profile/ContactScreen';
+import { HelpFAQScreen } from '@/screens/profile/HelpFAQScreen';
+import { ProfileScreen } from '@/screens/profile/ProfileScreen';
 import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { AddVehicleScreen } from '@/screens/vehicles/AddVehicleScreen';
 import { ChooseVehicleTypeScreen } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 import { EditVehicleScreen } from '@/screens/vehicles/EditVehicleScreen';
 import { VehicleAddedScreen } from '@/screens/vehicles/VehicleAddedScreen';
 import { VehicleDetailsScreen } from '@/screens/vehicles/VehicleDetailsScreen';
-import { VehicleEmptyScreen } from '@/screens/vehicles/VehicleEmptyScreen';
-import { colors, typography } from '@/theme';
+import { colors } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 import { BottomTabs } from './BottomTabs';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+let pendingNotificationData: unknown;
 
-const navigationTheme: Theme = {
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
+const theme: Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
@@ -58,9 +70,6 @@ const navigationTheme: Theme = {
 const linking: LinkingOptions<RootStackParamList> = {
   config: {
     screens: {
-      NoConnection: 'offline',
-      ServerError: 'server-error',
-      SupportHelp: 'help',
       NotFound: '*',
     },
   },
@@ -68,140 +77,116 @@ const linking: LinkingOptions<RootStackParamList> = {
 };
 
 export function AppNavigator() {
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      (response) => openNotificationData(response.notification.request.content.data),
+    );
+    void Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) {
+        openNotificationData(response.notification.request.content.data);
+        void Notifications.clearLastNotificationResponseAsync();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
   return (
-    <NavigationContainer linking={linking} theme={navigationTheme}>
+    <NavigationContainer
+      linking={linking}
+      onReady={flushPendingNotification}
+      onStateChange={flushPendingNotification}
+      ref={navigationRef}
+      theme={theme}
+    >
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{
+          animation: 'slide_from_right',
           contentStyle: { backgroundColor: colors.background },
-          headerBackButtonDisplayMode: 'minimal',
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.primary,
-          headerTitleStyle: {
-            color: colors.text,
-            fontSize: typography.sizes.subtitle,
-            fontWeight: typography.weights.semibold,
-          },
+          headerShown: false,
         }}
       >
-        <Stack.Group screenOptions={{ headerShown: false }}>
-          <Stack.Screen component={SplashScreen} name="Splash" />
-          <Stack.Screen component={Onboarding1Screen} name="Onboarding1" />
-          <Stack.Screen component={Onboarding2Screen} name="Onboarding2" />
-          <Stack.Screen component={Onboarding3Screen} name="Onboarding3" />
-          <Stack.Screen
-            component={NotificationPermissionScreen}
-            name="NotificationPermission"
-          />
-          <Stack.Screen
-            component={CameraGalleryPermissionScreen}
-            name="CameraGalleryPermission"
-          />
-          <Stack.Screen component={BottomTabs} name="MainTabs" />
-          <Stack.Screen component={NoConnectionScreen} name="NoConnection" />
-          <Stack.Screen component={ServerErrorScreen} name="ServerError" />
-          <Stack.Screen component={SupportHelpScreen} name="SupportHelp" />
-          <Stack.Screen component={NotFoundScreen} name="NotFound" />
-        </Stack.Group>
-
+        <Stack.Screen component={SplashScreen} name="Splash" />
+        <Stack.Screen component={Onboarding1Screen} name="Onboarding1" />
+        <Stack.Screen component={Onboarding2Screen} name="Onboarding2" />
+        <Stack.Screen component={Onboarding3Screen} name="Onboarding3" />
         <Stack.Screen
-          component={DashboardEmptyScreen}
-          name="DashboardEmpty"
-          options={{ headerShown: false }}
+          component={NotificationPermissionScreen}
+          name="NotificationPermission"
         />
-        <Stack.Screen
-          component={SearchScreen}
-          name="Search"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={VehicleEmptyScreen}
-          name="VehicleEmpty"
-          options={{ title: 'Véhicules' }}
-        />
+        <Stack.Screen component={BottomTabs} name="MainTabs" />
         <Stack.Screen
           component={ChooseVehicleTypeScreen}
           name="ChooseVehicleType"
-          options={{ headerShown: false }}
         />
-        <Stack.Screen
-          component={AddVehicleScreen}
-          name="AddVehicle"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={VehicleAddedScreen}
-          name="VehicleAdded"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={VehicleDetailsScreen}
-          name="VehicleDetails"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={EditVehicleScreen}
-          name="EditVehicle"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={AddDocumentScreen}
-          name="AddDocument"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={UploadPdfScreen}
-          name="UploadPdf"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={DocumentAddedScreen}
-          name="DocumentAdded"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={ViewDocumentScreen}
-          name="ViewDocument"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={EditDocumentScreen}
-          name="EditDocument"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          component={AddMaintenanceScreen}
-          name="AddMaintenance"
-          options={{ title: 'Ajouter un entretien' }}
-        />
-        <Stack.Screen
-          component={MaintenanceListScreen}
-          name="MaintenanceList"
-          options={{ title: 'Entretiens' }}
-        />
-        <Stack.Screen
-          component={ExpensesListScreen}
-          name="ExpensesList"
-          options={{ title: 'Dépenses' }}
-        />
-        <Stack.Screen
-          component={AddExpenseScreen}
-          name="AddExpense"
-          options={{ title: 'Ajouter une dépense' }}
-        />
-        <Stack.Screen
-          component={NotificationsListScreen}
-          name="NotificationsList"
-          options={{ headerShown: false }}
-        />
+        <Stack.Screen component={AddVehicleScreen} name="AddVehicle" />
+        <Stack.Screen component={VehicleAddedScreen} name="VehicleAdded" />
+        <Stack.Screen component={VehicleDetailsScreen} name="VehicleDetails" />
+        <Stack.Screen component={EditVehicleScreen} name="EditVehicle" />
+        <Stack.Screen component={DocumentsListScreen} name="DocumentsList" />
+        <Stack.Screen component={AddDocumentScreen} name="AddDocument" />
+        <Stack.Screen component={DocumentAddedScreen} name="DocumentAdded" />
+        <Stack.Screen component={ViewDocumentScreen} name="ViewDocument" />
+        <Stack.Screen component={EditDocumentScreen} name="EditDocument" />
+        <Stack.Screen component={MaintenanceListScreen} name="MaintenanceList" />
+        <Stack.Screen component={AddMaintenanceScreen} name="AddMaintenance" />
+        <Stack.Screen component={EditMaintenanceScreen} name="EditMaintenance" />
+        <Stack.Screen component={ExpensesListScreen} name="ExpensesList" />
+        <Stack.Screen component={AddExpenseScreen} name="AddExpense" />
+        <Stack.Screen component={EditExpenseScreen} name="EditExpense" />
         <Stack.Screen
           component={NotificationDetailsScreen}
           name="NotificationDetails"
-          options={{ headerShown: false }}
         />
-        <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: 'Paramètres' }} />
+        <Stack.Screen component={ProfileScreen} name="Profile" />
+        <Stack.Screen component={SettingsScreen} name="Settings" />
+        <Stack.Screen component={HelpFAQScreen} name="HelpFAQ" />
+        <Stack.Screen component={ContactScreen} name="Contact" />
+        <Stack.Screen component={AboutScreen} name="About" />
+        <Stack.Screen component={NotFoundScreen} name="NotFound" />
       </Stack.Navigator>
     </NavigationContainer>
   );
+}
+
+function openNotificationData(data: unknown) {
+  const routeName = navigationRef.getCurrentRoute()?.name;
+  if (
+    !navigationRef.isReady() ||
+    routeName === 'Splash' ||
+    routeName?.startsWith('Onboarding') ||
+    routeName === 'NotificationPermission'
+  ) {
+    pendingNotificationData = data;
+    return;
+  }
+  if (!isRecord(data)) return;
+  const kind = data.kind;
+  const relatedItemId = data.relatedItemId;
+  const vehicleId = data.vehicleId;
+  if (kind === 'document' && typeof relatedItemId === 'string') {
+    navigationRef.navigate('ViewDocument', { documentId: relatedItemId });
+  } else if (kind === 'maintenance' && typeof vehicleId === 'string') {
+    navigationRef.navigate('MaintenanceList', { vehicleId });
+  }
+}
+
+function flushPendingNotification() {
+  if (!pendingNotificationData) return;
+  const routeName = navigationRef.getCurrentRoute()?.name;
+  if (
+    !routeName ||
+    routeName === 'Splash' ||
+    routeName.startsWith('Onboarding') ||
+    routeName === 'NotificationPermission'
+  ) {
+    return;
+  }
+  const data = pendingNotificationData;
+  pendingNotificationData = undefined;
+  openNotificationData(data);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }

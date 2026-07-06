@@ -26,7 +26,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#F6F8FB",
           "image": "./src/assets/images/splash-logo-mark-v2.png",
           "imageWidth": 220,
           "resizeMode": "contain"
@@ -35,8 +35,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Autorisez Wra9i à accéder à votre galerie pour importer les documents de vos véhicules.",
-          "cameraPermission": "Autorisez Wra9i à accéder à votre appareil photo pour scanner les documents de vos véhicules.",
+          "photosPermission": "Autorisez Wra9i à accéder à votre galerie pour ajouter une photo de véhicule.",
+          "cameraPermission": "Autorisez Wra9i à accéder à votre appareil photo pour ajouter une photo de véhicule.",
           "microphonePermission": false
         }
       ],

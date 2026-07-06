@@ -2,339 +2,175 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components';
-import { colors, radii, shadows, spacing, typography } from '@/theme';
+import { AppButton, AppCard, AppHeader, Screen } from '@/components';
+import { useAppData } from '@/context/AppDataContext';
+import { onboardingService } from '@/services/onboardingService';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NotificationPermission'>;
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
-
-const notificationHero = require('../../assets/images/notification-permission-hero-v2.png');
-
-const benefits: Array<{
-  color: string;
-  bg: string;
-  icon: IoniconName;
-  title: string;
-  description: string;
-}> = [
-  {
-    color: '#8154FF',
-    bg: '#F4F0FF',
-    icon: 'notifications-outline',
-    title: 'Rappels à temps',
-    description: "Recevez des alertes pour vos échéances d'assurance, contrôle technique et plus.",
-  },
-  {
-    color: colors.success,
-    bg: colors.successSoft,
-    icon: 'calendar-outline',
-    title: 'Suivi simplifié',
-    description: 'Soyez notifié de vos dépenses, paiements et entretiens.',
-  },
-  {
-    color: '#F28C00',
-    bg: colors.warningSoft,
-    icon: 'warning-outline',
-    title: 'Alertes importantes',
-    description: "Soyez averti en cas de problème ou d'anomalie détectée.",
-  },
-  {
-    color: colors.primary,
-    bg: colors.primarySoft,
-    icon: 'bar-chart-outline',
-    title: 'Informations utiles',
-    description: 'Recevez des conseils et des informations personnalisées.',
-  },
-];
 
 export function NotificationPermissionScreen({ navigation }: Props) {
   const [requesting, setRequesting] = useState(false);
+  const {
+    loading: appDataLoading,
+    updateSettings,
+  } = useAppData();
 
-  const openMediaPermission = () => {
-    navigation.replace('CameraGalleryPermission');
-  };
-
-  const openSettings = () => {
-    void Linking.openSettings().finally(openMediaPermission);
-  };
-
-  const showDeniedMessage = (canAskAgain: boolean) => {
-    if (!canAskAgain) {
-      Alert.alert(
-        'Notifications désactivées',
-        'Activez les notifications dans les réglages de votre téléphone pour recevoir les rappels Wra9i.',
-        [
-          { text: 'Plus tard', style: 'cancel', onPress: openMediaPermission },
-          { text: 'Ouvrir les réglages', onPress: openSettings },
-        ],
-        { cancelable: false },
-      );
-      return;
-    }
-
-    Alert.alert(
-      'Notifications non autorisées',
-      'Vous pourrez les activer plus tard depuis les réglages de votre téléphone.',
-      [{ text: 'Continuer', onPress: openMediaPermission }],
-      { cancelable: false },
-    );
-  };
-
-  const requestNotificationPermission = async () => {
-    if (requesting) {
-      return;
-    }
-
-    if (Platform.OS === 'web') {
-      openMediaPermission();
-      return;
-    }
-
-    setRequesting(true);
-
+  const continueToApp = async (
+    permission: 'unknown' | 'granted' | 'denied' | 'blocked' = 'unknown',
+  ) => {
     try {
+      if (!appDataLoading) {
+        await updateSettings({
+          notificationPermission: permission,
+          notificationsEnabled: permission === 'granted',
+        });
+      }
+      await onboardingService.complete();
+    } catch {
+      Alert.alert(
+        'Progression non enregistrée',
+        'Vous pouvez continuer, mais cet écran pourra réapparaître au prochain démarrage.',
+      );
+    } finally {
+      navigation.replace('MainTabs', { screen: 'Dashboard' });
+    }
+  };
+
+  const requestPermission = async () => {
+    if (requesting) return;
+    setRequesting(true);
+    try {
+      if (Platform.OS === 'web') {
+        await continueToApp();
+        return;
+      }
       if (Platform.OS === 'android') {
         await Notifications.setNotificationChannelAsync('wra9i-reminders', {
           importance: Notifications.AndroidImportance.HIGH,
           name: 'Rappels Wra9i',
         });
       }
-
-      const currentPermission = await Notifications.getPermissionsAsync();
-      const permission = currentPermission.granted
-        ? currentPermission
-        : await Notifications.requestPermissionsAsync({
-            ios: {
-              allowAlert: true,
-              allowBadge: true,
-              allowSound: true,
-            },
-          });
-
-      if (permission.granted) {
-        openMediaPermission();
-      } else {
-        showDeniedMessage(permission.canAskAgain);
+      const current = await Notifications.getPermissionsAsync();
+      const result = current.granted
+        ? current
+        : await Notifications.requestPermissionsAsync();
+      if (!result.granted) {
+        Alert.alert(
+          'Notifications désactivées',
+          'Vous pourrez les activer plus tard dans les paramètres. Wra9i reste entièrement utilisable.',
+        );
       }
+      await continueToApp(
+        result.granted ? 'granted' : result.canAskAgain ? 'denied' : 'blocked',
+      );
     } catch {
       Alert.alert(
         'Autorisation indisponible',
-        "Impossible de demander l'autorisation maintenant. Vous pourrez réessayer plus tard.",
-        [{ text: 'Continuer', onPress: openMediaPermission }],
-        { cancelable: false },
+        'Wra9i continuera sans notifications. Vous pourrez réessayer plus tard.',
       );
+      await continueToApp('unknown');
     } finally {
       setRequesting(false);
     }
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityLabel="Retour"
-          accessibilityRole="button"
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
-        >
-          <Ionicons color={colors.text} name="arrow-back-outline" size={24} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Notifications</Text>
-        <View style={{ width: 48 }} />
+    <Screen>
+      <AppHeader
+        subtitle="Cette autorisation est facultative."
+        title="Rappels importants"
+      />
+      <View style={styles.hero}>
+        <View style={styles.heroIcon}>
+          <Ionicons
+            color={colors.primary}
+            name="notifications-outline"
+            size={54}
+          />
+        </View>
+        <Text style={styles.title}>Ne manquez plus une échéance</Text>
+        <Text style={styles.description}>
+          Wra9i peut vous rappeler localement l’expiration d’un document ou un
+          prochain entretien.
+        </Text>
       </View>
+      <AppCard style={styles.benefits}>
+        <Benefit icon="document-text-outline" text="Expiration des documents" />
+        <Benefit icon="construct-outline" text="Prochains entretiens" />
+        <Benefit icon="phone-portrait-outline" text="Rappels stockés sur cet appareil" />
+      </AppCard>
+      <AppButton
+        loading={requesting}
+        onPress={() => void requestPermission()}
+        title="Autoriser les notifications"
+      />
+      <AppButton
+        disabled={requesting}
+        onPress={() => void continueToApp()}
+        title="Plus tard"
+        variant="outline"
+      />
+    </Screen>
+  );
+}
 
-      <ScrollView
-        bounces={false}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <Image
-          accessibilityLabel="Illustration notifications"
-          accessible
-          resizeMode="contain"
-          source={notificationHero}
-          style={styles.heroImage}
-        />
-
-        <View style={styles.copy}>
-          <Text style={styles.title}>Restez informé !</Text>
-          <Text style={styles.subtitle}>
-            Activez les notifications pour ne rien manquer des rappels importants concernant votre véhicule et vos dépenses.
-          </Text>
-        </View>
-
-        <View style={styles.benefitsContainer}>
-          {benefits.map((benefit) => (
-            <View key={benefit.title} style={styles.benefitRow}>
-              <View style={[styles.benefitIconBox, { backgroundColor: benefit.bg }]}>
-                <Ionicons color={benefit.color} name={benefit.icon} size={24} />
-              </View>
-              <View style={styles.benefitCopy}>
-                <Text style={styles.benefitTitle}>{benefit.title}</Text>
-                <Text style={styles.benefitDescription}>{benefit.description}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.actionsContainer}>
-          <AppButton
-            loading={requesting}
-            onPress={requestNotificationPermission}
-            title="Autoriser les notifications"
-            leftIcon={<Ionicons color={colors.white} name="notifications-outline" size={20} />}
-          />
-          <AppButton
-            disabled={requesting}
-            onPress={openMediaPermission}
-            style={styles.laterBtn}
-            title="Plus tard"
-            variant="outline"
-          />
-
-          <View style={styles.footerNote}>
-            <Ionicons color="#607A9D" name="lock-closed-outline" size={16} />
-            <Text style={styles.footerNoteText}>
-              Vos données sont 100% sécurisées et privées.
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+function Benefit({
+  icon,
+  text,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  text: string;
+}) {
+  return (
+    <View style={styles.benefit}>
+      <Ionicons color={colors.secondary} name={icon} size={22} />
+      <Text style={styles.benefitText}>{text}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: colors.white,
-    flex: 1,
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.mdSm,
-  },
-  headerButton: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    borderColor: '#E8EEF8',
-    borderRadius: radii.md,
-    borderWidth: 1,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-    ...shadows.soft,
-  },
-  headerTitle: {
-    color: '#0B2B5A',
-    fontSize: typography.sizes.heading,
-    fontWeight: typography.weights.bold,
-  },
-  content: {
-    flexGrow: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    alignItems: 'center',
-  },
-  heroImage: {
-    aspectRatio: 1824 / 864,
-    maxWidth: 420,
-    width: '100%',
-  },
-  copy: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  title: {
-    color: '#0B2B5A',
-    fontSize: 26,
-    fontWeight: typography.weights.bold,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: '#5874A3',
-    fontSize: typography.sizes.body,
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  benefitsContainer: {
-    backgroundColor: colors.white,
-    borderColor: '#E8EFF8',
-    borderRadius: radii.md,
-    borderWidth: 1,
-    padding: spacing.md,
-    gap: spacing.lg,
-    width: '100%',
-    ...shadows.soft,
-    marginBottom: spacing.xxl,
-  },
-  benefitRow: {
-    flexDirection: 'row',
+  hero: {
     alignItems: 'center',
     gap: spacing.md,
+    paddingVertical: spacing.xl,
   },
-  benefitIconBox: {
+  heroIcon: {
     alignItems: 'center',
-    justifyContent: 'center',
-    width: 52,
-    height: 52,
+    backgroundColor: colors.primarySoft,
     borderRadius: radii.round,
-  },
-  benefitCopy: {
-    flex: 1,
-    gap: 4,
-  },
-  benefitTitle: {
-    color: '#0B2B5A',
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.bold,
-  },
-  benefitDescription: {
-    color: '#5874A3',
-    fontSize: typography.sizes.small,
-    lineHeight: typography.lineHeights.small,
-  },
-  actionsContainer: {
-    width: '100%',
-    gap: spacing.sm,
-    marginTop: 'auto',
-  },
-  laterBtn: {
-    borderColor: '#E8EFF8',
-  },
-  footerNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    height: 96,
     justifyContent: 'center',
-    gap: 6,
-    marginTop: spacing.sm,
+    width: 96,
   },
-  footerNoteText: {
-    color: '#607A9D',
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.weights.medium,
+  title: {
+    color: colors.text,
+    fontSize: typography.sizes.heading,
+    fontWeight: typography.weights.bold,
+    textAlign: 'center',
+  },
+  description: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.body,
+    lineHeight: typography.lineHeights.body,
+    maxWidth: 360,
+    textAlign: 'center',
+  },
+  benefits: {
+    gap: spacing.md,
+  },
+  benefit: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  benefitText: {
+    color: colors.text,
+    flex: 1,
+    fontSize: typography.sizes.body,
   },
 });

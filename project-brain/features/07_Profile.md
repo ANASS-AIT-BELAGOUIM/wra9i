@@ -274,7 +274,7 @@ Open Device Settings
 
 No direct dashboard widgets.
 
-Profile remains accessible through Bottom Navigation.
+Profile remains accessible through the More screen.
 
 ---
 

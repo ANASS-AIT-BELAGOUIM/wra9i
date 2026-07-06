@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import {
   Image,
   Pressable,
@@ -6,14 +5,14 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type ImageSourcePropType,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radii, shadows, spacing, typography } from '@/theme';
+import { AppButton } from '@/components';
+import { colors, radii, spacing, typography } from '@/theme';
 
-type ShowcaseOnboardingLayoutProps = {
+type Props = {
   activeDot: 1 | 2 | 3;
   highlight: string;
   heroImage: ImageSourcePropType;
@@ -35,79 +34,42 @@ export function ShowcaseOnboardingLayout({
   onSkip,
   subtitle,
   title,
-}: ShowcaseOnboardingLayoutProps) {
-  const { height, width } = useWindowDimensions();
-  const compact = height < 760;
-  const heroHeight = Math.min(compact ? 260 : 340, width * 0.76);
-
+}: Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
-        bounces={false}
-        contentContainerStyle={[
-          styles.content,
-          compact ? styles.contentCompact : undefined,
-        ]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={onSkip}
+          style={styles.skip}
+        >
+          <Text style={styles.skipText}>Passer</Text>
+        </Pressable>
         <Image
           accessibilityLabel={heroLabel}
-          accessible
           resizeMode="contain"
           source={heroImage}
-          style={[styles.heroImage, { height: heroHeight }]}
+          style={styles.image}
         />
-
-        <View accessibilityLabel={`Étape ${activeDot} sur 3`} style={styles.indicators}>
+        <View accessibilityLabel={`Étape ${activeDot} sur 3`} style={styles.dots}>
           {[1, 2, 3].map((dot) => (
             <View
               key={dot}
-              style={[styles.indicator, dot === activeDot && styles.indicatorActive]}
+              style={[styles.dot, dot === activeDot && styles.dotActive]}
             />
           ))}
         </View>
-
-        <View style={[styles.copy, compact && styles.copyCompact]}>
+        <View style={styles.copy}>
           <Text style={styles.title}>
-            {title}
-            {'\n'}
-            <Text style={styles.titleAccent}>{highlight}</Text>
+            {title} <Text style={styles.highlight}>{highlight}</Text>
           </Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityLabel={nextLabel}
-            accessibilityRole="button"
-            onPress={onNext}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && styles.primaryButtonPressed,
-            ]}
-          >
-            <Text style={styles.primaryButtonLabel}>{nextLabel}</Text>
-            <Ionicons
-              color={colors.white}
-              name="arrow-forward-outline"
-              size={28}
-              style={styles.buttonArrow}
-            />
-          </Pressable>
-
-          <Pressable
-            accessibilityLabel="Passer l'introduction"
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={onSkip}
-            style={({ pressed }) => [
-              styles.skipButton,
-              pressed && styles.skipButtonPressed,
-            ]}
-          >
-            <Text style={styles.skipLabel}>Passer</Text>
-          </Pressable>
-        </View>
+        <AppButton onPress={onNext} size="large" title={nextLabel} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -115,108 +77,63 @@ export function ShowcaseOnboardingLayout({
 
 const styles = StyleSheet.create({
   safeArea: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
     flex: 1,
   },
   content: {
     flexGrow: 1,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.mdLg,
+    gap: spacing.lg,
+    padding: spacing.lg,
   },
-  contentCompact: {
-    paddingTop: spacing.sm,
+  skip: {
+    alignSelf: 'flex-end',
+    borderRadius: radii.round,
+    padding: spacing.sm,
   },
-  heroImage: {
+  skipText: {
+    color: colors.primary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
+  },
+  image: {
     alignSelf: 'center',
-    marginHorizontal: -spacing.lg,
-    width: '116%',
+    flex: 1,
+    maxHeight: 340,
+    minHeight: 240,
+    width: '100%',
   },
-  indicators: {
-    alignItems: 'center',
+  dots: {
     flexDirection: 'row',
     gap: spacing.sm,
     justifyContent: 'center',
-    marginTop: spacing.mdSm,
   },
-  indicator: {
-    backgroundColor: '#DCE5F3',
+  dot: {
+    backgroundColor: colors.border,
     borderRadius: radii.round,
-    height: 9,
-    width: 9,
+    height: 8,
+    width: 8,
   },
-  indicatorActive: {
+  dotActive: {
     backgroundColor: colors.primary,
+    width: 28,
   },
   copy: {
     alignItems: 'center',
-    gap: spacing.mdLg,
-    marginTop: spacing.xl,
-  },
-  copyCompact: {
     gap: spacing.md,
-    marginTop: spacing.lg,
   },
   title: {
-    color: '#092F59',
-    fontSize: 34,
+    color: colors.text,
+    fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
-    letterSpacing: -0.8,
-    lineHeight: 41,
     textAlign: 'center',
   },
-  titleAccent: {
-    color: '#22C579',
+  highlight: {
+    color: colors.secondary,
   },
   subtitle: {
-    color: '#607A9D',
+    color: colors.textSecondary,
     fontSize: typography.sizes.body,
-    lineHeight: 24,
-    maxWidth: 520,
+    lineHeight: typography.lineHeights.body,
     textAlign: 'center',
-  },
-  actions: {
-    gap: spacing.md,
-    marginTop: 'auto',
-    paddingTop: spacing.xl,
-  },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: '#096BEE',
-    borderRadius: radii.sm,
-    height: 60,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    position: 'relative',
-    ...shadows.card,
-  },
-  primaryButtonPressed: {
-    opacity: 0.86,
-    transform: [{ scale: 0.99 }],
-  },
-  primaryButtonLabel: {
-    color: colors.white,
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.semibold,
-  },
-  buttonArrow: {
-    position: 'absolute',
-    right: spacing.lg,
-  },
-  skipButton: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    borderRadius: radii.round,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: spacing.lg,
-  },
-  skipButtonPressed: {
-    opacity: 0.6,
-  },
-  skipLabel: {
-    color: '#607A9D',
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
   },
 });
