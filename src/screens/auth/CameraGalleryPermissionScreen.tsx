@@ -3,18 +3,26 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
+import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CameraGalleryPermission'>;
 
 export function CameraGalleryPermissionScreen({ navigation }: Props) {
-  const handleContinue = () => {
-    // MVP placeholder: No actual permission request for now.
+  const { loading: appDataLoading, updateSettings } = useAppData();
+
+  const handleContinue = async () => {
+    if (!appDataLoading) {
+      await updateSettings({ cameraPermission: 'granted' }); // MVP logic
+    }
     navigation.goBack();
   };
 
-  const handleSkip = () => {
+  const handleSkip = async () => {
+    if (!appDataLoading) {
+      await updateSettings({ cameraPermission: 'denied' });
+    }
     navigation.goBack();
   };
 

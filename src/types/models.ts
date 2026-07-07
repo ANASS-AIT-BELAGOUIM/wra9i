@@ -73,6 +73,7 @@ export type AppSettings = {
   theme: 'light';
   notificationsEnabled: boolean;
   notificationPermission: 'unknown' | 'granted' | 'denied' | 'blocked';
+  cameraPermission: 'unknown' | 'granted' | 'denied' | 'blocked';
   appVersion: string;
   createdAt: string;
   updatedAt: string;

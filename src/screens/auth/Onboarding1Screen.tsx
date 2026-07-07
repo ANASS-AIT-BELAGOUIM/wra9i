@@ -1,5 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { onboardingService } from '@/services/onboardingService';
 import type { RootStackParamList } from '@/types';
 
 import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
@@ -16,8 +17,11 @@ export function Onboarding1Screen({ navigation }: Props) {
       highlight="documents"
       nextLabel="Suivant"
       onNext={() => navigation.navigate('Onboarding2')}
-      onSkip={() => navigation.replace('Login')}
-      subtitle="Classez les documents importants et suivez leurs dates d’expiration."
+      onSkip={async () => {
+        await onboardingService.complete();
+        navigation.replace('MainTabs');
+      }}
+      subtitle={"Ajoutez, classez et retrouvez tous vos\ndocuments importants en un seul endroit."}
       title="Organisez vos"
     />
   );

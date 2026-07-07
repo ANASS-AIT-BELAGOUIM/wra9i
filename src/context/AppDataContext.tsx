@@ -41,7 +41,7 @@ type AppDataContextValue = AppDataSnapshot & {
   deleteExpense: (id: string) => Promise<void>;
   updateSettings: (
     updates: Partial<
-      Pick<AppSettings, 'notificationsEnabled' | 'notificationPermission'>
+      Pick<AppSettings, 'notificationsEnabled' | 'notificationPermission' | 'cameraPermission'>
     >,
   ) => Promise<void>;
 };

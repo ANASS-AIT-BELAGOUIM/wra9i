@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppCard, AppHeader, LogoutModal, MenuRow, Screen } from '@/components';
+import { AppCard, AppHeader, MenuRow, Screen } from '@/components';
 import { useVehicle } from '@/context/VehicleContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
@@ -15,8 +14,6 @@ import type { RootStackParamList } from '@/types';
 export function ProfileTabScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { vehicles } = useVehicle();
-  const [logoutVisible, setLogoutVisible] = useState(false);
-
   return (
     <Screen>
       <AppHeader title="Profil" />
@@ -71,28 +68,7 @@ export function ProfileTabScreen() {
           label="À propos"
           onPress={() => navigation.navigate('About')}
         />
-        <View style={styles.divider} />
-        <MenuRow
-          icon="log-out-outline"
-          label="Déconnexion"
-          onPress={() => setLogoutVisible(true)}
-          isDanger
-        />
       </AppCard>
-
-      <LogoutModal
-        onCancel={() => setLogoutVisible(false)}
-        onConfirm={() => {
-          setLogoutVisible(false);
-          // In MVP, logout just resets the session. We navigate to Splash or Onboarding.
-          // Since there is no auth, it's just a UI placeholder that navigates back.
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Splash' }],
-          });
-        }}
-        visible={logoutVisible}
-      />
     </Screen>
   );
 }

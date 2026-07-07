@@ -8,6 +8,7 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import { AppButton } from '@/components';
 import { colors, radii, spacing, typography } from '@/theme';
@@ -41,33 +42,41 @@ export function ShowcaseOnboardingLayout({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.imageContainer}>
-          <Image
-            accessibilityLabel={heroLabel}
-            resizeMode="contain"
-            source={heroImage}
-            style={styles.image}
-          />
-        </View>
-
-        <View accessibilityLabel={`Étape ${activeDot} sur 3`} style={styles.dots}>
-          {[1, 2, 3].map((dot) => (
-            <View
-              key={dot}
-              style={[styles.dot, dot === activeDot && styles.dotActive]}
+        <View>
+          <View style={styles.imageContainer}>
+            <Image
+              accessibilityLabel={heroLabel}
+              resizeMode="cover"
+              source={heroImage}
+              style={styles.image}
             />
-          ))}
-        </View>
+          </View>
 
-        <View style={styles.copy}>
-          <Text style={styles.title}>
-            {title} <Text style={styles.highlight}>{highlight}</Text>
-          </Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          <View accessibilityLabel={`Étape ${activeDot} sur 3`} style={styles.dots}>
+            {[1, 2, 3].map((dot) => (
+              <View
+                key={dot}
+                style={[styles.dot, dot === activeDot && styles.dotActive]}
+              />
+            ))}
+          </View>
+
+          <View style={styles.copy}>
+            <Text style={styles.title}>
+              {title}{'\n'}
+              <Text style={styles.highlight}>{highlight}</Text>
+            </Text>
+            <Text style={styles.subtitle}>{subtitle}</Text>
+          </View>
         </View>
 
         <View style={styles.actions}>
-          <AppButton onPress={onNext} size="large" title={nextLabel} />
+          <AppButton 
+            onPress={onNext} 
+            size="large" 
+            title={nextLabel} 
+            rightIcon={<Ionicons name="arrow-forward" size={20} color={colors.white} />}
+          />
           
           <Pressable
             accessibilityRole="button"
@@ -91,26 +100,25 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: 0,
     paddingBottom: spacing.xl,
   },
   imageContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    minHeight: 280,
-    marginTop: spacing.sm,
+    width: '100%',
+    aspectRatio: 16 / 11,
+    overflow: 'hidden',
+    marginTop: 24,
+    marginBottom: 16,
   },
   image: {
-    maxHeight: 320,
     width: '100%',
+    height: '100%',
   },
   dots: {
     flexDirection: 'row',
     gap: spacing.sm,
     justifyContent: 'center',
-    marginVertical: spacing.md,
+    marginBottom: 24,
   },
   dot: {
     backgroundColor: colors.border,
@@ -124,9 +132,9 @@ const styles = StyleSheet.create({
   },
   copy: {
     alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-    paddingHorizontal: spacing.sm,
+    gap: 12,
+    marginBottom: 32,
+    paddingHorizontal: spacing.lg,
   },
   title: {
     color: colors.text,
@@ -148,6 +156,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     width: '100%',
     alignItems: 'center',
+    paddingHorizontal: spacing.lg,
   },
   skip: {
     paddingVertical: spacing.sm,

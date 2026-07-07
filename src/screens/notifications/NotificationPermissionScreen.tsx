@@ -6,7 +6,6 @@ import { Alert, Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
-import { onboardingService } from '@/services/onboardingService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -30,14 +29,17 @@ export function NotificationPermissionScreen({ navigation }: Props) {
           notificationsEnabled: permission === 'granted',
         });
       }
-      await onboardingService.complete();
     } catch {
       Alert.alert(
-        'Progression non enregistrée',
-        'Vous pouvez continuer, mais cet écran pourra réapparaître au prochain démarrage.',
+        'Erreur',
+        'Une erreur est survenue lors de la sauvegarde.',
       );
     } finally {
-      navigation.replace('MainTabs', { screen: 'Dashboard' });
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.replace('MainTabs', { screen: 'Dashboard' });
+      }
     }
   };
 

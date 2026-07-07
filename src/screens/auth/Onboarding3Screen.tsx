@@ -1,5 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { onboardingService } from '@/services/onboardingService';
 import type { RootStackParamList } from '@/types';
 
 import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
@@ -15,8 +16,14 @@ export function Onboarding3Screen({ navigation }: Props) {
       heroLabel="Rappels d’échéances"
       highlight="rappels"
       nextLabel="Continuer"
-      onNext={() => navigation.replace('Login')}
-      onSkip={() => navigation.replace('Login')}
+      onNext={async () => {
+        await onboardingService.complete();
+        navigation.replace('MainTabs');
+      }}
+      onSkip={async () => {
+        await onboardingService.complete();
+        navigation.replace('MainTabs');
+      }}
       subtitle="Recevez des rappels utiles avant les échéances importantes."
       title="Recevez des"
     />

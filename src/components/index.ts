@@ -10,7 +10,6 @@ export * from './DateInput';
 export * from './DeleteDocumentModal';
 export * from './DeleteVehicleModal';
 export * from './LicensePlate';
-export * from './LogoutModal';
 export * from './MenuRow';
 export * from './Screen';
 export * from './StateView';

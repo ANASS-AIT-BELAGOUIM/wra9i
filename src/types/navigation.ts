@@ -16,8 +16,6 @@ export type RootStackParamList = {
   Onboarding1: undefined;
   Onboarding2: undefined;
   Onboarding3: undefined;
-  Login: undefined;
-  Register: undefined;
   CameraGalleryPermission: undefined;
   NotificationPermission: undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;

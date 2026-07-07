@@ -185,7 +185,7 @@ export const appDataService = {
   updateSettings(
     existing: AppSettings,
     updates: Partial<
-      Pick<AppSettings, 'notificationsEnabled' | 'notificationPermission'>
+      Pick<AppSettings, 'notificationsEnabled' | 'notificationPermission' | 'cameraPermission'>
     >,
   ): AppSettings {
     return { ...existing, ...updates, updatedAt: now() };

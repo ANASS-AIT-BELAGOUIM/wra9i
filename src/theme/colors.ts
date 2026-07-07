@@ -11,7 +11,7 @@ export const colors = {
   textSecondary: '#6B7280',
   textMuted: '#6B7280',
   textDisabled: '#9AA8B5',
-  background: '#F6F8FB',
+  background: '#FFFFFF',
   backgroundSubtle: '#F6F8FB',
   surface: '#FFFFFF',
   border: '#E5E7EB',

@@ -101,7 +101,7 @@ export function AppButton({
       {gradientColors ? (
         <LinearGradient
           colors={gradientColors}
-          end={{ x: 1, y: 1 }}
+          end={{ x: 1, y: 0 }}
           start={{ x: 0, y: 0 }}
           style={[styles.gradient, styles[`size_${size}`]]}
         >
@@ -123,6 +123,7 @@ const styles = StyleSheet.create({
   },
   gradient: {
     alignItems: 'center',
+    borderRadius: radii.button,
     justifyContent: 'center',
     width: '100%',
   },

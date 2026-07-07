@@ -10,11 +10,9 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 
 import { CameraGalleryPermissionScreen } from '@/screens/auth/CameraGalleryPermissionScreen';
-import { LoginScreen } from '@/screens/auth/LoginScreen';
 import { Onboarding1Screen } from '@/screens/auth/Onboarding1Screen';
 import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
-import { RegisterScreen } from '@/screens/auth/RegisterScreen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
 import { UploadPdfScreen } from '@/screens/documents/UploadPdfScreen';
@@ -119,8 +117,6 @@ export function AppNavigator() {
         <Stack.Screen component={Onboarding1Screen} name="Onboarding1" />
         <Stack.Screen component={Onboarding2Screen} name="Onboarding2" />
         <Stack.Screen component={Onboarding3Screen} name="Onboarding3" />
-        <Stack.Screen component={LoginScreen} name="Login" />
-        <Stack.Screen component={RegisterScreen} name="Register" />
         <Stack.Screen component={CameraGalleryPermissionScreen} name="CameraGalleryPermission" />
         <Stack.Screen
           component={NotificationPermissionScreen}
