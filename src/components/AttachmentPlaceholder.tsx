@@ -1,12 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from './AppButton';
-import { AppCard } from './AppCard';
 import { colors, radii, spacing, typography } from '@/theme';
 
 type AttachmentPlaceholderProps = {
-  description: string;
+  description?: string;
   label: string;
   onChange: (value?: string) => void;
   placeholderValue: string;
@@ -14,76 +12,114 @@ type AttachmentPlaceholderProps = {
 };
 
 export function AttachmentPlaceholder({
-  description,
+  description = 'Taille max 5Mo',
   label,
   onChange,
   placeholderValue,
   value,
 }: AttachmentPlaceholderProps) {
   return (
-    <AppCard style={[styles.card, value ? styles.cardFilled : styles.cardDashed]} variant="outlined">
-      <View style={[styles.iconContainer, value && styles.iconContainerFilled]}>
-        <Ionicons color={value ? colors.secondary : colors.primary} name="document-outline" size={24} />
-      </View>
-      <View style={styles.copy}>
-        <Text style={styles.title}>{label}</Text>
-        <Text numberOfLines={2} style={styles.description}>{description}</Text>
-      </View>
-      <AppButton
-        fullWidth={false}
+    <View style={styles.container}>
+      <Text style={styles.label}>{label}</Text>
+      <Pressable
         onPress={() => onChange(value ? undefined : placeholderValue)}
-        size="small"
-        title={value ? 'Retirer' : 'Ajouter'}
-        variant={value ? 'outline' : 'ghost'}
-        style={styles.actionBtn}
-      />
-    </AppCard>
+        style={({ pressed }) => [
+          styles.card,
+          value ? styles.cardFilled : styles.cardDashed,
+          pressed && styles.pressed,
+        ]}
+      >
+        <View style={[styles.iconContainer, value && styles.iconContainerFilled]}>
+          <Ionicons
+            color={value ? colors.white : colors.primary}
+            name={value ? 'document-text-outline' : 'cloud-upload-outline'}
+            size={28}
+          />
+        </View>
+        <View style={styles.copy}>
+          <Text style={[styles.title, value && styles.titleFilled]}>
+            {value ? value : 'Ajouter un fichier'}
+          </Text>
+          {!value && <Text style={styles.description}>{description}</Text>}
+        </View>
+        {value && (
+          <View style={styles.removeIconWrap}>
+            <Ionicons name="close-circle" size={24} color={colors.textSecondary} />
+          </View>
+        )}
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    borderRadius: radii.md,
-    padding: spacing.md,
+  container: {
+    gap: spacing.sm,
   },
-  cardDashed: {
-    borderStyle: 'dashed',
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.backgroundSubtle,
-  },
-  cardFilled: {
-    borderColor: colors.secondarySoft,
-    backgroundColor: colors.secondarySoft,
-  },
-  iconContainer: {
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radii.sm,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  iconContainerFilled: {
-    backgroundColor: colors.white,
-  },
-  copy: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  title: {
+  label: {
     color: colors.text,
     fontSize: typography.sizes.small,
     fontWeight: typography.weights.semibold,
   },
+  card: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.md,
+    padding: spacing.xl,
+    flexDirection: 'column',
+    gap: spacing.sm,
+  },
+  cardDashed: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.borderStrong,
+    backgroundColor: '#f8fafc',
+  },
+  cardFilled: {
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: colors.primarySoft,
+    backgroundColor: colors.primarySoft,
+    flexDirection: 'row',
+    padding: spacing.md,
+    justifyContent: 'flex-start',
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  iconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#e0ebff',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  iconContainerFilled: {
+    backgroundColor: colors.primary,
+    width: 40,
+    height: 40,
+    borderRadius: radii.sm,
+  },
+  copy: {
+    alignItems: 'center',
+  },
+  title: {
+    color: colors.primary,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  titleFilled: {
+    color: colors.text,
+    marginLeft: spacing.sm,
+  },
   description: {
     color: colors.textSecondary,
     fontSize: typography.sizes.caption,
-    lineHeight: typography.lineHeights.caption,
+    marginTop: 2,
   },
-  actionBtn: {
-    minWidth: 84,
+  removeIconWrap: {
+    flex: 1,
+    alignItems: 'flex-end',
   },
 });

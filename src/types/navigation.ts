@@ -25,6 +25,7 @@ export type RootStackParamList = {
   EditVehicle: { vehicleId: string };
   AddDocument: { vehicleId?: string } | undefined;
   DocumentsList: { vehicleId?: string } | undefined;
+  UploadPdf: { documentValues: any, isEdit?: boolean, documentId?: string };
   DocumentAdded: { documentId: string };
   ViewDocument: { documentId: string };
   EditDocument: { documentId: string };

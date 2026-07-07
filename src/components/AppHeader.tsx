@@ -13,6 +13,7 @@ import { colors, componentSizes, radii, shadows, spacing, typography } from '@/t
 
 type AppHeaderProps = {
   action?: ReactNode;
+  leftAction?: ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
   eyebrow?: string;
   onBack?: () => void;
@@ -23,6 +24,7 @@ type AppHeaderProps = {
 
 export function AppHeader({
   action,
+  leftAction,
   containerStyle,
   eyebrow,
   onBack,
@@ -34,7 +36,9 @@ export function AppHeader({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {onBack ? (
+      {leftAction ? (
+        <View style={styles.leftBtnWrapper}>{leftAction}</View>
+      ) : onBack ? (
         <Pressable
           accessibilityLabel="Retour"
           accessibilityRole="button"
@@ -48,7 +52,9 @@ export function AppHeader({
         >
           <Ionicons color={colors.text} name="chevron-back" size={22} />
         </Pressable>
-      ) : null}
+      ) : (
+        <View style={styles.placeholderBtn} />
+      )}
       
       <View style={[styles.copy, isCentered && styles.copyCentered, onBack && !isCentered && styles.copyPaddingLeft]}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
@@ -89,6 +95,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     zIndex: 10,
+  },
+  placeholderBtn: {
+    width: componentSizes.iconButton,
+  },
+  leftBtnWrapper: {
+    height: componentSizes.iconButton,
+    width: componentSizes.iconButton,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   pressed: {
     opacity: 0.7,

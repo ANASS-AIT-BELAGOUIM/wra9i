@@ -1,9 +1,10 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert } from 'react-native';
+import { Alert, ScrollView, StyleSheet } from 'react-native';
 
 import { AppHeader, Screen, StateView } from '@/components';
 import { useDocuments } from '@/context/DocumentContext';
 import { useVehicle } from '@/context/VehicleContext';
+import { spacing } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 import { DocumentForm } from './DocumentForm';
@@ -40,22 +41,23 @@ export function AddDocumentScreen({ navigation, route }: Props) {
         title="Ajouter un document"
         align="center"
       />
-      <DocumentForm
-        initialVehicleId={route.params?.vehicleId}
-        onCancel={() => navigation.goBack()}
-        onSubmit={async (values) => {
-          try {
-            const documentId = await addDocument(values);
-            navigation.replace('DocumentAdded', { documentId });
-          } catch {
-            Alert.alert(
-              'Enregistrement impossible',
-              'Vos données précédentes sont conservées. Réessayez.',
-            );
-          }
-        }}
-        vehicles={vehicles}
-      />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <DocumentForm
+          initialVehicleId={route.params?.vehicleId}
+          onCancel={() => navigation.goBack()}
+          onSubmit={async (values) => {
+            navigation.navigate('UploadPdf', { documentValues: values });
+          }}
+          vehicles={vehicles}
+        />
+      </ScrollView>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    padding: spacing.md,
+    paddingBottom: 60,
+  },
+});

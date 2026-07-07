@@ -14,6 +14,7 @@ import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
+import { UploadPdfScreen } from '@/screens/documents/UploadPdfScreen';
 import { DocumentAddedScreen } from '@/screens/documents/DocumentAddedScreen';
 import { DocumentsListScreen } from '@/screens/documents/DocumentsListScreen';
 import { EditDocumentScreen } from '@/screens/documents/EditDocumentScreen';
@@ -125,6 +126,7 @@ export function AppNavigator() {
         <Stack.Screen component={EditVehicleScreen} name="EditVehicle" />
         <Stack.Screen component={DocumentsListScreen} name="DocumentsList" />
         <Stack.Screen component={AddDocumentScreen} name="AddDocument" />
+        <Stack.Screen component={UploadPdfScreen} name="UploadPdf" />
         <Stack.Screen component={DocumentAddedScreen} name="DocumentAdded" />
         <Stack.Screen component={ViewDocumentScreen} name="ViewDocument" />
         <Stack.Screen component={EditDocumentScreen} name="EditDocument" />

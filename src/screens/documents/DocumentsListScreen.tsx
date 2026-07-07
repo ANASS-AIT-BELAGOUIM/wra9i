@@ -1,19 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 
-import {
-  AppCard,
-  AppHeader,
-  AppInput,
-  Badge,
-  Screen,
-  StateView,
-} from '@/components';
+import { AppCard, AppHeader, AppInput, Badge, Screen } from '@/components';
 import { useDocuments } from '@/context/DocumentContext';
 import { useVehicle } from '@/context/VehicleContext';
-import { colors, componentSizes, radii, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import type { DocumentStatus } from '@/types/models';
 import type { BadgeVariant } from '@/components/Badge';
@@ -26,256 +19,408 @@ type Filter = 'all' | DocumentStatus;
 const filters: Array<{ key: Filter; label: string }> = [
   { key: 'all', label: 'Tous' },
   { key: 'upToDate', label: 'À jour' },
-  { key: 'expiringSoon', label: 'Bientôt' },
+  { key: 'expiringSoon', label: 'Bientôt expirés' },
   { key: 'expired', label: 'Expirés' },
 ];
 
 export function DocumentsListScreen({ navigation, route }: Props) {
-  const { documents, error, loading, retry } = useDocuments();
+  const { documents, error, loading } = useDocuments();
   const { vehicles } = useVehicle();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  
   const vehicleId = route.params?.vehicleId;
   const scopedDocuments = vehicleId
     ? documents.filter((document) => document.vehicleId === vehicleId)
     : documents;
 
-  const visibleDocuments = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('fr');
-    return scopedDocuments.filter((document) => {
-      const matchesStatus =
-        filter === 'all' || getDocumentStatus(document.expirationDate) === filter;
-      const matchesSearch =
-        !normalized ||
-        [document.type, document.number, document.issuer]
-          .filter(Boolean)
-          .join(' ')
-          .toLocaleLowerCase('fr')
-          .includes(normalized);
-      return matchesStatus && matchesSearch;
-    });
-  }, [filter, query, scopedDocuments]);
+  const filtered = useMemo(() => {
+    let result = scopedDocuments;
+    if (filter !== 'all') {
+      result = result.filter(
+        (doc) => getDocumentStatus(doc.expirationDate) === filter,
+      );
+    }
+    if (query.trim()) {
+      const lower = query.toLowerCase();
+      result = result.filter(
+        (doc) =>
+          doc.type.toLowerCase().includes(lower) ||
+          (doc.number && doc.number.toLowerCase().includes(lower)) ||
+          (doc.issuer && doc.issuer.toLowerCase().includes(lower)),
+      );
+    }
+    return result;
+  }, [scopedDocuments, filter, query]);
+
+  const stats = useMemo(() => {
+    return scopedDocuments.reduce(
+      (acc, doc) => {
+        acc.total++;
+        const status = getDocumentStatus(doc.expirationDate);
+        if (status === 'upToDate') acc.upToDate++;
+        if (status === 'expiringSoon') acc.expiringSoon++;
+        if (status === 'expired') acc.expired++;
+        return acc;
+      },
+      { total: 0, upToDate: 0, expiringSoon: 0, expired: 0 }
+    );
+  }, [scopedDocuments]);
+
+  const getDocIcon = (type: string) => {
+    const t = type.toLowerCase();
+    if (t.includes('assurance')) return { name: 'shield-checkmark-outline', color: colors.primary };
+    if (t.includes('technique')) return { name: 'car-outline', color: colors.success };
+    if (t.includes('circulation')) return { name: 'calendar-outline', color: colors.warning };
+    if (t.includes('taxe')) return { name: 'cash-outline', color: '#8b5cf6' };
+    if (t.includes('visite')) return { name: 'document-text-outline', color: colors.danger };
+    if (t.includes('transport')) return { name: 'map-outline', color: '#f59e0b' };
+    if (t.includes('carte grise')) return { name: 'people-outline', color: colors.primary };
+    return { name: 'ellipsis-horizontal', color: colors.textSecondary };
+  };
 
   return (
     <Screen>
       <AppHeader
-        action={
-          <Pressable
-            accessibilityLabel="Ajouter un document"
-            onPress={() => navigation.navigate('AddDocument', { vehicleId })}
-            style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-          >
-            <Ionicons color={colors.white} name="add" size={24} />
-          </Pressable>
-        }
         onBack={() => navigation.goBack()}
-        subtitle={`${scopedDocuments.length} document${scopedDocuments.length > 1 ? 's' : ''}`}
         title="Documents"
         align="center"
       />
-      {loading ? (
-        <StateView description="Chargement des documents." loading title="Chargement" />
-      ) : error ? (
-        <StateView
-          actionLabel="Réessayer"
-          description={error}
-          onAction={() => void retry()}
-          title="Chargement impossible"
-          tone="error"
-        />
-      ) : scopedDocuments.length === 0 ? (
-        <StateView
-          actionLabel="Ajouter un document"
-          description="Ajoutez une assurance, une carte grise ou une visite technique pour commencer."
-          icon="document-text-outline"
-          onAction={() => navigation.navigate('AddDocument', { vehicleId })}
-          title="Aucun document"
-        />
-      ) : (
-        <>
-          <AppInput
-            leftAccessory={
-              <Ionicons color={colors.textSecondary} name="search-outline" size={18} />
-            }
-            onChangeText={setQuery}
-            placeholder="Rechercher un document"
-            value={query}
-          />
-          <View style={styles.filters}>
-            {filters.map((item) => (
-              <Pressable
-                key={item.key}
-                onPress={() => setFilter(item.key)}
-                style={({ pressed }) => [
-                  styles.filter,
-                  filter === item.key && styles.filterSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterText,
-                    filter === item.key && styles.filterTextSelected,
-                  ]}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          {visibleDocuments.length === 0 ? (
-            <StateView
-              actionLabel="Réinitialiser"
-              description="Essayez un autre mot-clé ou un autre statut."
-              icon="search-outline"
-              onAction={() => {
-                setQuery('');
-                setFilter('all');
-              }}
-              title="Aucun résultat trouvé"
+
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.searchRow}>
+          <View style={styles.searchInput}>
+            <AppInput
+              leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={20} />}
+              onChangeText={setQuery}
+              placeholder="Rechercher un document, numéro, type..."
+              value={query}
             />
-          ) : (
-            visibleDocuments.map((document) => {
-              const status = getDocumentStatus(document.expirationDate);
-              const vehicle = vehicles.find(
-                (item) => item.id === document.vehicleId,
-              );
+          </View>
+          <Pressable style={styles.filterButton}>
+            <Ionicons name="filter-outline" size={20} color={colors.primary} />
+          </Pressable>
+        </View>
 
-              // Setup Badge properties
-              let badgeLabel = 'À jour';
-              let badgeVariant: BadgeVariant = 'success';
-              if (status === 'expired') {
-                badgeLabel = 'Expiré';
-                badgeVariant = 'danger';
-              } else if (status === 'expiringSoon') {
-                badgeLabel = 'Bientôt';
-                badgeVariant = 'warning';
-              }
+        <View style={styles.statsContainer}>
+          <View style={[styles.statCard, { backgroundColor: '#f0f5ff' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: '#e0ebff' }]}>
+              <Ionicons name="document-text-outline" size={20} color={colors.primary} />
+            </View>
+            <Text style={styles.statValue}>{stats.total}</Text>
+            <Text style={[styles.statLabel, { color: colors.primary }]}>Total</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: '#f0fdf4' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: '#dcfce7' }]}>
+              <Ionicons name="checkmark-circle-outline" size={20} color={colors.success} />
+            </View>
+            <Text style={styles.statValue}>{stats.upToDate}</Text>
+            <Text style={[styles.statLabel, { color: colors.success }]}>À jour</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: '#fffbeb' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: '#fef3c7' }]}>
+              <Ionicons name="time-outline" size={20} color={colors.warning} />
+            </View>
+            <Text style={styles.statValue}>{stats.expiringSoon}</Text>
+            <Text style={[styles.statLabel, { color: colors.warning }]}>Bientôt expirés</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: '#fef2f2' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: '#fee2e2' }]}>
+              <MaterialCommunityIcons name="file-cancel-outline" size={20} color={colors.danger} />
+            </View>
+            <Text style={styles.statValue}>{stats.expired}</Text>
+            <Text style={[styles.statLabel, { color: colors.danger }]}>Expirés</Text>
+          </View>
+        </View>
 
-              return (
-                <AppCard
-                  key={document.id}
-                  onPress={() =>
-                    navigation.navigate('ViewDocument', {
-                      documentId: document.id,
-                    })
-                  }
-                  style={styles.documentCard}
-                >
-                  <View style={[styles.icon, styles[`icon_${status}`]]}>
-                    <Ionicons
-                      color={getStatusColor(status)}
-                      name="document-text-outline"
-                      size={22}
-                    />
-                  </View>
-                  <View style={styles.copy}>
-                    <Text style={styles.documentTitle}>{document.type}</Text>
-                    <Text style={styles.documentMeta}>
-                      {vehicle
-                        ? vehicleName(vehicle.brand, vehicle.model)
-                        : 'Véhicule supprimé'}
-                    </Text>
-                    <Text style={styles.expirationMeta}>
-                      Échéance : {formatDate(document.expirationDate)}
-                    </Text>
-                  </View>
+        <View style={styles.tabContainer}>
+          {filters.map((f) => {
+            const active = filter === f.key;
+            return (
+              <Pressable key={f.key} onPress={() => setFilter(f.key)} style={styles.tab}>
+                <Text style={[styles.tabText, active && styles.tabTextActive]}>
+                  {f.label}
+                </Text>
+                {active && <View style={styles.tabActiveIndicator} />}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <View style={styles.sortRow}>
+          <Text style={styles.sortLabel}>Trier par : </Text>
+          <Pressable style={styles.sortSelector}>
+            <Text style={styles.sortValue}>Date d'expiration</Text>
+            <Ionicons name="chevron-down" size={16} color={colors.primary} />
+          </Pressable>
+          <View style={{ flex: 1 }} />
+          <Ionicons name="list-outline" size={24} color={colors.textSecondary} />
+        </View>
+
+        {filtered.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Image
+              source={require('@/assets/images/documents-empty-illustration.png')}
+              style={styles.emptyIllustration}
+              resizeMode="contain"
+            />
+            <Text style={styles.emptyTitle}>Aucun document</Text>
+            <Text style={styles.emptyText}>
+              Vous n'avez encore ajouté aucun document pour ce véhicule.
+            </Text>
+          </View>
+        ) : (
+          filtered.map((doc) => {
+            const status = getDocumentStatus(doc.expirationDate);
+            const vehicle = vehicles.find((v) => v.id === doc.vehicleId);
+            const iconData = getDocIcon(doc.type);
+            
+            let badgeLabel = 'À jour';
+            let badgeVariant: BadgeVariant = 'success';
+            if (status === 'expired') {
+              badgeLabel = 'Expiré';
+              badgeVariant = 'danger';
+            } else if (status === 'expiringSoon') {
+              badgeLabel = 'Bientôt expiré';
+              badgeVariant = 'warning';
+            }
+
+            return (
+              <Pressable
+                key={doc.id}
+                onPress={() => navigation.navigate('ViewDocument', { documentId: doc.id })}
+                style={styles.docCard}
+              >
+                <View style={[styles.docIconWrap, { backgroundColor: iconData.color + '15' }]}>
+                  <Ionicons name={iconData.name as any} size={24} color={iconData.color} />
+                </View>
+                <View style={styles.docContent}>
+                  <Text style={styles.docTitle} numberOfLines={1}>{doc.type}</Text>
+                  <Text style={styles.docIssuer} numberOfLines={1}>
+                    {doc.issuer || vehicleName(vehicle?.brand || '', vehicle?.model || '')}
+                  </Text>
+                  {doc.number ? (
+                    <View style={styles.docNumberRow}>
+                      <Ionicons name="card-outline" size={14} color={colors.textMuted} />
+                      <Text style={styles.docNumberText}>N° {doc.number}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View style={styles.docRight}>
                   <Badge label={badgeLabel} variant={badgeVariant} />
-                </AppCard>
-              );
-            })
-          )}
-        </>
-      )}
+                  <Text style={styles.docDate}>{formatDate(doc.expirationDate)}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} style={{ marginLeft: spacing.sm }} />
+              </Pressable>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* Floating Action Button */}
+      <Pressable
+        style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
+        onPress={() => navigation.navigate('AddDocument', { vehicleId })}
+      >
+        <Ionicons name="add" size={32} color={colors.white} />
+      </Pressable>
     </Screen>
   );
 }
 
-function getStatusColor(status: DocumentStatus) {
-  if (status === 'expired') return colors.danger;
-  if (status === 'expiringSoon') return colors.warning;
-  return colors.success;
-}
-
 const styles = StyleSheet.create({
-  addButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radii.round,
-    height: componentSizes.iconButton,
-    justifyContent: 'center',
-    width: componentSizes.iconButton,
+  content: {
+    padding: spacing.md,
+    paddingBottom: 100,
   },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.96 }],
-  },
-  filters: {
+  searchRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm,
-    paddingVertical: spacing.xs,
+    marginBottom: spacing.lg,
   },
-  filter: {
-    backgroundColor: colors.surface,
+  searchInput: {
+    flex: 1,
+  },
+  filterButton: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    borderWidth: 1,
     borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xl,
+    gap: spacing.xs,
+  },
+  statCard: {
+    flex: 1,
+    borderRadius: radii.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  statIconWrap: {
+    width: 32,
+    height: 32,
     borderRadius: radii.round,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
   },
-  filterSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
+  statValue: {
+    fontSize: 18,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
   },
-  filterText: {
-    color: colors.textSecondary,
+  statLabel: {
+    fontSize: 10,
+    fontWeight: typography.weights.medium,
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    marginBottom: spacing.lg,
+    overflow: 'hidden',
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: spacing.mdSm,
+    alignItems: 'center',
+    position: 'relative',
+  },
+  tabText: {
     fontSize: typography.sizes.small,
+    color: colors.textSecondary,
     fontWeight: typography.weights.medium,
   },
-  filterTextSelected: {
+  tabTextActive: {
     color: colors.primary,
     fontWeight: typography.weights.bold,
   },
-  documentCard: {
-    alignItems: 'center',
+  tabActiveIndicator: {
+    position: 'absolute',
+    bottom: 0,
+    left: '10%',
+    right: '10%',
+    height: 2,
+    backgroundColor: colors.primary,
+  },
+  sortRow: {
     flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radii.card,
-  },
-  icon: {
     alignItems: 'center',
-    borderRadius: radii.round,
-    height: 44,
+    marginBottom: spacing.lg,
+  },
+  sortLabel: {
+    fontSize: typography.sizes.small,
+    color: colors.textSecondary,
+  },
+  sortSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  sortValue: {
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
+    color: colors.primary,
+  },
+  docCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  docIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    alignItems: 'center',
     justifyContent: 'center',
-    width: 44,
+    marginRight: spacing.md,
   },
-  icon_upToDate: {
-    backgroundColor: colors.successSoft,
-  },
-  icon_expiringSoon: {
-    backgroundColor: colors.warningSoft,
-  },
-  icon_expired: {
-    backgroundColor: colors.dangerSoft,
-  },
-  copy: {
+  docContent: {
     flex: 1,
-    gap: 2,
   },
-  documentTitle: {
-    color: colors.text,
+  docTitle: {
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
+    color: colors.primary,
+    marginBottom: 2,
   },
-  documentMeta: {
-    color: colors.textSecondary,
+  docIssuer: {
     fontSize: typography.sizes.small,
+    color: colors.textSecondary,
+    marginBottom: 4,
   },
-  expirationMeta: {
-    color: colors.textMuted,
+  docNumberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  docNumberText: {
     fontSize: typography.sizes.caption,
-    marginTop: 2,
+    color: colors.textMuted,
+  },
+  docRight: {
+    alignItems: 'flex-end',
+    gap: 4,
+  },
+  docDate: {
+    fontSize: typography.sizes.caption,
+    color: colors.textMuted,
+    marginTop: 4,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xxl,
+  },
+  emptyIllustration: {
+    width: 250,
+    height: 180,
+    marginBottom: spacing.xl,
+  },
+  emptyTitle: {
+    fontSize: typography.sizes.title,
+    fontWeight: typography.weights.bold,
+    color: colors.primary,
+    marginBottom: spacing.sm,
+  },
+  emptyText: {
+    fontSize: typography.sizes.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 32,
+    right: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  fabPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.96 }],
   },
 });

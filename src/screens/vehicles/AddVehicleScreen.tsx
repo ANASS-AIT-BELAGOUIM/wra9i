@@ -1,8 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert } from 'react-native';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { AppHeader, Screen } from '@/components';
 import { useVehicle } from '@/context/VehicleContext';
+import { colors, spacing } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 import { VehicleForm } from './VehicleForm';
@@ -18,8 +20,14 @@ export function AddVehicleScreen({ navigation, route }: Props) {
         onBack={() => navigation.goBack()}
         title="Ajouter un véhicule"
         align="center"
+        action={
+          <Pressable onPress={() => navigation.goBack()} style={styles.closeBtn}>
+            <Ionicons name="close" size={24} color={colors.text} />
+          </Pressable>
+        }
       />
       <VehicleForm
+        isAddMode={true}
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {
           const duplicate = vehicles.some(
@@ -49,3 +57,9 @@ export function AddVehicleScreen({ navigation, route }: Props) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  closeBtn: {
+    padding: spacing.xs,
+  },
+});
