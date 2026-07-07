@@ -306,7 +306,7 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
   );
 }
 
-function DocStatCard({ value, label, tone, icon }: { value: string; label: string; tone: 'danger' | 'warning' | 'success' | 'info'; icon: any }) {
+function DocStatCard({ value, label, tone, icon }: { value: string; label: string; tone: 'danger' | 'warning' | 'success' | 'info'; icon: React.ComponentProps<typeof Ionicons>['name'] }) {
   const colorMap = {
     danger: colors.danger,
     warning: colors.warning,
@@ -335,7 +335,13 @@ function DocStatCard({ value, label, tone, icon }: { value: string; label: strin
 
 const styles = StyleSheet.create({
   menuBtn: {
-    padding: spacing.sm,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(13, 43, 69, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     paddingBottom: spacing.xxl,

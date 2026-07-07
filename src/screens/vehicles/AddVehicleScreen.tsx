@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppHeader, Screen } from '@/components';
+import { AppHeader, Screen, StepProgress } from '@/components';
 import { useVehicle } from '@/context/VehicleContext';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
 import { VehicleForm } from './VehicleForm';
@@ -27,6 +27,11 @@ export function AddVehicleScreen({ navigation, route }: Props) {
         }
       />
       <VehicleForm
+        headerComponent={
+          <View style={styles.stepContainer}>
+            <StepProgress currentStep={2} totalSteps={5} />
+          </View>
+        }
         isAddMode={true}
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {
@@ -60,6 +65,16 @@ export function AddVehicleScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   closeBtn: {
-    padding: spacing.xs,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(13, 43, 69, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepContainer: {
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
   },
 });

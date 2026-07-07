@@ -32,7 +32,7 @@ const questions = [
 
 export function HelpFAQScreen({ navigation }: Props) {
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         onBack={() => navigation.goBack()}
         title="Aide / FAQ"

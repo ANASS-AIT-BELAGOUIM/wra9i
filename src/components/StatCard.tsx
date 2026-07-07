@@ -63,7 +63,7 @@ export function StatCard({
         ) : null}
         <View style={styles.textBlock}>
           <Text numberOfLines={1} style={styles.label}>{label}</Text>
-          <Text numberOfLines={1} style={[styles.value, { color: accentColor.foreground }]}>
+          <Text numberOfLines={1} style={[styles.value, { color: accent === 'primary' ? colors.text : accentColor.foreground }]}>
             {value}
           </Text>
         </View>

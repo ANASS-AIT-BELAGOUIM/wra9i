@@ -11,21 +11,25 @@ const options: Array<{
   type: VehicleType;
   description: string;
   image: number;
+  bgColor: string;
 }> = [
   {
     type: 'personal_car',
-    description: 'Votre voiture personnelle',
+    description: 'Véhicule particulier\nou personnel',
     image: require('@/assets/images/vehicle-type-car-3d-v1.png') as number,
+    bgColor: '#EFF6FF',
   },
   {
     type: 'taxi',
-    description: 'Transport professionnel de personnes',
+    description: 'Véhicule de transport\nde personnes',
     image: require('@/assets/images/vehicle-type-taxi-3d-v1.png') as number,
+    bgColor: '#FEF9C3',
   },
   {
     type: 'truck',
-    description: 'Transport de marchandises',
+    description: 'Véhicule utilitaire\nou de transport\nde marchandises',
     image: require('@/assets/images/vehicle-type-truck-3d-v1.png') as number,
+    bgColor: '#DCFCE7',
   },
 ];
 
@@ -50,7 +54,7 @@ export function ChooseVehicleTypeScreen() {
 
         <View style={styles.headerBlock}>
           <Text style={styles.title}>Choisir le type de véhicule</Text>
-          <Text style={styles.subtitle}>Choisissez une catégorie prise en charge.</Text>
+          <Text style={styles.subtitle}>Sélectionnez le type de votre véhicule{'\n'}pour continuer</Text>
         </View>
 
         <View style={styles.optionsList}>
@@ -60,25 +64,27 @@ export function ChooseVehicleTypeScreen() {
               onPress={() => navigation.navigate('AddVehicle', { vehicleType: option.type })}
               style={styles.option}
             >
-              <View style={styles.iconCircle}>
+              <View style={[styles.iconCircle, { backgroundColor: option.bgColor }]}>
                 <Image source={option.image} style={styles.optionImage} />
               </View>
               <View style={styles.copy}>
                 <Text style={styles.optionTitle}>{vehicleTypeLabels[option.type]}</Text>
                 <Text style={styles.optionDescription}>{option.description}</Text>
               </View>
-              <Ionicons color={colors.primary} name="chevron-forward" size={20} />
+              <View style={styles.chevronBtn}>
+                <Ionicons color={colors.text} name="chevron-forward" size={16} />
+              </View>
             </AppCard>
           ))}
         </View>
 
         <View style={styles.alert}>
           <View style={styles.alertIconBlock}>
-            <Ionicons name="information-circle-outline" size={24} color={colors.primary} />
+            <Ionicons name="shield-checkmark-outline" size={24} color={colors.primary} />
           </View>
           <View style={styles.alertCopy}>
             <Text style={styles.alertText}>
-              Vous pourrez ajouter plus de détails (marque, modèle, année) à l'étape suivante.
+              Vous pourrez ajouter plus de détails{'\n'}sur votre véhicule à l'étape suivante.
             </Text>
           </View>
         </View>
@@ -89,7 +95,13 @@ export function ChooseVehicleTypeScreen() {
 
 const styles = StyleSheet.create({
   closeBtn: {
-    padding: spacing.xs,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(13, 43, 69, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     paddingHorizontal: spacing.md,
@@ -98,18 +110,18 @@ const styles = StyleSheet.create({
   },
   headerBlock: {
     gap: 4,
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
     color: colors.text,
     fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   subtitle: {
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   optionsList: {
     gap: spacing.md,
@@ -123,16 +135,15 @@ const styles = StyleSheet.create({
   },
   iconCircle: {
     alignItems: 'center',
-    backgroundColor: '#F0F6FF', // Soft primary blue background
     borderRadius: radii.round,
-    height: 56,
+    height: 72,
     justifyContent: 'center',
-    width: 56,
-    overflow: 'hidden', // Make sure image doesn't overflow circle
+    width: 72,
+    overflow: 'hidden',
   },
   optionImage: {
-    width: 44,
-    height: 44,
+    width: 64,
+    height: 64,
     resizeMode: 'contain',
   },
   copy: {
@@ -148,9 +159,18 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
   },
+  chevronBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(13, 43, 69, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   alert: {
     flexDirection: 'row',
-    backgroundColor: '#F0F6FF',
+    backgroundColor: '#F8FAFC',
     borderRadius: radii.md,
     padding: spacing.md,
     gap: spacing.md,

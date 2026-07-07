@@ -53,23 +53,7 @@ export function ExpensesListScreen({ navigation, route }: Props) {
     0,
   );
 
-  const confirmDelete = (id: string) => {
-    Alert.alert('Supprimer la dépense', 'Les statistiques seront mises à jour.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => {
-          void deleteExpense(id).catch(() =>
-            Alert.alert(
-              'Suppression impossible',
-              'Vos données sont conservées. Réessayez.',
-            ),
-          );
-        },
-      },
-    ]);
-  };
+
 
   return (
     <Screen>
@@ -102,7 +86,7 @@ export function ExpensesListScreen({ navigation, route }: Props) {
         <StateView
           actionLabel="Ajouter une dépense"
           description="Enregistrez votre première dépense véhicule pour commencer."
-          icon="wallet-outline"
+          illustration={require('@/assets/images/Aucune dépense.png')}
           onAction={() => navigation.navigate('AddExpense', { vehicleId })}
           title="Aucune dépense"
         />
@@ -129,45 +113,31 @@ export function ExpensesListScreen({ navigation, route }: Props) {
                 (item) => item.id === expense.vehicleId,
               );
               return (
-                <AppCard key={expense.id} style={styles.card} padding="medium">
-                  <View style={styles.icon}>
-                    <Ionicons color={colors.warning} name="wallet-outline" size={22} />
-                  </View>
-                  <View style={styles.copy}>
-                    <Text style={styles.title}>
-                      {expense.title || expense.category}
-                    </Text>
-                    <Text style={styles.meta}>
-                      {vehicle
-                        ? vehicleName(vehicle.brand, vehicle.model)
-                        : 'Véhicule introuvable'}
-                    </Text>
-                    <Text style={styles.subMeta}>{formatDate(expense.date)}</Text>
-                  </View>
-                  <View style={styles.rightSection}>
-                    <Text style={styles.amount}>{expense.amount.toFixed(0)} DH</Text>
-                    <View style={styles.actions}>
-                      <Pressable
-                        accessibilityLabel="Modifier la dépense"
-                        hitSlop={8}
-                        onPress={() =>
-                          navigation.navigate('EditExpense', { expenseId: expense.id })
-                        }
-                        style={({ pressed }) => [styles.actionBtn, styles.editBtn, pressed && styles.actionPressed]}
-                      >
-                        <Ionicons color={colors.primary} name="create-outline" size={16} />
-                      </Pressable>
-                      <Pressable
-                        accessibilityLabel="Supprimer la dépense"
-                        hitSlop={8}
-                        onPress={() => confirmDelete(expense.id)}
-                        style={({ pressed }) => [styles.actionBtn, styles.deleteBtn, pressed && styles.actionPressed]}
-                      >
-                        <Ionicons color={colors.danger} name="trash-outline" size={16} />
-                      </Pressable>
+                <Pressable
+                  key={expense.id}
+                  onPress={() => navigation.navigate('ExpenseDetails', { expenseId: expense.id })}
+                >
+                  <AppCard style={styles.card} padding="medium">
+                    <View style={styles.icon}>
+                      <Ionicons color={colors.warning} name="wallet-outline" size={22} />
                     </View>
-                  </View>
-                </AppCard>
+                    <View style={styles.copy}>
+                      <Text style={styles.title}>
+                        {expense.title || expense.category}
+                      </Text>
+                      <Text style={styles.meta}>
+                        {vehicle
+                          ? vehicleName(vehicle.brand, vehicle.model)
+                          : 'Véhicule introuvable'}
+                      </Text>
+                      <Text style={styles.subMeta}>{formatDate(expense.date)}</Text>
+                    </View>
+                    <View style={styles.rightSection}>
+                      <Text style={styles.amount}>{expense.amount.toFixed(0)} DH</Text>
+                      <Ionicons name="chevron-forward" size={20} color={colors.border} />
+                    </View>
+                  </AppCard>
+                </Pressable>
               );
             })
           )}
@@ -230,26 +200,5 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  actionBtn: {
-    height: 30,
-    width: 30,
-    borderRadius: radii.round,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  editBtn: {
-    backgroundColor: colors.primarySoft,
-  },
-  deleteBtn: {
-    backgroundColor: colors.dangerSoft,
-  },
-  actionPressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.95 }],
   },
 });

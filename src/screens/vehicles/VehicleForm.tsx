@@ -94,148 +94,280 @@ export function VehicleForm({
       {headerComponent}
 
       <View style={styles.formContainer}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionIconBlock}>
-            <Ionicons name="car-sport" size={16} color={colors.primary} />
-          </View>
-          <Text style={styles.sectionTitle}>Informations générales</Text>
-        </View>
-
-        <View style={styles.row}>
-          <AppInput
-            containerStyle={styles.half}
-            label="Type de véhicule"
-            value={vehicleTypeLabels[type]}
-            editable={false}
-            leftAccessory={<Ionicons name="car-sport-outline" size={18} color={colors.primary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-          <AppInput
-            containerStyle={styles.half}
-            error={submitted && !brand.trim() ? 'Requis' : undefined}
-            label="Marque"
-            onChangeText={setBrand}
-            placeholder="Ex. Renault"
-            required
-            value={brand}
-            leftAccessory={<Ionicons name="shield-checkmark-outline" size={18} color={colors.textSecondary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-        </View>
-
-        <View style={styles.row}>
-          <AppInput
-            containerStyle={styles.half}
-            error={submitted && !model.trim() ? 'Requis' : undefined}
-            label="Modèle"
-            onChangeText={setModel}
-            placeholder="Ex. Clio"
-            required
-            value={model}
-            leftAccessory={<Ionicons name="car-outline" size={18} color={colors.textSecondary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-          <AppInput
-            containerStyle={styles.half}
-            error={submitted && yearInvalid ? 'Invalide' : undefined}
-            keyboardType="number-pad"
-            label="Année"
-            maxLength={4}
-            onChangeText={setYear}
-            placeholder="2019"
-            required
-            value={year}
-            leftAccessory={<Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-        </View>
-
-        <View style={styles.row}>
-          <AppInput
-            containerStyle={styles.half}
-            label="Énergie"
-            onChangeText={setFuelType}
-            placeholder="Diesel"
-            required
-            value={fuelType}
-            leftAccessory={<Ionicons name="water-outline" size={18} color={colors.textSecondary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-          <AppInput
-            containerStyle={styles.half}
-            label="Couleur (optionnel)"
-            onChangeText={setColor}
-            placeholder="Blanc"
-            value={color}
-            leftAccessory={<Ionicons name="color-palette-outline" size={18} color={colors.textSecondary} />}
-            rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
-          />
-        </View>
-
-        <View style={styles.sectionHeaderSpacing}>
-          <View style={styles.sectionIconBlock}>
-            <Ionicons name="reader" size={16} color={colors.primary} />
-          </View>
-          <Text style={styles.sectionTitle}>Identification</Text>
-        </View>
-
-        <AppInput
-          autoCapitalize="characters"
-          error={
-            submitted && !licensePlate.trim()
-              ? 'L’immatriculation est obligatoire.'
-              : undefined
-          }
-          label="Immatriculation"
-          onChangeText={setLicensePlate}
-          placeholder="Ex. 12345 | 11 | 33"
-          required
-          value={licensePlate}
-          leftAccessory={
-            <View style={styles.maBlock}>
-              <Ionicons name="star" color="#C1272D" size={8} style={{ marginBottom: 2 }} />
-              <Text style={styles.maText}>MA</Text>
+        {isAddMode ? (
+          <>
+            {/* ADD MODE LAYOUT */}
+            <View style={styles.addSectionHeader}>
+              <View style={styles.addSectionIconBlock}>
+                <Ionicons name="car-sport" size={24} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={styles.addSectionTitle}>Informations du véhicule</Text>
+                <Text style={styles.addSectionSubtitle}>Veuillez renseigner les informations de votre véhicule</Text>
+              </View>
             </View>
-          }
-        />
 
-        <AppInput
-          autoCapitalize="characters"
-          label="Numéro de châssis (VIN)"
-          onChangeText={setVin}
-          placeholder="Ex. VF1..."
-          value={vin}
-          leftAccessory={<Ionicons name="barcode-outline" size={18} color={colors.textSecondary} />}
-        />
+            <AppInput
+              label="Type de véhicule"
+              value={vehicleTypeLabels[type]}
+              editable={false}
+              leftAccessory={<Ionicons name="car-sport-outline" size={18} color={colors.primary} />}
+              rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+            />
 
-        <AppInput
-          error={submitted && mileageInvalid ? 'Invalide' : undefined}
-          keyboardType="number-pad"
-          label="Kilométrage actuel"
-          onChangeText={setCurrentMileage}
-          placeholder="58 500"
-          required
-          value={currentMileage}
-          leftAccessory={<Ionicons name="speedometer-outline" size={18} color={colors.textSecondary} />}
-          rightAccessory={<Text style={styles.kmSuffix}>km</Text>}
-        />
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && !brand.trim() ? 'Requis' : undefined}
+                label="Marque *"
+                onChangeText={setBrand}
+                placeholder="Ex. Renault"
+                value={brand}
+                leftAccessory={<Ionicons name="shield-checkmark-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && !model.trim() ? 'Requis' : undefined}
+                label="Modèle *"
+                onChangeText={setModel}
+                placeholder="Ex. Clio"
+                value={model}
+                leftAccessory={<Ionicons name="car-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+            </View>
 
-        <View style={styles.sectionHeaderSpacing}>
-          <View style={styles.sectionIconBlockOutlined}>
-            <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
-          </View>
-          <Text style={styles.sectionTitle}>Informations supplémentaires (optionnel)</Text>
-        </View>
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && yearInvalid ? 'Invalide' : undefined}
+                keyboardType="number-pad"
+                label="Année *"
+                maxLength={4}
+                onChangeText={setYear}
+                placeholder="2019"
+                value={year}
+                leftAccessory={<Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                label="Énergie *"
+                onChangeText={setFuelType}
+                placeholder="Diesel"
+                value={fuelType}
+                leftAccessory={<Ionicons name="water-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+            </View>
 
-        <AppInput
-          label="Notes"
-          maxLength={500}
-          multiline
-          onChangeText={setNotes}
-          placeholder="Ajoutez des notes sur votre véhicule..."
-          value={notes}
-          leftAccessory={<Ionicons name="document-text-outline" size={18} color={colors.textSecondary} />}
-        />
+            <AppInput
+              autoCapitalize="characters"
+              error={
+                submitted && !licensePlate.trim()
+                  ? 'L’immatriculation est obligatoire.'
+                  : undefined
+              }
+              label="Immatriculation *"
+              onChangeText={setLicensePlate}
+              placeholder="12345 | 11 | 33"
+              value={licensePlate}
+              leftAccessory={
+                <View style={styles.maBlock}>
+                  <Ionicons name="star" color="#C1272D" size={8} style={{ marginBottom: 2 }} />
+                  <Text style={styles.maText}>MA</Text>
+                </View>
+              }
+            />
+
+            <AppInput
+              autoCapitalize="characters"
+              label="Numéro de châssis (VIN)"
+              onChangeText={setVin}
+              placeholder="VF1..."
+              value={vin}
+              leftAccessory={<Ionicons name="barcode-outline" size={18} color={colors.textSecondary} />}
+            />
+
+            <View style={[styles.addSectionHeader, { marginTop: spacing.lg }]}>
+              <View style={styles.addSectionIconBlockOutlined}>
+                <Ionicons name="shield-checkmark-outline" size={24} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={styles.addSectionTitle}>Informations supplémentaires</Text>
+                <Text style={styles.addSectionSubtitle}>Détails optionnels pour mieux gérer votre véhicule</Text>
+              </View>
+            </View>
+
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                label="Couleur (optionnel)"
+                onChangeText={setColor}
+                placeholder="Blanc"
+                value={color}
+                leftAccessory={<Ionicons name="color-palette-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && mileageInvalid ? 'Invalide' : undefined}
+                keyboardType="number-pad"
+                label="Kilométrage actuel (optionnel)"
+                onChangeText={setCurrentMileage}
+                placeholder="58 500"
+                value={currentMileage}
+                leftAccessory={<Ionicons name="speedometer-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Text style={styles.kmSuffix}>km</Text>}
+              />
+            </View>
+
+            <AppInput
+              label="Notes (optionnel)"
+              maxLength={500}
+              multiline
+              onChangeText={setNotes}
+              placeholder="Ajoutez des notes sur votre véhicule..."
+              value={notes}
+              leftAccessory={<Ionicons name="document-text-outline" size={18} color={colors.textSecondary} />}
+            />
+          </>
+        ) : (
+          <>
+            {/* EDIT MODE LAYOUT */}
+            <View style={styles.editSectionHeader}>
+              <Ionicons name="car-sport" size={20} color={colors.primary} />
+              <Text style={styles.editSectionTitle}>Informations générales</Text>
+            </View>
+
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                label="Type de véhicule"
+                value={vehicleTypeLabels[type]}
+                editable={false}
+                leftAccessory={<Ionicons name="car-sport-outline" size={18} color={colors.primary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && !brand.trim() ? 'Requis' : undefined}
+                label="Marque *"
+                onChangeText={setBrand}
+                placeholder="Ex. Renault"
+                value={brand}
+                leftAccessory={<Ionicons name="shield-checkmark-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+            </View>
+
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && !model.trim() ? 'Requis' : undefined}
+                label="Modèle *"
+                onChangeText={setModel}
+                placeholder="Ex. Clio"
+                value={model}
+                leftAccessory={<Ionicons name="car-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                error={submitted && yearInvalid ? 'Invalide' : undefined}
+                keyboardType="number-pad"
+                label="Année *"
+                maxLength={4}
+                onChangeText={setYear}
+                placeholder="2019"
+                value={year}
+                leftAccessory={<Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+            </View>
+
+            <View style={styles.row}>
+              <AppInput
+                containerStyle={styles.half}
+                label="Énergie *"
+                onChangeText={setFuelType}
+                placeholder="Diesel"
+                value={fuelType}
+                leftAccessory={<Ionicons name="water-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+              <AppInput
+                containerStyle={styles.half}
+                label="Couleur (optionnel)"
+                onChangeText={setColor}
+                placeholder="Blanc"
+                value={color}
+                leftAccessory={<Ionicons name="color-palette-outline" size={18} color={colors.textSecondary} />}
+                rightAccessory={<Ionicons name="chevron-down" size={18} color={colors.textSecondary} />}
+              />
+            </View>
+
+            <View style={styles.editSectionHeaderSpacing}>
+              <Ionicons name="reader" size={20} color={colors.primary} />
+              <Text style={styles.editSectionTitle}>Identification</Text>
+            </View>
+
+            <AppInput
+              autoCapitalize="characters"
+              error={
+                submitted && !licensePlate.trim()
+                  ? 'L’immatriculation est obligatoire.'
+                  : undefined
+              }
+              label="Immatriculation *"
+              onChangeText={setLicensePlate}
+              placeholder="12345 | 11 | 33"
+              value={licensePlate}
+              leftAccessory={
+                <View style={styles.maBlock}>
+                  <Ionicons name="star" color="#C1272D" size={8} style={{ marginBottom: 2 }} />
+                  <Text style={styles.maText}>MA</Text>
+                </View>
+              }
+            />
+
+            <AppInput
+              autoCapitalize="characters"
+              label="Numéro de châssis (VIN)"
+              onChangeText={setVin}
+              placeholder="VF1..."
+              value={vin}
+              leftAccessory={<Ionicons name="barcode-outline" size={18} color={colors.textSecondary} />}
+            />
+
+            <AppInput
+              error={submitted && mileageInvalid ? 'Invalide' : undefined}
+              keyboardType="number-pad"
+              label="Kilométrage actuel *"
+              onChangeText={setCurrentMileage}
+              placeholder="58 500"
+              value={currentMileage}
+              leftAccessory={<Ionicons name="speedometer-outline" size={18} color={colors.textSecondary} />}
+              rightAccessory={<Text style={styles.kmSuffix}>km</Text>}
+            />
+
+            <View style={styles.editSectionHeaderSpacing}>
+              <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
+              <Text style={styles.editSectionTitle}>Informations supplémentaires (optionnel)</Text>
+            </View>
+
+            <AppInput
+              label="Notes"
+              maxLength={500}
+              multiline
+              onChangeText={setNotes}
+              placeholder="Ajoutez des notes sur votre véhicule..."
+              value={notes}
+              leftAccessory={<Ionicons name="document-text-outline" size={18} color={colors.textSecondary} />}
+            />
+          </>
+        )}
 
         <View style={styles.formActions}>
           <AppButton
@@ -264,37 +396,54 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.lg,
   },
-  sectionHeader: {
+  addSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  addSectionIconBlock: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F0F6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addSectionIconBlockOutlined: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addSectionTitle: {
+    color: colors.text,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+    marginBottom: 2,
+  },
+  addSectionSubtitle: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.caption,
+  },
+  editSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     marginTop: spacing.sm,
+    marginBottom: spacing.xs,
   },
-  sectionHeaderSpacing: {
+  editSectionHeaderSpacing: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
+    marginBottom: spacing.xs,
   },
-  sectionIconBlock: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionIconBlockOutlined: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionTitle: {
+  editSectionTitle: {
     color: colors.text,
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,

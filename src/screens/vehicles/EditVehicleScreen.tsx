@@ -3,7 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppCard, AppHeader, DeleteVehicleModal, LicensePlate, Screen, StateView } from '@/components';
+import { AppCard, AppHeader, DeleteVehicleModal, LicensePlate, Screen, StateView, StepProgress } from '@/components';
 import { useVehicle } from '@/context/VehicleContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
@@ -41,25 +41,30 @@ export function EditVehicleScreen({ navigation, route }: Props) {
   };
 
   const MiniHero = (
-    <AppCard style={styles.miniHero}>
-      <View style={styles.heroImageWrapper}>
-        {vehicle.photo ? (
-          <Image source={{ uri: vehicle.photo }} style={styles.photo} />
-        ) : (
-          <View style={styles.placeholder}>
-            <Ionicons color={colors.white} name="car-sport-outline" size={48} />
-          </View>
-        )}
+    <View style={styles.heroContainer}>
+      <View style={styles.stepContainer}>
+        <StepProgress currentStep={3} totalSteps={5} />
       </View>
-      <View style={styles.heroCopy}>
-        <Text style={styles.heroTitle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
-        <LicensePlate plate={vehicle.licensePlate} />
-        <View style={styles.heroActiveBadge}>
-          <View style={styles.activeDot} />
-          <Text style={styles.activeText}>Actif</Text>
+      <AppCard style={styles.miniHero}>
+        <View style={styles.heroImageWrapper}>
+          {vehicle.photo ? (
+            <Image source={{ uri: vehicle.photo }} style={styles.photo} />
+          ) : (
+            <View style={styles.placeholder}>
+              <Ionicons color={colors.white} name="car-sport-outline" size={48} />
+            </View>
+          )}
         </View>
-      </View>
-    </AppCard>
+        <View style={styles.heroCopy}>
+          <Text style={styles.heroTitle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
+          <LicensePlate plate={vehicle.licensePlate} />
+          <View style={styles.heroActiveBadge}>
+            <View style={styles.activeDot} />
+            <Text style={styles.activeText}>Actif</Text>
+          </View>
+        </View>
+      </AppCard>
+    </View>
   );
 
   return (
@@ -70,7 +75,7 @@ export function EditVehicleScreen({ navigation, route }: Props) {
         align="center"
         action={
           <Pressable onPress={() => setDeleteModalVisible(true)} style={styles.deleteBtn}>
-            <Ionicons name="trash-outline" size={24} color={colors.danger} />
+            <Ionicons name="trash-outline" size={20} color={colors.danger} />
           </Pressable>
         }
       />
@@ -118,7 +123,20 @@ export function EditVehicleScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   deleteBtn: {
-    padding: spacing.xs,
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.dangerSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroContainer: {
+    marginBottom: spacing.md,
+  },
+  stepContainer: {
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
   },
   miniHero: {
     flexDirection: 'row',

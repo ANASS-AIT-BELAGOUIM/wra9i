@@ -5,21 +5,24 @@ import { colors, radii, spacing, typography } from '@/theme';
 
 type LicensePlateProps = {
   plate: string;
+  showCountryCode?: boolean;
 };
 
-export function LicensePlate({ plate }: LicensePlateProps) {
+export function LicensePlate({ plate, showCountryCode = true }: LicensePlateProps) {
   // Try to format it as a Moroccan plate if it has dashes or spaces
   // Typical format: 12345-A-6 or 12345 | 11 | 33
   const formattedPlate = plate.replace(/-/g, ' | ').replace(/  +/g, ' ');
 
   return (
-    <View style={styles.container}>
-      <View style={styles.countryBlock}>
-        <Ionicons name="star" color="#C1272D" size={10} style={styles.star} />
-        <Text style={styles.countryText}>MA</Text>
-      </View>
-      <View style={styles.plateBlock}>
-        <Text style={styles.plateText}>{formattedPlate}</Text>
+    <View style={[styles.container, !showCountryCode && styles.containerSimple]}>
+      {showCountryCode && (
+        <View style={styles.countryBlock}>
+          <Ionicons name="star" color="#C1272D" size={10} style={styles.star} />
+          <Text style={styles.countryText}>MA</Text>
+        </View>
+      )}
+      <View style={[styles.plateBlock, !showCountryCode && styles.plateBlockSimple]}>
+        <Text style={[styles.plateText, !showCountryCode && styles.plateTextSimple]}>{formattedPlate}</Text>
       </View>
     </View>
   );
@@ -59,5 +62,21 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
     letterSpacing: 1,
+  },
+  containerSimple: {
+    borderWidth: 0,
+    backgroundColor: '#F8FAFC',
+    alignSelf: 'flex-start',
+    borderRadius: radii.sm,
+  },
+  plateBlockSimple: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+  },
+  plateTextSimple: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
+    letterSpacing: 0.5,
   },
 });

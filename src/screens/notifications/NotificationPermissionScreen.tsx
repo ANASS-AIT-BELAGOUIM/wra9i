@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
@@ -14,6 +14,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'NotificationPermission'
 
 export function NotificationPermissionScreen({ navigation }: Props) {
   const [requesting, setRequesting] = useState(false);
+  const [step, setStep] = useState<0 | 2>(0);
   const {
     loading: appDataLoading,
     updateSettings,
@@ -85,39 +86,68 @@ export function NotificationPermissionScreen({ navigation }: Props) {
         title="Rappels importants"
         align="center"
       />
-      <View style={styles.hero}>
-        <View style={styles.heroIcon}>
-          <Ionicons
-            color={colors.primary}
-            name="notifications-outline"
-            size={48}
-          />
-        </View>
-        <Text style={styles.title}>Ne manquez plus une échéance</Text>
-        <Text style={styles.description}>
-          Wra9i peut vous rappeler localement l’expiration d’un document ou un
-          prochain entretien.
-        </Text>
-      </View>
-      <AppCard style={styles.benefits} padding="large">
-        <Benefit icon="document-text-outline" text="Expiration des documents" />
-        <Benefit icon="construct-outline" text="Prochains entretiens" />
-        <Benefit icon="phone-portrait-outline" text="Rappels stockés sur cet appareil" />
-      </AppCard>
       
-      <View style={styles.actions}>
-        <AppButton
-          loading={requesting}
-          onPress={() => void requestPermission()}
-          title="Autoriser les notifications"
-        />
-        <AppButton
-          disabled={requesting}
-          onPress={() => void continueToApp()}
-          title="Plus tard"
-          variant="outline"
-        />
-      </View>
+      {step === 0 ? (
+        <>
+          <View style={styles.hero}>
+            <Image
+              source={require('@/assets/images/notification-permission-hero-v1.png')}
+              style={styles.heroImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.title}>Ne manquez plus une échéance</Text>
+            <Text style={styles.description}>
+              Wra9i peut vous rappeler localement l’expiration d’un document ou un
+              prochain entretien.
+            </Text>
+          </View>
+          <AppCard style={styles.benefits} padding="large">
+            <Benefit icon="document-text-outline" text="Expiration des documents" />
+            <Benefit icon="construct-outline" text="Prochains entretiens" />
+            <Benefit icon="phone-portrait-outline" text="Rappels stockés sur cet appareil" />
+          </AppCard>
+          
+          <View style={styles.actions}>
+            <AppButton
+              onPress={() => setStep(2)}
+              title="Continuer"
+            />
+            <AppButton
+              onPress={() => void continueToApp()}
+              title="Plus tard"
+              variant="outline"
+            />
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.hero}>
+            <Image
+              source={require('@/assets/images/notification-permission-hero-v2.png')}
+              style={styles.heroImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.title}>Autoriser les notifications</Text>
+            <Text style={styles.description}>
+              Pour recevoir des rappels, veuillez accepter la demande d'autorisation qui va s'afficher.
+            </Text>
+          </View>
+          
+          <View style={styles.actions}>
+            <AppButton
+              loading={requesting}
+              onPress={() => void requestPermission()}
+              title="Autoriser"
+            />
+            <AppButton
+              disabled={requesting}
+              onPress={() => void continueToApp()}
+              title="Ne pas autoriser"
+              variant="outline"
+            />
+          </View>
+        </>
+      )}
     </Screen>
   );
 }
@@ -146,14 +176,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md,
   },
-  heroIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radii.round,
-    height: 96,
-    justifyContent: 'center',
-    width: 96,
-    marginBottom: spacing.xs,
+  heroImage: {
+    height: 180,
+    width: '100%',
+    marginBottom: spacing.md,
   },
   title: {
     color: colors.text,

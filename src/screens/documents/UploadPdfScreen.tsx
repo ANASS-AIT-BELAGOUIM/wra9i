@@ -5,6 +5,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen, StepProgress } from '@/components';
 import { useDocuments } from '@/context/DocumentContext';
+import type { DocumentInput } from '@/services/appDataService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -19,7 +20,7 @@ export function UploadPdfScreen({ navigation, route }: Props) {
   const handleContinue = async () => {
     setSaving(true);
     try {
-      const documentId = await addDocument(values);
+      const documentId = await addDocument(values as DocumentInput);
       navigation.replace('DocumentAdded', { documentId });
     } catch {
       Alert.alert(

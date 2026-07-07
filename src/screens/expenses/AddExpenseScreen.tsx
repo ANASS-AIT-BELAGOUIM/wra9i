@@ -16,7 +16,7 @@ export function AddExpenseScreen({ navigation, route }: Props) {
 
   if (vehicles.length === 0) {
     return (
-      <Screen>
+      <Screen hasTabBar={false}>
         <AppHeader
           onBack={() => navigation.goBack()}
           title="Ajouter une dépense"
@@ -33,7 +33,7 @@ export function AddExpenseScreen({ navigation, route }: Props) {
   }
 
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         onBack={() => navigation.goBack()}
         title="Ajouter une dépense"
@@ -44,9 +44,8 @@ export function AddExpenseScreen({ navigation, route }: Props) {
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {
           try {
-            await addExpense(values);
-            Alert.alert('Dépense ajoutée', 'Le total a été mis à jour.');
-            navigation.goBack();
+            const expenseId = await addExpense(values);
+            navigation.replace('ExpenseAdded', { expenseId });
           } catch {
             Alert.alert(
               'Enregistrement impossible',

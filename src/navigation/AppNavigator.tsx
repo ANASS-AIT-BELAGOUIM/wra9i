@@ -9,9 +9,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 
+import { CameraGalleryPermissionScreen } from '@/screens/auth/CameraGalleryPermissionScreen';
+import { LoginScreen } from '@/screens/auth/LoginScreen';
 import { Onboarding1Screen } from '@/screens/auth/Onboarding1Screen';
 import { Onboarding2Screen } from '@/screens/auth/Onboarding2Screen';
 import { Onboarding3Screen } from '@/screens/auth/Onboarding3Screen';
+import { RegisterScreen } from '@/screens/auth/RegisterScreen';
 import { SplashScreen } from '@/screens/auth/SplashScreen';
 import { AddDocumentScreen } from '@/screens/documents/AddDocumentScreen';
 import { UploadPdfScreen } from '@/screens/documents/UploadPdfScreen';
@@ -22,6 +25,8 @@ import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
 import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
 import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
 import { EditExpenseScreen } from '@/screens/expenses/EditExpenseScreen';
+import { ExpenseAddedScreen } from '@/screens/expenses/ExpenseAddedScreen';
+import { ExpenseDetailsScreen } from '@/screens/expenses/ExpenseDetailsScreen';
 import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
 import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen';
 import { EditMaintenanceScreen } from '@/screens/maintenance/EditMaintenanceScreen';
@@ -33,8 +38,8 @@ import { NotificationDetailsScreen } from '@/screens/notifications/NotificationD
 import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
 import { AboutScreen } from '@/screens/profile/AboutScreen';
 import { ContactScreen } from '@/screens/profile/ContactScreen';
+import { EditProfileScreen } from '@/screens/profile/EditProfileScreen';
 import { HelpFAQScreen } from '@/screens/profile/HelpFAQScreen';
-import { ProfileScreen } from '@/screens/profile/ProfileScreen';
 import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { AddVehicleScreen } from '@/screens/vehicles/AddVehicleScreen';
 import { ChooseVehicleTypeScreen } from '@/screens/vehicles/ChooseVehicleTypeScreen';
@@ -114,6 +119,9 @@ export function AppNavigator() {
         <Stack.Screen component={Onboarding1Screen} name="Onboarding1" />
         <Stack.Screen component={Onboarding2Screen} name="Onboarding2" />
         <Stack.Screen component={Onboarding3Screen} name="Onboarding3" />
+        <Stack.Screen component={LoginScreen} name="Login" />
+        <Stack.Screen component={RegisterScreen} name="Register" />
+        <Stack.Screen component={CameraGalleryPermissionScreen} name="CameraGalleryPermission" />
         <Stack.Screen
           component={NotificationPermissionScreen}
           name="NotificationPermission"
@@ -142,11 +150,13 @@ export function AppNavigator() {
         <Stack.Screen component={ExpensesListScreen} name="ExpensesList" />
         <Stack.Screen component={AddExpenseScreen} name="AddExpense" />
         <Stack.Screen component={EditExpenseScreen} name="EditExpense" />
+        <Stack.Screen component={ExpenseDetailsScreen} name="ExpenseDetails" />
+        <Stack.Screen component={ExpenseAddedScreen} name="ExpenseAdded" />
         <Stack.Screen
           component={NotificationDetailsScreen}
           name="NotificationDetails"
         />
-        <Stack.Screen component={ProfileScreen} name="Profile" />
+        <Stack.Screen component={EditProfileScreen} name="EditProfile" />
         <Stack.Screen component={SettingsScreen} name="Settings" />
         <Stack.Screen component={HelpFAQScreen} name="HelpFAQ" />
         <Stack.Screen component={ContactScreen} name="Contact" />

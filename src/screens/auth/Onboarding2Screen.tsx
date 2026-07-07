@@ -5,20 +5,20 @@ import type { RootStackParamList } from '@/types';
 import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding2'>;
-const hero = require('../../assets/images/onboarding-documents-hero.png');
+const hero = require('../../assets/images/onboarding-vehicles-hero.png');
 
 export function Onboarding2Screen({ navigation }: Props) {
   return (
     <ShowcaseOnboardingLayout
       activeDot={2}
       heroImage={hero}
-      heroLabel="Documents de véhicule organisés"
-      highlight="documents"
+      heroLabel="Gestion des véhicules"
+      highlight="simplement"
       nextLabel="Suivant"
       onNext={() => navigation.navigate('Onboarding3')}
-      onSkip={() => navigation.replace('NotificationPermission')}
-      subtitle="Classez les documents importants et suivez leurs dates d’expiration."
-      title="Organisez vos"
+      onSkip={() => navigation.replace('Login')}
+      subtitle="Ajoutez vos véhicules et retrouvez leurs informations au même endroit."
+      title="Gérez vos véhicules"
     />
   );
 }

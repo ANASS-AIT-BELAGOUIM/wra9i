@@ -89,10 +89,9 @@ export function NotificationsListScreen() {
         />
       ) : notifications.length === 0 ? (
         <StateView
-          description="Tout est à jour. Les prochains rappels apparaîtront ici."
-          icon="checkmark-circle-outline"
+          description="Tout est à jour."
+          illustration={require('@/assets/images/notifications-empty-hero.png')}
           title="Aucune notification"
-          tone="success"
         />
       ) : visible.length === 0 ? (
         <StateView

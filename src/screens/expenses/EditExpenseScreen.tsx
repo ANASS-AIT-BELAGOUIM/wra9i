@@ -17,7 +17,7 @@ export function EditExpenseScreen({ navigation, route }: Props) {
 
   if (!expense) {
     return (
-      <Screen>
+      <Screen hasTabBar={false}>
         <StateView
           actionLabel="Retour"
           description="Cette dépense a peut-être été supprimée."
@@ -30,7 +30,7 @@ export function EditExpenseScreen({ navigation, route }: Props) {
   }
 
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         onBack={() => navigation.goBack()}
         title="Modifier la dépense"

@@ -52,7 +52,7 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
   }
 
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         onBack={() => navigation.goBack()}
         title="Détail du rappel"

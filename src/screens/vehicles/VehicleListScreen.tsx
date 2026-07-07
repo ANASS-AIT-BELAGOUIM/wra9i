@@ -212,7 +212,7 @@ export function VehicleListScreen() {
                         </Pressable>
                       </View>
                       
-                      <LicensePlate plate={vehicle.licensePlate} />
+                      <LicensePlate plate={vehicle.licensePlate} showCountryCode={false} />
                       
                       <View style={styles.metaRow}>
                         {vehicle.year ? (
@@ -261,7 +261,7 @@ function FilterPill({ active, label, onPress }: { active: boolean; label: string
   );
 }
 
-function Metric({ label, value, tone, icon }: { label: string; value: string; tone: 'danger' | 'warning' | 'success' | 'info'; icon: any }) {
+function Metric({ label, value, tone, icon }: { label: string; value: string; tone: 'danger' | 'warning' | 'success' | 'info'; icon: React.ComponentProps<typeof Ionicons>['name'] }) {
   const colorMap = {
     danger: colors.danger,
     warning: colors.warning,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     left: 6,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.successSoft,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: radii.sm,

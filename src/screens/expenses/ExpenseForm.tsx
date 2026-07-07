@@ -4,9 +4,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppButton,
   AppInput,
+  ChoiceChips,
   DateInput,
   VehiclePicker,
 } from '@/components';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { Expense, Vehicle } from '@/types/models';
 
@@ -89,26 +91,12 @@ export function ExpenseForm({
         <Text style={styles.label}>
           Catégorie <Text style={styles.required}>*</Text>
         </Text>
-        <View style={styles.options}>
-          {categories.map((option) => {
-            const selected = option === category;
-            return (
-              <Pressable
-                key={option}
-                onPress={() => setCategory(option)}
-                style={({ pressed }) => [
-                  styles.option,
-                  selected && styles.optionSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                  {option}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <ChoiceChips
+          label=""
+          onChange={setCategory}
+          options={categories as unknown as string[]}
+          value={category}
+        />
         {submitted && !category ? (
           <Text style={styles.error}>Choisissez une catégorie.</Text>
         ) : null}
@@ -117,6 +105,7 @@ export function ExpenseForm({
         error={submitted && amountInvalid ? 'Saisissez un montant supérieur à zéro.' : undefined}
         keyboardType="decimal-pad"
         label="Montant (DH)"
+        leftAccessory={<Ionicons color={colors.textSecondary} name="cash-outline" size={20} />}
         onChangeText={setAmount}
         placeholder="0.00"
         required
@@ -131,6 +120,7 @@ export function ExpenseForm({
       />
       <AppInput
         label="Titre (optionnel)"
+        leftAccessory={<Ionicons color={colors.textSecondary} name="document-text-outline" size={20} />}
         maxLength={100}
         onChangeText={setTitle}
         placeholder="Ex. Plein complet"
@@ -138,12 +128,14 @@ export function ExpenseForm({
       />
       <AppInput
         label="Mode de paiement (optionnel)"
+        leftAccessory={<Ionicons color={colors.textSecondary} name="card-outline" size={20} />}
         onChangeText={setPaymentMethod}
         placeholder="Espèces, carte bancaire…"
         value={paymentMethod}
       />
       <AppInput
         label="Notes (optionnel)"
+        leftAccessory={<Ionicons color={colors.textSecondary} name="document-outline" size={20} style={{ marginTop: 2 }} />}
         maxLength={500}
         multiline
         onChangeText={setNotes}
@@ -182,36 +174,7 @@ const styles = StyleSheet.create({
   required: {
     color: colors.danger,
   },
-  options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingVertical: 2,
-  },
-  option: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.round,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  optionSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  pressed: {
-    transform: [{ scale: 0.96 }],
-  },
-  optionText: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.medium,
-  },
-  optionTextSelected: {
-    color: colors.primary,
-    fontWeight: typography.weights.bold,
-  },
+
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,

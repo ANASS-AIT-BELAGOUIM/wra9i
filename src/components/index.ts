@@ -1,5 +1,6 @@
 export * from './AppButton';
 export * from './AppCard';
+export * from './AppConfirmModal';
 export * from './AppHeader';
 export * from './AppInput';
 export * from './AttachmentPlaceholder';
@@ -9,6 +10,7 @@ export * from './DateInput';
 export * from './DeleteDocumentModal';
 export * from './DeleteVehicleModal';
 export * from './LicensePlate';
+export * from './LogoutModal';
 export * from './MenuRow';
 export * from './Screen';
 export * from './StateView';

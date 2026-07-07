@@ -56,7 +56,7 @@ export function SettingsScreen({ navigation }: Props) {
           : 'À vérifier';
 
   return (
-    <Screen>
+    <Screen hasTabBar={false}>
       <AppHeader
         onBack={() => navigation.goBack()}
         title="Paramètres"

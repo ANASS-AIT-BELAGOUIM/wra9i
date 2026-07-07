@@ -19,7 +19,7 @@ export function SplashScreen({ navigation }: Props) {
         const complete = await onboardingService.isComplete();
         if (!active) return;
         if (complete) {
-          navigation.replace('MainTabs', { screen: 'Dashboard' });
+          navigation.replace('Login');
         } else {
           navigation.replace('Onboarding1');
         }

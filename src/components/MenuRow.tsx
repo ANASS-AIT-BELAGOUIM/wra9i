@@ -11,6 +11,7 @@ type MenuRowProps = {
   label: string;
   onPress?: () => void;
   value?: string;
+  isDanger?: boolean;
 };
 
 export function MenuRow({
@@ -19,14 +20,15 @@ export function MenuRow({
   label,
   onPress,
   value,
+  isDanger,
 }: MenuRowProps) {
   const content = (
     <>
-      <View style={styles.icon}>
-        <Ionicons color={colors.primary} name={icon} size={20} />
+      <View style={[styles.icon, isDanger && styles.iconDanger]}>
+        <Ionicons color={isDanger ? colors.danger : colors.primary} name={icon} size={20} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, isDanger && styles.labelDanger]}>{label}</Text>
         {description ? (
           <Text style={styles.description}>{description}</Text>
         ) : null}
@@ -90,5 +92,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     marginRight: spacing.xs,
+  },
+  iconDanger: {
+    backgroundColor: colors.dangerSoft,
+  },
+  labelDanger: {
+    color: colors.danger,
   },
 });

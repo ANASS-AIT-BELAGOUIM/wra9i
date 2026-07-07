@@ -15,8 +15,8 @@ export function Onboarding3Screen({ navigation }: Props) {
       heroLabel="Rappels d’échéances"
       highlight="rappels"
       nextLabel="Continuer"
-      onNext={() => navigation.replace('NotificationPermission')}
-      onSkip={() => navigation.replace('NotificationPermission')}
+      onNext={() => navigation.replace('Login')}
+      onSkip={() => navigation.replace('Login')}
       subtitle="Recevez des rappels utiles avant les échéances importantes."
       title="Recevez des"
     />

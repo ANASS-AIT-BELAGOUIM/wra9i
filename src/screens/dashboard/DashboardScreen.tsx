@@ -114,25 +114,32 @@ export function DashboardScreen() {
       </View>
 
       {/* ── Hero Section ────────────────────────────────────────── */}
-      <View style={styles.heroContainer}>
-        <View style={styles.heroTextBlock}>
-          <Text style={styles.heroTitle}>
-            Bonjour 👋
-          </Text>
-          <Text style={styles.heroSubtitle}>
-            Voici un aperçu de vos véhicules{'\n'}et documents.
-          </Text>
+      {hasVehicles ? (
+        <View style={styles.heroContainer}>
+          <Image
+            resizeMode="cover"
+            source={heroImage}
+            style={styles.heroImage}
+          />
+          <View style={styles.heroTextBlock}>
+            <Text style={styles.heroTitle}>
+              Bonjour, Anass 👋
+            </Text>
+            <Text style={styles.heroSubtitle}>
+              Voici un aperçu de vos véhicules{'\n'}et documents.
+            </Text>
+          </View>
         </View>
-        <Image
-          resizeMode="contain"
-          source={hasVehicles ? heroImage : emptyImage}
-          style={styles.heroImage}
-        />
-      </View>
+      ) : null}
 
       {/* ── Empty State (no vehicles) ───────────────────────────── */}
       {!hasVehicles ? (
         <View style={styles.emptyBlock}>
+          <Image
+            resizeMode="contain"
+            source={emptyImage}
+            style={styles.emptyImage}
+          />
           <Text style={styles.emptyTitle}>Aucun véhicule</Text>
           <Text style={styles.emptyDescription}>
             Vous n'avez ajouté aucun véhicule pour le moment.{'\n'}
@@ -140,11 +147,12 @@ export function DashboardScreen() {
             à gérer vos documents, entretiens et dépenses.
           </Text>
           <AppButton
-            leftIcon={
+            rightIcon={
               <Ionicons color={colors.white} name="add" size={20} />
             }
             onPress={() => navigation.navigate('ChooseVehicleType')}
             title="Ajouter mon premier véhicule"
+            style={styles.emptyButton}
           />
         </View>
       ) : null}
@@ -215,6 +223,11 @@ export function DashboardScreen() {
                 })}{' '}
                 <Text style={styles.expenseCurrency}>DH</Text>
               </Text>
+              <View style={styles.expenseTrend}>
+                <Ionicons name="arrow-down" size={14} color={colors.success} />
+                <Text style={styles.expenseTrendValue}>12%</Text>
+                <Text style={styles.expenseTrendText}>par rapport au mois dernier</Text>
+              </View>
               <Pressable
                 onPress={() => navigation.navigate('ExpensesList')}
                 style={styles.expenseLink}
@@ -229,11 +242,9 @@ export function DashboardScreen() {
               <View style={styles.budgetRingOuter}>
                 <View style={styles.budgetRingInner}>
                   <Text style={styles.budgetAmount}>
-                    {monthlyExpenses >= 1000
-                      ? `${Math.round(monthlyExpenses / 1000)} ${monthlyExpenses >= 1000 ? '000' : ''}`
-                      : monthlyExpenses.toFixed(0)}
+                    {monthlyExpenses.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} DH
                   </Text>
-                  <Text style={styles.budgetUnit}>DH</Text>
+                  <Text style={styles.budgetUnit}>/ 2 000 DH</Text>
                 </View>
               </View>
               <Text style={styles.budgetLabel}>Budget mensuel</Text>
@@ -391,40 +402,46 @@ const styles = StyleSheet.create({
 
   // Hero
   heroContainer: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radii.card,
-    flexDirection: 'row',
-    overflow: 'hidden',
-    paddingLeft: spacing.mdLg,
-    paddingTop: spacing.mdLg,
+    height: 180,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.mdLg,
+    marginBottom: spacing.md,
+    position: 'relative',
   },
   heroTextBlock: {
-    flex: 1,
-    gap: spacing.sm,
-    justifyContent: 'center',
-    paddingBottom: spacing.mdLg,
+    width: '60%',
+    zIndex: 1,
   },
   heroTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.heading,
-    fontWeight: typography.weights.bold,
-    lineHeight: typography.lineHeights.heading,
+    color: '#0f172a',
+    fontSize: 24,
+    fontWeight: '800',
+    marginBottom: spacing.xs,
   },
   heroSubtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    lineHeight: typography.lineHeights.small,
+    color: '#64748b',
+    fontSize: 14,
+    lineHeight: 20,
   },
   heroImage: {
-    height: 140,
-    width: 180,
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    height: 180,
+    width: '100%',
   },
 
   // Empty state
   emptyBlock: {
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xl,
+  },
+  emptyImage: {
+    width: 280,
+    height: 180,
+    marginBottom: spacing.sm,
   },
   emptyTitle: {
     color: colors.text,
@@ -437,6 +454,10 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.small,
     lineHeight: typography.lineHeights.body,
     textAlign: 'center',
+  },
+  emptyButton: {
+    marginTop: spacing.sm,
+    width: '100%',
   },
 
   // Stats
@@ -477,6 +498,21 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.medium,
+  },
+  expenseTrend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: spacing.xs,
+  },
+  expenseTrendValue: {
+    color: colors.success,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  expenseTrendText: {
+    color: colors.textSecondary,
+    fontSize: 12,
   },
   expenseLink: {
     alignItems: 'center',

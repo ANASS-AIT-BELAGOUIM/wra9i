@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 import type { VehicleType } from './models';
+import type { VehicleDocument } from './models';
 
 export type BottomTabParamList = {
   Dashboard: undefined;
@@ -15,6 +16,9 @@ export type RootStackParamList = {
   Onboarding1: undefined;
   Onboarding2: undefined;
   Onboarding3: undefined;
+  Login: undefined;
+  Register: undefined;
+  CameraGalleryPermission: undefined;
   NotificationPermission: undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
   NotFound: undefined;
@@ -25,7 +29,7 @@ export type RootStackParamList = {
   EditVehicle: { vehicleId: string };
   AddDocument: { vehicleId?: string } | undefined;
   DocumentsList: { vehicleId?: string } | undefined;
-  UploadPdf: { documentValues: any, isEdit?: boolean, documentId?: string };
+  UploadPdf: { documentValues: Partial<VehicleDocument>, isEdit?: boolean, documentId?: string };
   DocumentAdded: { documentId: string };
   ViewDocument: { documentId: string };
   EditDocument: { documentId: string };
@@ -38,8 +42,10 @@ export type RootStackParamList = {
   ExpensesList: { vehicleId?: string } | undefined;
   AddExpense: { vehicleId?: string } | undefined;
   EditExpense: { expenseId: string };
+  ExpenseDetails: { expenseId: string };
+  ExpenseAdded: { expenseId: string };
   NotificationDetails: { notificationId: string };
-  Profile: undefined;
+  EditProfile: undefined;
   Settings: undefined;
   HelpFAQ: undefined;
   Contact: undefined;
