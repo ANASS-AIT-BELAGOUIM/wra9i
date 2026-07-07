@@ -1,5 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import {
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -14,6 +16,7 @@ type StatCardAccent = 'primary' | 'secondary' | 'warning' | 'danger';
 
 type StatCardProps = {
   accent?: StatCardAccent;
+  actionLabel?: string;
   helperText?: string;
   icon?: ReactNode;
   label: string;
@@ -32,6 +35,7 @@ const accentColors: Record<StatCardAccent, { foreground: string; background: str
 
 export function StatCard({
   accent = 'primary',
+  actionLabel,
   helperText,
   icon,
   label,
@@ -50,32 +54,42 @@ export function StatCard({
       style={[styles.card, style]}
       variant="elevated"
     >
+      {/* Top row: icon circle + label & value */}
       <View style={styles.topRow}>
-        <Text numberOfLines={1} style={styles.value}>{value}</Text>
         {icon ? (
-          <View style={[styles.icon, { backgroundColor: accentColor.background }]}>
+          <View style={[styles.iconCircle, { backgroundColor: accentColor.background }]}>
             {icon}
           </View>
         ) : null}
+        <View style={styles.textBlock}>
+          <Text numberOfLines={1} style={styles.label}>{label}</Text>
+          <Text numberOfLines={1} style={[styles.value, { color: accentColor.foreground }]}>
+            {value}
+          </Text>
+        </View>
       </View>
 
-      <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.label}>
-          {label}
-        </Text>
-        {trend || helperText ? (
-          <View style={styles.footer}>
-            {trend ? (
-              <Text style={[styles.trend, { color: accentColor.foreground }]}>{trend}</Text>
-            ) : null}
-            {helperText ? (
-              <Text numberOfLines={1} style={styles.helper}>
-                {helperText}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
+      {/* Optional trend / helper */}
+      {trend || helperText ? (
+        <View style={styles.footer}>
+          {trend ? (
+            <Text style={[styles.trend, { color: accentColor.foreground }]}>{trend}</Text>
+          ) : null}
+          {helperText ? (
+            <Text numberOfLines={1} style={styles.helper}>
+              {helperText}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* Action link at bottom */}
+      {actionLabel && onPress ? (
+        <View style={styles.actionRow}>
+          <Text style={styles.actionText}>{actionLabel}</Text>
+          <Ionicons color={colors.textSecondary} name="chevron-forward" size={14} />
+        </View>
+      ) : null}
     </AppCard>
   );
 }
@@ -83,35 +97,35 @@ export function StatCard({
 const styles = StyleSheet.create({
   card: {
     flexGrow: 1,
-    gap: spacing.sm,
+    gap: spacing.mdSm,
     minWidth: 140,
     borderRadius: radii.card,
   },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.mdSm,
   },
-  icon: {
+  iconCircle: {
     alignItems: 'center',
-    borderRadius: radii.sm,
-    height: 38,
+    borderRadius: radii.round,
+    height: 44,
     justifyContent: 'center',
-    width: 38,
+    width: 44,
   },
-  value: {
-    color: colors.text,
-    fontSize: typography.sizes.titleL,
-    fontWeight: typography.weights.bold,
-    letterSpacing: typography.letterSpacing.tight,
-  },
-  content: {
-    gap: spacing.xs,
+  textBlock: {
+    flex: 1,
+    gap: 2,
   },
   label: {
     color: colors.textSecondary,
     fontSize: typography.sizes.small,
     fontWeight: typography.weights.medium,
+  },
+  value: {
+    fontSize: typography.sizes.titleL,
+    fontWeight: typography.weights.bold,
+    letterSpacing: typography.letterSpacing.tight,
   },
   footer: {
     alignItems: 'center',
@@ -126,5 +140,18 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     flex: 1,
     fontSize: typography.sizes.caption,
+  },
+  actionRow: {
+    alignItems: 'center',
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: spacing.mdSm,
+  },
+  actionText: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
   },
 });

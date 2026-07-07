@@ -5,8 +5,9 @@ import type { VehicleType } from './models';
 export type BottomTabParamList = {
   Dashboard: undefined;
   Vehicles: undefined;
-  Notifications: undefined;
-  More: undefined;
+  Add: undefined;
+  Documents: undefined;
+  Profile: undefined;
 };
 
 export type RootStackParamList = {

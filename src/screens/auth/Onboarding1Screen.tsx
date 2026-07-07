@@ -5,7 +5,7 @@ import type { RootStackParamList } from '@/types';
 import { ShowcaseOnboardingLayout } from './components/ShowcaseOnboardingLayout';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding1'>;
-const hero = require('../../assets/images/onboarding-vehicles-hero-v2.png');
+const hero = require('../../assets/images/onboarding-vehicles-hero.png');
 
 export function Onboarding1Screen({ navigation }: Props) {
   return (

@@ -31,7 +31,7 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
           actionLabel="Retour aux notifications"
           description="Ce rappel a peut-être été supprimé ou résolu."
           onAction={() =>
-            navigation.replace('MainTabs', { screen: 'Notifications' })
+            navigation.replace('MainTabs', { screen: 'Dashboard' })
           }
           title="Notification introuvable"
           tone="error"
