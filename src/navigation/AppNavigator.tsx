@@ -25,7 +25,10 @@ import { EditExpenseScreen } from '@/screens/expenses/EditExpenseScreen';
 import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
 import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen';
 import { EditMaintenanceScreen } from '@/screens/maintenance/EditMaintenanceScreen';
+import { MaintenanceAddedScreen } from '@/screens/maintenance/MaintenanceAddedScreen';
+import { MaintenanceDetailsScreen } from '@/screens/maintenance/MaintenanceDetailsScreen';
 import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
+import { MaintenanceReminderScreen } from '@/screens/maintenance/MaintenanceReminderScreen';
 import { NotificationDetailsScreen } from '@/screens/notifications/NotificationDetailsScreen';
 import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
 import { AboutScreen } from '@/screens/profile/AboutScreen';
@@ -133,6 +136,9 @@ export function AppNavigator() {
         <Stack.Screen component={MaintenanceListScreen} name="MaintenanceList" />
         <Stack.Screen component={AddMaintenanceScreen} name="AddMaintenance" />
         <Stack.Screen component={EditMaintenanceScreen} name="EditMaintenance" />
+        <Stack.Screen component={MaintenanceDetailsScreen} name="MaintenanceDetails" />
+        <Stack.Screen component={MaintenanceAddedScreen} name="MaintenanceAdded" />
+        <Stack.Screen component={MaintenanceReminderScreen} name="MaintenanceReminder" />
         <Stack.Screen component={ExpensesListScreen} name="ExpensesList" />
         <Stack.Screen component={AddExpenseScreen} name="AddExpense" />
         <Stack.Screen component={EditExpenseScreen} name="EditExpense" />

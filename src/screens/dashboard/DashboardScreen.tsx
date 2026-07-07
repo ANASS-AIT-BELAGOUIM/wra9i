@@ -196,7 +196,7 @@ export function DashboardScreen() {
             <Ionicons color={colors.secondary} name="construct-outline" size={22} />
           }
           label="Entretiens"
-          onPress={() => navigation.navigate('MaintenanceList')}
+          onPress={() => (navigation as any).navigate('MaintenanceList')}
           style={styles.statCard}
           value={maintenance.length}
         />

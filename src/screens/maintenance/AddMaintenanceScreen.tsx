@@ -44,9 +44,9 @@ export function AddMaintenanceScreen({ navigation, route }: Props) {
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {
           try {
-            await addMaintenance(values);
-            Alert.alert('Entretien ajouté', 'L’historique a été mis à jour.');
-            navigation.goBack();
+            const maintenanceId = await addMaintenance(values);
+            // Navigate to success screen instead of Alert
+            navigation.replace('MaintenanceAdded', { maintenanceId: maintenanceId || 'temp' });
           } catch {
             Alert.alert(
               'Enregistrement impossible',

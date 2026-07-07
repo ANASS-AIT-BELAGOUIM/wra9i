@@ -29,9 +29,12 @@ export type RootStackParamList = {
   DocumentAdded: { documentId: string };
   ViewDocument: { documentId: string };
   EditDocument: { documentId: string };
+  MaintenanceList: { vehicleId?: string } | undefined;
   AddMaintenance: { vehicleId?: string } | undefined;
   EditMaintenance: { maintenanceId: string };
-  MaintenanceList: { vehicleId?: string } | undefined;
+  MaintenanceDetails: { maintenanceId: string };
+  MaintenanceAdded: { maintenanceId: string };
+  MaintenanceReminder: { maintenanceId: string };
   ExpensesList: { vehicleId?: string } | undefined;
   AddExpense: { vehicleId?: string } | undefined;
   EditExpense: { expenseId: string };

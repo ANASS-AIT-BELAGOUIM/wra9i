@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View, Image } from 'react-native';
 
-import { AppCard, AppHeader, AppInput, Screen, StateView } from '@/components';
+import { AppCard, AppHeader, AppInput, Screen, StateView, AppButton } from '@/components';
 import { useMaintenance } from '@/context/MaintenanceContext';
 import { useVehicle } from '@/context/VehicleContext';
 import { colors, componentSizes, radii, spacing, typography } from '@/theme';
@@ -49,23 +49,7 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
       );
   }, [query, scopedRecords, vehicles]);
 
-  const confirmDelete = (id: string) => {
-    Alert.alert('Supprimer l’entretien', 'Le rappel futur sera aussi supprimé.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => {
-          void deleteMaintenance(id).catch(() =>
-            Alert.alert(
-              'Suppression impossible',
-              'Vos données sont conservées. Réessayez.',
-            ),
-          );
-        },
-      },
-    ]);
-  };
+  // Removed confirmDelete since we delete from Details Screen
 
   return (
     <Screen>
@@ -95,13 +79,22 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
           tone="error"
         />
       ) : scopedRecords.length === 0 ? (
-        <StateView
-          actionLabel="Ajouter un entretien"
-          description="Enregistrez votre première opération de maintenance pour commencer."
-          icon="construct-outline"
-          onAction={() => navigation.navigate('AddMaintenance', { vehicleId })}
-          title="Aucun entretien"
-        />
+        <View style={styles.emptyState}>
+          <Image
+            source={require('@/assets/images/Aucun entretien.png')}
+            style={styles.emptyIllustration}
+            resizeMode="contain"
+          />
+          <Text style={styles.emptyTitle}>Aucun entretien</Text>
+          <Text style={styles.emptyDescription}>
+            Enregistrez votre première opération de maintenance pour commencer.
+          </Text>
+          <AppButton
+            title="Ajouter un entretien"
+            onPress={() => navigation.navigate('AddMaintenance', { vehicleId })}
+            style={styles.emptyBtn}
+          />
+        </View>
       ) : (
         <>
           <AppInput
@@ -125,45 +118,30 @@ export function MaintenanceListScreen({ navigation, route }: Props) {
                 (item) => item.id === record.vehicleId,
               );
               return (
-                <AppCard key={record.id} style={styles.card} padding="medium">
-                  <View style={styles.icon}>
-                    <Ionicons color={colors.secondary} name="construct-outline" size={22} />
-                  </View>
-                  <View style={styles.copy}>
-                    <Text style={styles.title}>{record.type}</Text>
-                    <Text style={styles.meta}>
-                      {vehicle
-                        ? vehicleName(vehicle.brand, vehicle.model)
-                        : 'Véhicule introuvable'}
-                    </Text>
-                    <Text style={styles.subMeta}>
-                      {formatDate(record.date)}
-                      {record.cost !== undefined ? ` · ${record.cost.toFixed(0)} DH` : ''}
-                    </Text>
-                  </View>
-                  <View style={styles.actions}>
-                    <Pressable
-                      accessibilityLabel="Modifier l’entretien"
-                      hitSlop={8}
-                      onPress={() =>
-                        navigation.navigate('EditMaintenance', {
-                          maintenanceId: record.id,
-                        })
-                      }
-                      style={({ pressed }) => [styles.actionBtn, styles.editBtn, pressed && styles.actionPressed]}
-                    >
-                      <Ionicons color={colors.primary} name="create-outline" size={18} />
-                    </Pressable>
-                    <Pressable
-                      accessibilityLabel="Supprimer l’entretien"
-                      hitSlop={8}
-                      onPress={() => confirmDelete(record.id)}
-                      style={({ pressed }) => [styles.actionBtn, styles.deleteBtn, pressed && styles.actionPressed]}
-                    >
-                      <Ionicons color={colors.danger} name="trash-outline" size={18} />
-                    </Pressable>
-                  </View>
-                </AppCard>
+                <Pressable
+                  key={record.id}
+                  onPress={() => navigation.navigate('MaintenanceDetails', { maintenanceId: record.id })}
+                  style={({ pressed }) => [styles.cardWrapper, pressed && styles.pressed]}
+                >
+                  <AppCard style={styles.card} padding="medium">
+                    <View style={styles.icon}>
+                      <Ionicons color={colors.secondary} name="construct-outline" size={24} />
+                    </View>
+                    <View style={styles.copy}>
+                      <Text style={styles.title}>{record.type}</Text>
+                      <Text style={styles.meta}>
+                        {vehicle
+                          ? vehicleName(vehicle.brand, vehicle.model)
+                          : 'Véhicule introuvable'}
+                      </Text>
+                      <Text style={styles.subMeta}>
+                        {formatDate(record.date)}
+                        {record.cost !== undefined ? ` · ${record.cost.toFixed(0)} DH` : ''}
+                      </Text>
+                    </View>
+                    <Ionicons color={colors.border} name="chevron-forward" size={20} />
+                  </AppCard>
+                </Pressable>
               );
             })
           )}
@@ -218,25 +196,35 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.caption,
     marginTop: 2,
   },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  actionBtn: {
-    height: 36,
-    width: 36,
-    borderRadius: radii.round,
+  emptyState: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: spacing.xl,
   },
-  editBtn: {
-    backgroundColor: colors.primarySoft,
+  emptyIllustration: {
+    width: '100%',
+    height: 240,
+    marginBottom: spacing.xl,
   },
-  deleteBtn: {
-    backgroundColor: colors.dangerSoft,
+  emptyTitle: {
+    fontSize: typography.sizes.title,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+    marginBottom: spacing.sm,
+    textAlign: 'center',
   },
-  actionPressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.95 }],
+  emptyDescription: {
+    fontSize: typography.sizes.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: spacing.xl,
+    lineHeight: typography.lineHeights.body,
+  },
+  emptyBtn: {
+    width: '100%',
+  },
+  cardWrapper: {
+    marginBottom: spacing.sm,
   },
 });

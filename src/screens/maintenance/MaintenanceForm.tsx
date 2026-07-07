@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Ionicons } from '@expo/vector-icons';
 import {
   AppButton,
   AppInput,
+  ChoiceChips,
   DateInput,
   VehiclePicker,
 } from '@/components';
@@ -103,26 +105,12 @@ export function MaintenanceForm({
         <Text style={styles.label}>
           Type d’entretien <Text style={styles.required}>*</Text>
         </Text>
-        <View style={styles.options}>
-          {maintenanceTypes.map((option) => {
-            const selected = option === type;
-            return (
-              <Pressable
-                key={option}
-                onPress={() => setType(option)}
-                style={({ pressed }) => [
-                  styles.option,
-                  selected && styles.optionSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                  {option}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <ChoiceChips
+          label=""
+          onChange={setType}
+          options={maintenanceTypes as unknown as string[]}
+          value={type}
+        />
         {submitted && !type ? (
           <Text style={styles.error}>Choisissez un type d’entretien.</Text>
         ) : null}
@@ -137,21 +125,23 @@ export function MaintenanceForm({
       <View style={styles.row}>
         <AppInput
           containerStyle={styles.half}
-          error={submitted && mileageInvalid ? 'Valeur invalide.' : undefined}
+          error={submitted && mileageInvalid ? 'Invalide' : undefined}
           keyboardType="number-pad"
-          label="Kilométrage (optionnel)"
+          label="Kilométrage (opt.)"
           onChangeText={setMileage}
           placeholder="Ex. 85000"
           value={mileage}
+          leftAccessory={<Ionicons name="speedometer-outline" size={20} color={colors.textSecondary} />}
         />
         <AppInput
           containerStyle={styles.half}
-          error={submitted && costInvalid ? 'Valeur invalide.' : undefined}
+          error={submitted && costInvalid ? 'Invalide' : undefined}
           keyboardType="decimal-pad"
-          label="Coût en DH (optionnel)"
+          label="Coût en DH (opt.)"
           onChangeText={setCost}
           placeholder="Ex. 450"
           value={cost}
+          leftAccessory={<Ionicons name="cash-outline" size={20} color={colors.textSecondary} />}
         />
       </View>
       <AppInput
@@ -159,6 +149,7 @@ export function MaintenanceForm({
         onChangeText={setGarage}
         placeholder="Ex. Garage Riad"
         value={garage}
+        leftAccessory={<Ionicons name="location-outline" size={20} color={colors.textSecondary} />}
       />
       <DateInput
         error={
@@ -177,6 +168,7 @@ export function MaintenanceForm({
         onChangeText={setNotes}
         placeholder="Détails de l'opération"
         value={notes}
+        leftAccessory={<Ionicons name="document-text-outline" size={20} color={colors.textSecondary} />}
       />
       <View style={styles.formActions}>
         <AppButton
@@ -209,36 +201,6 @@ const styles = StyleSheet.create({
   },
   required: {
     color: colors.danger,
-  },
-  options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingVertical: 2,
-  },
-  option: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.round,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  optionSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  pressed: {
-    transform: [{ scale: 0.96 }],
-  },
-  optionText: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.medium,
-  },
-  optionTextSelected: {
-    color: colors.primary,
-    fontWeight: typography.weights.bold,
   },
   error: {
     color: colors.danger,
