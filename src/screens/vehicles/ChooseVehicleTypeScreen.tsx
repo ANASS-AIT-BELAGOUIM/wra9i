@@ -3,11 +3,11 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Image, Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 
 import { AppCard, AppHeader, Screen, StepProgress } from '@/components';
-import { colors, radii, spacing, typography } from '@/theme';
+import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { RootStackParamList, VehicleType } from '@/types';
 import { vehicleTypeLabels } from '@/utils/vehicle';
 
-const options: Array<{
+export const vehicleTypeOptions: Array<{
   type: VehicleType;
   description: string;
   image: number;
@@ -15,21 +15,27 @@ const options: Array<{
 }> = [
   {
     type: 'personal_car',
-    description: 'Véhicule particulier\nou personnel',
+    description: 'Usage personnel',
     image: require('@/assets/images/vehicle-type-car-3d-v1.png') as number,
     bgColor: '#EFF6FF',
   },
   {
     type: 'taxi',
-    description: 'Véhicule de transport\nde personnes',
+    description: 'Transport de personnes',
     image: require('@/assets/images/vehicle-type-taxi-3d-v1.png') as number,
     bgColor: '#FEF9C3',
   },
   {
     type: 'truck',
-    description: 'Véhicule utilitaire\nou de transport\nde marchandises',
+    description: 'Marchandises & Utilitaires',
     image: require('@/assets/images/vehicle-type-truck-3d-v1.png') as number,
     bgColor: '#DCFCE7',
+  },
+  {
+    type: 'motorcycle',
+    description: 'Deux roues',
+    image: require('@/assets/images/vehicle-type-moto-3d-v1.png') as number,
+    bgColor: '#FCE7F3',
   },
 ];
 
@@ -43,14 +49,14 @@ export function ChooseVehicleTypeScreen() {
         title="Ajouter un véhicule"
         align="center"
         action={
-          <Pressable onPress={() => navigation.goBack()} style={styles.closeBtn}>
+          <Pressable onPress={() => navigation.navigate('MainTabs', { screen: 'Dashboard' })} style={styles.closeBtn}>
             <Ionicons name="close" size={24} color={colors.text} />
           </Pressable>
         }
       />
       
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <StepProgress currentStep={1} totalSteps={5} />
+        <StepProgress currentStep={1} totalSteps={2} />
 
         <View style={styles.headerBlock}>
           <Text style={styles.title}>Choisir le type de véhicule</Text>
@@ -58,7 +64,7 @@ export function ChooseVehicleTypeScreen() {
         </View>
 
         <View style={styles.optionsList}>
-          {options.map((option) => (
+          {vehicleTypeOptions.map((option) => (
             <AppCard
               key={option.type}
               onPress={() => navigation.navigate('AddVehicle', { vehicleType: option.type })}
@@ -99,28 +105,29 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(13, 43, 69, 0.1)',
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
-    gap: spacing.lg,
+    gap: spacing.xl,
   },
   headerBlock: {
     gap: 4,
     alignItems: 'flex-start',
   },
   title: {
-    color: colors.text,
-    fontSize: typography.sizes.titleL,
+    color: '#0D2B45',
+    fontSize: 22,
     fontWeight: typography.weights.bold,
     textAlign: 'left',
   },
   subtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.body,
+    color: '#64748B',
+    fontSize: 15,
+    lineHeight: 22,
     textAlign: 'left',
   },
   optionsList: {
@@ -130,41 +137,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
-    borderRadius: radii.lg,
-    padding: spacing.md,
+    borderRadius: radii.xl,
+    padding: 20,
+    ...shadows.soft,
   },
   iconCircle: {
     alignItems: 'center',
     borderRadius: radii.round,
-    height: 72,
+    height: 76,
     justifyContent: 'center',
-    width: 72,
+    width: 76,
     overflow: 'hidden',
   },
   optionImage: {
-    width: 64,
-    height: 64,
+    width: 68,
+    height: 68,
     resizeMode: 'contain',
+    right: 2,
   },
   copy: {
     flex: 1,
-    gap: 2,
+    gap: 4,
+    marginLeft: 4,
   },
   optionTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.body,
+    color: '#0D2B45',
+    fontSize: 17,
     fontWeight: typography.weights.bold,
   },
   optionDescription: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
+    color: '#64748B',
+    fontSize: 13,
+    lineHeight: 18,
   },
   chevronBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(13, 43, 69, 0.1)',
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -175,7 +186,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.md,
     alignItems: 'center',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   alertIconBlock: {
     width: 40,
@@ -189,8 +200,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertText: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
+    color: '#0D2B45',
+    fontSize: 13,
     lineHeight: 20,
+    fontWeight: '500',
   },
 });

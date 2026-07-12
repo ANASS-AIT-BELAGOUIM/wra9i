@@ -96,13 +96,13 @@ export function isValidLicensePlate(value: string): boolean {
   const normalized = value.trim();
   return (
     normalized.length >= 3 &&
-    normalized.length <= 20 &&
-    /^[\p{L}\p{N}\s-]+$/u.test(normalized)
+    normalized.length <= 25 &&
+    /^[a-zA-Z0-9\s\|\-\u0600-\u06FF]+$/.test(normalized)
   );
 }
 
 function normalizePlate(value: string): string {
-  return value.replace(/[\s-]/g, '').toLocaleUpperCase('fr');
+  return value.replace(/[\s-|]/g, '').toLocaleUpperCase('fr');
 }
 
 function assertVehicle(vehicleId: string, vehicleIds: Set<string>): void {

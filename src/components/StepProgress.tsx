@@ -58,7 +58,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   text: {
-    color: colors.primary,
+    color: '#64748B',
     fontSize: typography.sizes.small,
+    fontWeight: '500',
   },
 });

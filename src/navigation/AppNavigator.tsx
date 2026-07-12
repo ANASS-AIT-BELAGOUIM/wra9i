@@ -44,6 +44,7 @@ import { ChooseVehicleTypeScreen } from '@/screens/vehicles/ChooseVehicleTypeScr
 import { EditVehicleScreen } from '@/screens/vehicles/EditVehicleScreen';
 import { VehicleAddedScreen } from '@/screens/vehicles/VehicleAddedScreen';
 import { VehicleDetailsScreen } from '@/screens/vehicles/VehicleDetailsScreen';
+import { GlobalSearchScreen } from '@/screens/dashboard/GlobalSearchScreen';
 import { colors } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -157,6 +158,7 @@ export function AppNavigator() {
         <Stack.Screen component={HelpFAQScreen} name="HelpFAQ" />
         <Stack.Screen component={ContactScreen} name="Contact" />
         <Stack.Screen component={AboutScreen} name="About" />
+        <Stack.Screen component={GlobalSearchScreen} name="GlobalSearch" />
         <Stack.Screen component={NotFoundScreen} name="NotFound" />
       </Stack.Navigator>
     </NavigationContainer>

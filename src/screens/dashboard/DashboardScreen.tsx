@@ -92,6 +92,7 @@ export function DashboardScreen() {
         <View style={styles.headerRight}>
           <Pressable
             accessibilityLabel="Recherche"
+            onPress={() => navigation.navigate('GlobalSearch')}
             style={styles.headerIconBtn}
           >
             <Ionicons color={colors.text} name="search-outline" size={20} />
@@ -152,7 +153,7 @@ export function DashboardScreen() {
         <StatCard
           actionLabel={hasVehicles ? 'Voir mes véhicules' : 'Ajouter un véhicule'}
           icon={<Ionicons color={colors.primary} name="car-outline" size={22} />}
-          label="Total véhicules"
+          label="Véhicules"
           onPress={() =>
             hasVehicles
               ? navigation.navigate('MainTabs', { screen: 'Vehicles' })
@@ -171,77 +172,13 @@ export function DashboardScreen() {
               size={22}
             />
           }
-          label="Documents expirés"
+          label="Documents"
           onPress={() => navigation.navigate('MainTabs', { screen: 'Documents' })}
           style={styles.statCard}
           value={expiredDocuments}
         />
-        <StatCard
-          accent="warning"
-          actionLabel="Voir les rappels"
-          icon={
-            <Ionicons color={colors.warning} name="time-outline" size={22} />
-          }
-          label="Bientôt expirés"
-          onPress={() => navigation.navigate('MainTabs', { screen: 'Documents' })}
-          style={styles.statCard}
-          value={expiringSoonDocs}
-        />
-        <StatCard
-          accent="secondary"
-          actionLabel="Voir les entretiens"
-          icon={
-            <Ionicons color={colors.secondary} name="construct-outline" size={22} />
-          }
-          label="Entretiens"
-          onPress={() => (navigation as any).navigate('MaintenanceList')}
-          style={styles.statCard}
-          value={maintenance.length}
-        />
       </View>
 
-      {/* ── Expenses Widget ─────────────────────────────────────── */}
-      {hasVehicles ? (
-        <AppCard padding="large" style={styles.expenseCard}>
-          <View style={styles.expenseContent}>
-            <View style={styles.expenseLeft}>
-              <Text style={styles.expenseLabel}>Dépenses ce mois</Text>
-              <Text style={styles.expenseAmount}>
-                {monthlyExpenses.toLocaleString('fr-FR', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}{' '}
-                <Text style={styles.expenseCurrency}>DH</Text>
-              </Text>
-              <View style={styles.expenseTrend}>
-                <Ionicons name="arrow-down" size={14} color={colors.success} />
-                <Text style={styles.expenseTrendValue}>12%</Text>
-                <Text style={styles.expenseTrendText}>par rapport au mois dernier</Text>
-              </View>
-              <Pressable
-                onPress={() => navigation.navigate('ExpensesList')}
-                style={styles.expenseLink}
-              >
-                <Text style={styles.expenseLinkText}>Voir les dépenses</Text>
-                <Ionicons color={colors.textSecondary} name="chevron-forward" size={14} />
-              </Pressable>
-            </View>
-
-            {/* Circular budget ring (pure RN, no SVG) */}
-            <View style={styles.budgetRing}>
-              <View style={styles.budgetRingOuter}>
-                <View style={styles.budgetRingInner}>
-                  <Text style={styles.budgetAmount}>
-                    {monthlyExpenses.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} DH
-                  </Text>
-                  <Text style={styles.budgetUnit}>/ 2 000 DH</Text>
-                </View>
-              </View>
-              <Text style={styles.budgetLabel}>Budget mensuel</Text>
-            </View>
-          </View>
-        </AppCard>
-      ) : null}
 
       {/* ── Reminders Section ───────────────────────────────────── */}
       {hasVehicles ? (

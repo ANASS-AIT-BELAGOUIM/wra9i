@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppHeader, Screen, StepProgress } from '@/components';
+import { AppHeader, Screen } from '@/components';
 import { useVehicle } from '@/context/VehicleContext';
 import { colors, radii, spacing } from '@/theme';
 import type { RootStackParamList } from '@/types';
@@ -27,11 +27,7 @@ export function AddVehicleScreen({ navigation, route }: Props) {
         }
       />
       <VehicleForm
-        headerComponent={
-          <View style={styles.stepContainer}>
-            <StepProgress currentStep={2} totalSteps={5} />
-          </View>
-        }
+
         isAddMode={true}
         onCancel={() => navigation.goBack()}
         onSubmit={async (values) => {
@@ -72,9 +68,5 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(13, 43, 69, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  stepContainer: {
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
   },
 });

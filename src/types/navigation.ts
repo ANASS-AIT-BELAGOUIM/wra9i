@@ -19,6 +19,7 @@ export type RootStackParamList = {
   CameraGalleryPermission: undefined;
   NotificationPermission: undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
+  GlobalSearch: undefined;
   NotFound: undefined;
   ChooseVehicleType: undefined;
   AddVehicle: { vehicleType: VehicleType };

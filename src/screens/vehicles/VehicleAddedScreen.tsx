@@ -1,28 +1,33 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as Haptics from 'expo-haptics';
+import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, LicensePlate, Screen } from '@/components';
+import { AppButton, AppCard, ConfettiSuccessIcon, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import { vehicleName } from '@/utils/vehicle';
+import { vehicleTypeOptions } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'VehicleAdded'>;
 
 export function VehicleAddedScreen({ navigation, route }: Props) {
   const { vehicles } = useAppData();
   const vehicle = vehicles.find((item) => item.id === route.params.vehicleId);
+  const typeOption = vehicle ? vehicleTypeOptions.find((o) => o.type === vehicle.type) : null;
+
+  useEffect(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, []);
 
   return (
     <Screen hasTabBar={false}>
       <View style={styles.container}>
+        
         <View style={styles.header}>
-          <View style={styles.iconOuter}>
-            <View style={styles.iconInner}>
-              <Ionicons name="checkmark" size={32} color={colors.success} />
-            </View>
-          </View>
+          <ConfettiSuccessIcon />
           <Text style={styles.title}>Véhicule ajouté !</Text>
           <Text style={styles.description}>
             Votre véhicule a été ajouté avec succès.
@@ -35,19 +40,30 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
               <View style={styles.heroImageWrapper}>
                 {vehicle.photo ? (
                   <Image source={{ uri: vehicle.photo }} style={styles.photo} />
+                ) : typeOption ? (
+                  <View style={[styles.placeholder, { backgroundColor: typeOption.bgColor }]}>
+                    <Image source={typeOption.image} style={{ width: 80, height: 80, resizeMode: 'contain', right: 2 }} />
+                  </View>
                 ) : (
                   <View style={styles.placeholder}>
-                    <Ionicons color={colors.white} name="car-sport-outline" size={32} />
+                    <Ionicons color={colors.textSecondary} name="car-sport" size={60} />
                   </View>
                 )}
               </View>
               <View style={styles.heroCopy}>
-                <Text style={styles.heroTitle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
-                <LicensePlate plate={vehicle.licensePlate} />
-                <View style={styles.heroActiveBadge}>
-                  <View style={styles.activeDot} />
-                  <Text style={styles.activeText}>Actif</Text>
+                <Text style={styles.heroTitle} numberOfLines={1}>
+                  {vehicleName(vehicle.brand, vehicle.model)}
+                </Text>
+                
+                {/* Custom License Plate Display inside Card */}
+                <View style={styles.plateContainer}>
+                  <View style={styles.maBlock}>
+                    <Ionicons name="star" color="#C1272D" size={6} style={{ marginBottom: 1 }} />
+                    <Text style={styles.maText}>MA</Text>
+                  </View>
+                  <Text style={styles.plateText}>{vehicle.licensePlate}</Text>
                 </View>
+
               </View>
             </View>
           </AppCard>
@@ -63,7 +79,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
 
           <AppCard style={styles.menuCard}>
             <Pressable
-              style={styles.menuItem}
+              style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
               onPress={() =>
                 navigation.replace('VehicleDetails', {
                   vehicleId: route.params.vehicleId,
@@ -71,32 +87,36 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
               }
             >
               <View style={styles.menuIconBlock}>
-                <Ionicons name="car-outline" size={18} color={colors.primary} />
+                <Ionicons name="car-outline" size={20} color={colors.primary} />
               </View>
               <Text style={styles.menuText}>Voir les détails du véhicule</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
+            
             <View style={styles.menuDivider} />
+            
             <Pressable
-              style={styles.menuItem}
+              style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
               onPress={() => navigation.replace('ChooseVehicleType')}
             >
               <View style={styles.menuIconBlock}>
-                <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+                <Ionicons name="document-text-outline" size={20} color={colors.primary} />
               </View>
               <Text style={styles.menuText}>Ajouter un autre véhicule</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
+            
             <View style={styles.menuDivider} />
+            
             <Pressable
-              style={styles.menuItem}
+              style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
               onPress={() => navigation.replace('MainTabs', { screen: 'Vehicles' })}
             >
               <View style={styles.menuIconBlock}>
-                <Ionicons name="list-outline" size={18} color={colors.primary} />
+                <Ionicons name="list-outline" size={20} color={colors.primary} />
               </View>
               <Text style={styles.menuText}>Voir la liste des véhicules</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
           </AppCard>
         </View>
@@ -105,44 +125,31 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
           <AppButton
             title="Retour au tableau de bord"
             onPress={() => navigation.replace('MainTabs', { screen: 'Dashboard' })}
+            style={styles.mainButton}
           />
         </View>
+
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: colors.background,
+  },
   container: {
     flex: 1,
-    paddingHorizontal: spacing.md,
-    paddingTop: 64,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xxl,
   },
   header: {
     alignItems: 'center',
     marginBottom: spacing.xl,
   },
-  iconOuter: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: '#F0FDF4', // Very light green
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xl,
-  },
-  iconInner: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 4,
-    borderColor: colors.success,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: {
-    color: colors.text,
-    fontSize: typography.sizes.titleL,
+    color: '#0A1E3F', // Darker blue for title
+    fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
     marginBottom: spacing.sm,
     textAlign: 'center',
@@ -154,7 +161,14 @@ const styles = StyleSheet.create({
   },
   vehicleCard: {
     padding: spacing.md,
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.xl,
+    borderRadius: radii.xl,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    backgroundColor: colors.surface,
   },
   heroContainer: {
     flexDirection: 'row',
@@ -162,10 +176,10 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   heroImageWrapper: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: colors.backgroundSubtle,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: '#F5F7FA', // Very light gray-blue background for the car
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -173,47 +187,56 @@ const styles = StyleSheet.create({
   photo: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    resizeMode: 'contain',
   },
   placeholder: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#b0b8c1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroCopy: {
     flex: 1,
-    gap: 6,
+    gap: spacing.sm,
     alignItems: 'flex-start',
+    justifyContent: 'center',
   },
   heroTitle: {
-    color: colors.text,
+    color: '#0A1E3F', // Dark blue
     fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
   },
-  heroActiveBadge: {
+  plateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.successSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radii.sm,
-    gap: 4,
+    overflow: 'hidden',
   },
-  activeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.success,
+  maBlock: {
+    backgroundColor: '#0F52BA',
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  activeText: {
-    color: colors.success,
-    fontSize: typography.sizes.caption,
+  maText: {
+    color: colors.white,
+    fontSize: 8,
     fontWeight: typography.weights.bold,
+    marginTop: 2,
+  },
+  plateText: {
+    paddingHorizontal: spacing.sm,
+    color: colors.text,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.semibold,
   },
   actionsSection: {
     flex: 1,
+    zIndex: 10,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -225,44 +248,63 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: '#F0F6FF', // Light blue background
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionTitle: {
-    color: colors.text,
+    color: '#0A1E3F', // Dark blue
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
   menuCard: {
     paddingVertical: 0,
     paddingHorizontal: spacing.md,
+    borderRadius: radii.xl,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    backgroundColor: colors.surface,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.lg,
     gap: spacing.md,
   },
+  menuItemPressed: {
+    opacity: 0.7,
+  },
   menuIconBlock: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.primarySoft,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F0F6FF', // Light blue background
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuText: {
     flex: 1,
-    color: colors.text,
+    color: '#0A1E3F', // Dark blue
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.semibold,
   },
   menuDivider: {
     height: 1,
-    backgroundColor: 'rgba(13, 43, 69, 0.06)',
+    backgroundColor: colors.border,
   },
   footer: {
-    paddingBottom: 64,
+    marginTop: spacing.xl,
+    marginBottom: spacing.xxl,
+    zIndex: 10,
+  },
+  mainButton: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
 });

@@ -1,4 +1,4 @@
-export type VehicleType = 'personal_car' | 'taxi' | 'truck';
+export type VehicleType = 'personal_car' | 'taxi' | 'truck' | 'motorcycle';
 
 export type Vehicle = {
   id: string;

@@ -94,7 +94,7 @@ export function AppButton({
         pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
         !gradientColors && styles[variant],
-        styles[`size_${size}`],
+        !gradientColors && styles[`size_${size}`],
         style,
       ]}
     >
