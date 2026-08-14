@@ -66,12 +66,37 @@ const theme: Theme = {
 };
 
 const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: [],
   config: {
     screens: {
+      MainTabs: {
+        screens: {
+          Dashboard: '',
+          Vehicles: 'vehicles',
+          Add: 'add',
+          Documents: 'documents',
+          Profile: 'profile',
+        },
+      },
+      ChooseVehicleType: 'choose-vehicle-type',
+      AddVehicle: 'add-vehicle',
+      VehicleAdded: 'vehicle-added',
+      EditVehicle: 'edit-vehicle/:vehicleId',
+      VehicleDetails: 'vehicle/:vehicleId',
+      AddDocument: 'add-document',
+      UploadPdf: 'upload-pdf',
+      ViewDocument: 'view-document/:documentId',
+      DocumentsList: 'documents-list',
+      NotificationsList: 'notifications',
+      NotificationDetails: 'notification/:notificationId',
+      NotificationPermission: 'notification-permission',
+      GlobalSearch: 'search',
+      Settings: 'settings',
+      HelpFAQ: 'faq',
+      About: 'about',
       NotFound: '*',
     },
   },
-  prefixes: [],
 };
 
 export function AppNavigator() {

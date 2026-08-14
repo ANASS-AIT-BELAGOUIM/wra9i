@@ -154,19 +154,19 @@ export function DashboardScreen() {
           value={vehicles.length}
         />
         <StatCard
-          accent="danger"
+          accent="primary"
           actionLabel="Voir les documents"
           icon={
             <Ionicons
-              color={colors.danger}
+              color={colors.primary}
               name="document-text-outline"
               size={22}
             />
           }
-          label="Documents expirés"
+          label="Documents"
           onPress={() => navigation.navigate('MainTabs', { screen: 'Documents' })}
           style={styles.statCard}
-          value={expiredDocuments}
+          value={documents.length}
         />
       </View>
 
