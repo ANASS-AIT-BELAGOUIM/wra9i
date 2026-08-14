@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppCard, Badge, AppButton, StatCard } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
-import { colors, radii, shadows, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import { formatDate, getDocumentStatus } from '@/utils/date';
 
@@ -25,7 +25,7 @@ const RECENT_SEARCHES_KEY = '@wra9i_recent_searches';
 
 type SearchResultItem = {
   id: string;
-  type: 'vehicle' | 'document' | 'maintenance' | 'expense';
+  type: 'vehicle' | 'document';
   title: string;
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -42,11 +42,11 @@ export function GlobalSearchScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [searchQuery, setSearchQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const { vehicles, documents, maintenance, expenses } = useAppData();
+  const { vehicles, documents } = useAppData();
 
   // Filter State
   const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [filterType, setFilterType] = useState<'all' | 'vehicle' | 'document' | 'maintenance' | 'expense'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'vehicle' | 'document'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'upToDate' | 'expiringSoon' | 'expired'>('all');
   const [sortBy, setSortBy] = useState<'date' | 'title' | 'createdAt'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -135,46 +135,8 @@ export function GlobalSearchScreen() {
       });
     });
 
-    maintenance.forEach((m) => {
-      const v = vehicles.find((v) => v.id === m.vehicleId);
-      const vehicleName = v ? `${v.brand} ${v.model}` : 'Véhicule inconnu';
-      items.push({
-        id: m.id,
-        type: 'maintenance',
-        title: m.type,
-        subtitle: `${vehicleName} • Prévu le ${formatDate(m.date)}`,
-        icon: 'construct',
-        iconColor: colors.success,
-        iconBgColor: `${colors.success}20`,
-        badgeLabel: 'Entretien',
-        badgeVariant: 'success',
-        createdAt: m.createdAt,
-        date: m.date,
-        status: 'none',
-      });
-    });
-
-    expenses.forEach((e) => {
-      const v = vehicles.find((v) => v.id === e.vehicleId);
-      const vehicleName = v ? `${v.brand} ${v.model}` : 'Véhicule inconnu';
-      items.push({
-        id: e.id,
-        type: 'expense',
-        title: e.title || e.category,
-        subtitle: `${vehicleName} • ${e.amount.toLocaleString('fr-FR')} DH • ${formatDate(e.date)}`,
-        icon: 'wallet',
-        iconColor: colors.warning,
-        iconBgColor: `${colors.warning}20`,
-        badgeLabel: 'Dépense',
-        badgeVariant: 'warning',
-        createdAt: e.createdAt,
-        date: e.date,
-        status: 'none',
-      });
-    });
-
     return items;
-  }, [vehicles, documents, maintenance, expenses]);
+  }, [vehicles, documents]);
 
   const recentAddedItems = useMemo(() => {
     return [...allItems]
@@ -188,7 +150,7 @@ export function GlobalSearchScreen() {
     if (!searchQuery.trim() && !isFilterActive) return [];
 
     let result = allItems;
-    
+
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       result = result.filter(
@@ -210,7 +172,7 @@ export function GlobalSearchScreen() {
     result = [...result].sort((a, b) => {
       let valA: string = a.createdAt;
       let valB: string = b.createdAt;
-      
+
       if (sortBy === 'title') {
         valA = a.title.toLowerCase();
         valB = b.title.toLowerCase();
@@ -218,7 +180,7 @@ export function GlobalSearchScreen() {
         valA = a.date || a.createdAt;
         valB = b.date || b.createdAt;
       }
-      
+
       if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
       if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
       return 0;
@@ -236,20 +198,12 @@ export function GlobalSearchScreen() {
       case 'document':
         navigation.navigate('ViewDocument', { documentId: item.id });
         break;
-      case 'maintenance':
-        navigation.navigate('MaintenanceDetails', { maintenanceId: item.id });
-        break;
-      case 'expense':
-        navigation.navigate('ExpenseDetails', { expenseId: item.id });
-        break;
     }
   };
 
   const handleCategoryPress = (category: string) => {
     if (category === 'Vehicles') navigation.navigate('MainTabs', { screen: 'Vehicles' });
     if (category === 'Documents') navigation.navigate('MainTabs', { screen: 'Documents' });
-    if (category === 'Maintenance') navigation.navigate('MaintenanceList');
-    if (category === 'Expenses') navigation.navigate('ExpensesList');
   };
 
   const openFilterModal = () => {
@@ -280,9 +234,6 @@ export function GlobalSearchScreen() {
   const expiredDocuments = documents.filter(
     (document) => getDocumentStatus(document.expirationDate) === 'expired',
   ).length;
-  const expiringSoonDocs = documents.filter(
-    (document) => getDocumentStatus(document.expirationDate) === 'expiringSoon',
-  ).length;
 
   const renderResultItem = (item: SearchResultItem, index: number, array: SearchResultItem[]) => (
     <Pressable
@@ -298,234 +249,250 @@ export function GlobalSearchScreen() {
         <View style={[styles.resultIconWrapper, { backgroundColor: item.iconBgColor }]}>
           <Ionicons name={item.icon} size={24} color={item.iconColor} />
         </View>
-        <View style={styles.resultInfo}>
-          <Text style={styles.resultTitle} numberOfLines={1}>{item.title}</Text>
+        <View style={styles.resultTextWrapper}>
+          <View style={styles.resultTitleRow}>
+            <Text style={styles.resultTitle} numberOfLines={1}>{item.title}</Text>
+            <Badge label={item.badgeLabel} variant={item.badgeVariant} />
+          </View>
           <Text style={styles.resultSubtitle} numberOfLines={1}>{item.subtitle}</Text>
         </View>
-        <Badge label={item.badgeLabel} variant={item.badgeVariant} />
-        <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} style={styles.chevron} />
+        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
       </View>
     </Pressable>
   );
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyStateContainer}>
-      <Ionicons name="search" size={64} color={colors.borderStrong} />
-      <Text style={styles.emptyStateTitle}>Aucun résultat trouvé</Text>
-      <Text style={styles.emptyStateText}>
-        Nous n'avons trouvé aucun élément correspondant à vos critères.
-      </Text>
-      <Pressable style={styles.clearSearchBtn} onPress={() => {
-        setSearchQuery('');
-        setFilterType('all');
-        setFilterStatus('all');
-        setSortBy('createdAt');
-        setSortOrder('desc');
-      }}>
-        <Text style={styles.clearSearchBtnText}>Effacer la recherche</Text>
-      </Pressable>
-    </View>
-  );
-
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
-      {/* Header */}
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Search Bar */}
       <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={styles.headerIconBtn}
-          accessibilityLabel="Retour"
-        >
+        <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Rechercher</Text>
+        <View style={styles.searchInputWrapper}>
+          <Ionicons name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />
+          <TextInput
+            autoFocus
+            style={[styles.searchInput, { outlineStyle: 'none' } as any]}
+            placeholder="Rechercher véhicule, document..."
+            placeholderTextColor={colors.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onSubmitEditing={() => saveSearch(searchQuery)}
+            returnKeyType="search"
+          />
+          {searchQuery ? (
+            <Pressable onPress={() => setSearchQuery('')} style={styles.clearButton}>
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
         <Pressable
           onPress={openFilterModal}
-          style={styles.headerIconBtn}
-          accessibilityLabel="Filtre"
+          style={[styles.filterButton, isFilterActive && styles.filterButtonActive]}
         >
-          <Ionicons name="filter-outline" size={24} color={isFilterActive ? colors.primary : colors.text} />
-          {isFilterActive && <View style={styles.activeFilterDot} />}
+          <Ionicons
+            name={isFilterActive ? 'funnel' : 'funnel-outline'}
+            size={20}
+            color={isFilterActive ? colors.white : colors.text}
+          />
         </Pressable>
       </View>
 
-      {/* Search Input */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchInputWrapper}>
-          <Ionicons name="search" size={20} color={colors.textSecondary} style={styles.searchIcon} />
-          <TextInput
-            style={[styles.searchInput, { outlineStyle: 'none' } as any]}
-            placeholder="Rechercher un véhicule, document..."
-            placeholderTextColor={colors.textSecondary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            autoFocus
-            returnKeyType="search"
-            onSubmitEditing={() => void saveSearch(searchQuery)}
-          />
-          {searchQuery.length > 0 && (
-            <Pressable onPress={() => setSearchQuery('')} style={styles.clearInputIcon}>
-              <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* Active Filters Display Pill */}
+        {isFilterActive ? (
+          <View style={styles.activeFilterBanner}>
+            <View style={styles.activeFilterTextWrapper}>
+              <Ionicons name="options-outline" size={14} color={colors.primary} />
+              <Text style={styles.activeFilterText}>Filtres personnalisés appliqués</Text>
+            </View>
+            <Pressable onPress={() => {
+              setFilterType('all');
+              setFilterStatus('all');
+              setSortBy('createdAt');
+              setSortOrder('desc');
+            }}>
+              <Text style={styles.resetFilterText}>Réinitialiser</Text>
             </Pressable>
-          )}
-        </View>
-      </View>
+          </View>
+        ) : null}
 
-      <ScrollView
-        style={styles.scrollContent}
-        contentContainerStyle={styles.scrollContentContainer}
-        keyboardShouldPersistTaps="handled"
-        onScrollBeginDrag={() => Keyboard.dismiss()}
-      >
-        {searchQuery.length > 0 || isFilterActive ? (
-          /* Active Search Results */
-          filteredItems.length > 0 ? (
-            <View style={[styles.section, { paddingHorizontal: spacing.mdLg }]}>
-              <View style={styles.resultsContainer}>
-                {filteredItems.map((item, index, array) => renderResultItem(item, index, array))}
+        {/* Search Results */}
+        {searchQuery.trim() || isFilterActive ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Résultats ({filteredItems.length})
+            </Text>
+            {filteredItems.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="search-outline" size={48} color={colors.textMuted} />
+                <Text style={styles.emptyTitle}>Aucun résultat trouvé</Text>
+                <Text style={styles.emptySubtitle}>
+                  Aucun élément ne correspond à votre recherche "{searchQuery}"
+                </Text>
+              </View>
+            ) : (
+              <AppCard padding="none" style={styles.resultsCardContainer}>
+                {filteredItems.map((item, index) => renderResultItem(item, index, filteredItems))}
+              </AppCard>
+            )}
+          </View>
+        ) : (
+          <>
+            {/* Quick Access Categories */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Accès rapide</Text>
+              <View style={styles.categoriesGrid}>
+                <Pressable style={styles.categoryCard} onPress={() => handleCategoryPress('Vehicles')}>
+                  <View style={[styles.categoryIcon, { backgroundColor: colors.primarySoft }]}>
+                    <Ionicons name="car" size={24} color={colors.primary} />
+                  </View>
+                  <Text style={styles.categoryTitle}>Véhicules</Text>
+                  <Text style={styles.categoryCount}>{vehicles.length}</Text>
+                </Pressable>
+
+                <Pressable style={styles.categoryCard} onPress={() => handleCategoryPress('Documents')}>
+                  <View style={[styles.categoryIcon, { backgroundColor: `${colors.danger}20` }]}>
+                    <Ionicons name="document-text" size={24} color={colors.danger} />
+                  </View>
+                  <Text style={styles.categoryTitle}>Documents</Text>
+                  <Text style={styles.categoryCount}>{documents.length}</Text>
+                </Pressable>
               </View>
             </View>
-          ) : (
-            renderEmptyState()
-          )
-        ) : (
-          /* Default State (Empty Query) */
-          <>
-            {/* Recent Searches */}
-            {recentSearches.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionTitle}>Recherches récentes</Text>
-                  <Pressable onPress={() => void clearRecentSearches()}>
-                    <Text style={styles.actionText}>Tout effacer</Text>
-                  </Pressable>
-                </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.recentSearchesScroll}
-                  contentContainerStyle={styles.recentSearchesContent}
-                >
-                  {recentSearches.map((search, idx) => (
-                    <Pressable
-                      key={idx}
-                      style={styles.recentSearchChip}
-                      onPress={() => setSearchQuery(search)}
-                    >
-                      <Ionicons name="time-outline" size={16} color={colors.textSecondary} />
-                      <Text style={styles.recentSearchText}>{search}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
 
-            {/* Categories */}
-            <View style={[styles.section, { paddingHorizontal: spacing.mdLg }]}>
-              <Text style={styles.sectionTitle}>Rechercher par catégorie</Text>
+            {/* Quick Overview */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Aperçu rapide</Text>
               <View style={styles.statsGrid}>
                 <StatCard
-                  actionLabel={hasVehicles ? 'Voir mes véhicules' : 'Ajouter un véhicule'}
-                  icon={<Ionicons color={colors.primary} name="car-outline" size={22} />}
+                  actionLabel={hasVehicles ? 'Voir tout' : 'Ajouter'}
+                  icon={<Ionicons color={colors.primary} name="car-outline" size={20} />}
                   label="Véhicules"
-                  onPress={() =>
-                    hasVehicles
-                      ? navigation.navigate('MainTabs', { screen: 'Vehicles' })
-                      : navigation.navigate('ChooseVehicleType')
-                  }
+                  onPress={() => navigation.navigate('MainTabs', { screen: 'Vehicles' })}
                   style={styles.statCard}
                   value={vehicles.length}
                 />
                 <StatCard
                   accent="danger"
-                  actionLabel="Voir les documents"
-                  icon={
-                    <Ionicons
-                      color={colors.danger}
-                      name="document-text-outline"
-                      size={22}
-                    />
-                  }
-                  label="Documents"
+                  actionLabel="Voir les alertes"
+                  icon={<Ionicons color={colors.danger} name="alert-circle-outline" size={20} />}
+                  label="Expirés"
                   onPress={() => navigation.navigate('MainTabs', { screen: 'Documents' })}
                   style={styles.statCard}
                   value={expiredDocuments}
                 />
-
               </View>
             </View>
 
-            {/* Recent Results */}
-            {recentAddedItems.length > 0 && (
-              <View style={[styles.section, { paddingHorizontal: spacing.mdLg }]}>
-                <Text style={styles.sectionTitle}>Résultats récents</Text>
-                <View style={styles.resultsContainer}>
-                  {recentAddedItems.map((item, index, array) => renderResultItem(item, index, array))}
+            {/* Recent Searches */}
+            {recentSearches.length > 0 ? (
+              <View style={styles.section}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionTitle}>Recherches récentes</Text>
+                  <Pressable onPress={clearRecentSearches}>
+                    <Text style={styles.clearText}>Effacer tout</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.recentTagsWrapper}>
+                  {recentSearches.map((search, idx) => (
+                    <Pressable
+                      key={idx}
+                      style={styles.recentTag}
+                      onPress={() => setSearchQuery(search)}
+                    >
+                      <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                      <Text style={styles.recentTagText}>{search}</Text>
+                    </Pressable>
+                  ))}
                 </View>
               </View>
-            )}
+            ) : null}
 
-            {/* Tip Card */}
-            <View style={[styles.section, { paddingHorizontal: spacing.mdLg }]}>
-              <AppCard padding="large" style={styles.tipCardWrapper}>
-                <View style={styles.tipCardContent}>
-                  <View style={styles.tipIcon}>
-                    <Ionicons name="search" size={32} color={colors.primary} />
-                  </View>
-                  <View style={styles.tipCopy}>
-                    <Text style={styles.tipTitle}>Astuce</Text>
-                    <Text style={styles.tipDescription}>
-                      Utilisez des mots-clés comme le nom du document, le type, ou le numéro d'immatriculation.
-                    </Text>
-                  </View>
-                </View>
-              </AppCard>
-            </View>
+            {/* Recently Added Items */}
+            {recentAddedItems.length > 0 ? (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Ajoutés récemment</Text>
+                <AppCard padding="none" style={styles.resultsCardContainer}>
+                  {recentAddedItems.map((item, index) => renderResultItem(item, index, recentAddedItems))}
+                </AppCard>
+              </View>
+            ) : null}
           </>
         )}
       </ScrollView>
 
-      {/* Filter Modal */}
-      <Modal visible={filterModalVisible} animationType="slide" transparent>
+      {/* Advanced Filter Modal */}
+      <Modal
+        animationType="slide"
+        transparent
+        visible={filterModalVisible}
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
         <TouchableWithoutFeedback onPress={() => setFilterModalVisible(false)}>
           <View style={styles.modalOverlay} />
         </TouchableWithoutFeedback>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Filtres et Tri</Text>
+            <Text style={styles.modalTitle}>Filtres & Tri</Text>
             <Pressable onPress={() => setFilterModalVisible(false)}>
               <Ionicons name="close" size={24} color={colors.text} />
             </Pressable>
           </View>
-          
-          <ScrollView style={styles.modalScroll}>
-            {/* Type Filter */}
-            <Text style={styles.filterSectionTitle}>Type</Text>
-            <View style={styles.filterChipsRow}>
-              {(['all', 'vehicle', 'document', 'maintenance', 'expense'] as const).map(type => (
+
+          <ScrollView style={styles.modalBody}>
+            {/* Filter by Type */}
+            <Text style={styles.filterSectionTitle}>Type d'élément</Text>
+            <View style={styles.filterPillsRow}>
+              {[
+                { id: 'all', label: 'Tous' },
+                { id: 'vehicle', label: 'Véhicules' },
+                { id: 'document', label: 'Documents' },
+              ].map((type) => (
                 <Pressable
-                  key={type}
-                  style={[styles.filterChip, tempFilterType === type && styles.filterChipActive]}
-                  onPress={() => setTempFilterType(type)}
+                  key={type.id}
+                  style={[
+                    styles.filterPill,
+                    tempFilterType === type.id && styles.filterPillActive,
+                  ]}
+                  onPress={() => setTempFilterType(type.id as any)}
                 >
-                  <Text style={[styles.filterChipText, tempFilterType === type && styles.filterChipTextActive]}>
-                    {type === 'all' ? 'Tous' : type === 'vehicle' ? 'Véhicules' : type === 'document' ? 'Documents' : type === 'maintenance' ? 'Entretiens' : 'Dépenses'}
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      tempFilterType === type.id && styles.filterPillTextActive,
+                    ]}
+                  >
+                    {type.label}
                   </Text>
                 </Pressable>
               ))}
             </View>
 
-            {/* Status Filter */}
-            <Text style={styles.filterSectionTitle}>Statut (Documents)</Text>
-            <View style={styles.filterChipsRow}>
-              {(['all', 'upToDate', 'expiringSoon', 'expired'] as const).map(status => (
+            {/* Filter by Status */}
+            <Text style={styles.filterSectionTitle}>Statut du document</Text>
+            <View style={styles.filterPillsRow}>
+              {[
+                { id: 'all', label: 'Tous' },
+                { id: 'upToDate', label: 'À jour' },
+                { id: 'expiringSoon', label: 'Bientôt expiré' },
+                { id: 'expired', label: 'Expiré' },
+              ].map((st) => (
                 <Pressable
-                  key={status}
-                  style={[styles.filterChip, tempFilterStatus === status && styles.filterChipActive]}
-                  onPress={() => setTempFilterStatus(status)}
+                  key={st.id}
+                  style={[
+                    styles.filterPill,
+                    tempFilterStatus === st.id && styles.filterPillActive,
+                  ]}
+                  onPress={() => setTempFilterStatus(st.id as any)}
                 >
-                  <Text style={[styles.filterChipText, tempFilterStatus === status && styles.filterChipTextActive]}>
-                    {status === 'all' ? 'Tous' : status === 'upToDate' ? 'À jour' : status === 'expiringSoon' ? 'Bientôt expiré' : 'Expiré'}
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      tempFilterStatus === st.id && styles.filterPillTextActive,
+                    ]}
+                  >
+                    {st.label}
                   </Text>
                 </Pressable>
               ))}
@@ -533,36 +500,58 @@ export function GlobalSearchScreen() {
 
             {/* Sort By */}
             <Text style={styles.filterSectionTitle}>Trier par</Text>
-            <View style={styles.filterChipsRow}>
-              {(['createdAt', 'date', 'title'] as const).map(sort => (
+            <View style={styles.filterPillsRow}>
+              {[
+                { id: 'createdAt', label: "Date d'ajout" },
+                { id: 'date', label: "Date d'échéance" },
+                { id: 'title', label: 'Titre' },
+              ].map((s) => (
                 <Pressable
-                  key={sort}
-                  style={[styles.filterChip, tempSortBy === sort && styles.filterChipActive]}
-                  onPress={() => setTempSortBy(sort)}
+                  key={s.id}
+                  style={[
+                    styles.filterPill,
+                    tempSortBy === s.id && styles.filterPillActive,
+                  ]}
+                  onPress={() => setTempSortBy(s.id as any)}
                 >
-                  <Text style={[styles.filterChipText, tempSortBy === sort && styles.filterChipTextActive]}>
-                    {sort === 'createdAt' ? 'Date d\'ajout' : sort === 'date' ? 'Date d\'événement' : 'Nom'}
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      tempSortBy === s.id && styles.filterPillTextActive,
+                    ]}
+                  >
+                    {s.label}
                   </Text>
                 </Pressable>
               ))}
             </View>
 
-            {/* Sort Order */}
+            {/* Order */}
             <Text style={styles.filterSectionTitle}>Ordre</Text>
-            <View style={styles.filterChipsRow}>
-              {(['desc', 'asc'] as const).map(order => (
+            <View style={styles.filterPillsRow}>
+              {[
+                { id: 'desc', label: 'Décroissant (plus récents)' },
+                { id: 'asc', label: 'Croissant (plus anciens)' },
+              ].map((o) => (
                 <Pressable
-                  key={order}
-                  style={[styles.filterChip, tempSortOrder === order && styles.filterChipActive]}
-                  onPress={() => setTempSortOrder(order)}
+                  key={o.id}
+                  style={[
+                    styles.filterPill,
+                    tempSortOrder === o.id && styles.filterPillActive,
+                  ]}
+                  onPress={() => setTempSortOrder(o.id as any)}
                 >
-                  <Text style={[styles.filterChipText, tempSortOrder === order && styles.filterChipTextActive]}>
-                    {order === 'desc' ? 'Décroissant' : 'Croissant'}
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      tempSortOrder === o.id && styles.filterPillTextActive,
+                    ]}
+                  >
+                    {o.label}
                   </Text>
                 </Pressable>
               ))}
             </View>
-            <View style={{ height: 40 }} />
           </ScrollView>
 
           <View style={styles.modalFooter}>
@@ -570,12 +559,12 @@ export function GlobalSearchScreen() {
               title="Réinitialiser"
               variant="outline"
               onPress={resetFilters}
-              style={styles.modalFooterBtn}
+              style={{ flex: 1 }}
             />
             <AppButton
               title="Appliquer"
               onPress={applyFilters}
-              style={styles.modalFooterBtn}
+              style={{ flex: 1 }}
             />
           </View>
         </View>
@@ -586,307 +575,272 @@ export function GlobalSearchScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: colors.background,
+    flex: 1,
   },
   header: {
+    alignItems: 'center',
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.background,
-    zIndex: 10,
-  },
-  headerIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.round,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.soft,
-  },
-  activeFilterDot: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.danger,
-  },
-  headerTitle: {
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.bold,
-    color: colors.text,
-  },
-  searchContainer: {
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.sm,
-    zIndex: 10,
-  },
-  searchInputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    height: 50,
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    ...shadows.soft,
-  },
-  searchIcon: {
-    marginRight: spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    height: '100%',
-    color: colors.text,
-    fontSize: typography.sizes.body,
-  },
-  clearInputIcon: {
-    padding: spacing.xs,
-  },
-  scrollContent: {
-    flex: 1,
-  },
-  scrollContentContainer: {
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  section: {
-    marginBottom: spacing.xl,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.mdLg,
-    marginBottom: spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
-    color: colors.text,
-  },
-  actionText: {
-    color: colors.primary,
-    fontWeight: typography.weights.medium,
-    fontSize: typography.sizes.small,
-  },
-  recentSearchesScroll: {
     paddingVertical: spacing.xs,
   },
-  recentSearchesContent: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.mdLg,
+  backButton: {
+    padding: spacing.xs,
   },
-  recentSearchChip: {
-    flexDirection: 'row',
+  searchInputWrapper: {
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.round,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: 'row',
+    height: 44,
+    paddingHorizontal: spacing.sm,
+  },
+  searchIcon: {
+    marginRight: spacing.xs,
+  },
+  searchInput: {
+    color: colors.text,
+    flex: 1,
+    fontSize: typography.sizes.body,
+    height: '100%',
+  },
+  clearButton: {
+    padding: 4,
+  },
+  filterButton: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  filterButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  content: {
+    gap: spacing.lg,
+    padding: spacing.md,
+  },
+  section: {
+    gap: spacing.sm,
+  },
+  sectionHeaderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  sectionTitle: {
+    color: colors.text,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  clearText: {
+    color: colors.danger,
+    fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.medium,
+  },
+  activeFilterBanner: {
+    alignItems: 'center',
+    backgroundColor: colors.primarySoft,
+    borderRadius: radii.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  recentSearchText: {
-    color: colors.textSecondary,
+  activeFilterTextWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  activeFilterText: {
+    color: colors.primary,
+    fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.semibold,
+  },
+  resetFilterText: {
+    color: colors.primary,
+    fontSize: typography.sizes.caption,
+    fontWeight: typography.weights.bold,
+  },
+  categoriesGrid: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  categoryCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flex: 1,
+    padding: spacing.md,
+  },
+  categoryIcon: {
+    alignItems: 'center',
+    borderRadius: radii.md,
+    height: 48,
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+    width: 48,
+  },
+  categoryTitle: {
+    color: colors.text,
     fontSize: typography.sizes.small,
-    marginLeft: spacing.xs,
+    fontWeight: typography.weights.semibold,
+  },
+  categoryCount: {
+    color: colors.textMuted,
+    fontSize: typography.sizes.caption,
+    marginTop: 2,
   },
   statsGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   statCard: {
-    flexBasis: '47%',
+    flex: 1,
   },
-  resultsContainer: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
+  recentTagsWrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  recentTag: {
+    alignItems: 'center',
+    backgroundColor: colors.backgroundSubtle,
+    borderRadius: radii.round,
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+  },
+  recentTagText: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.caption,
+  },
+  resultsCardContainer: {
     overflow: 'hidden',
-    ...shadows.soft,
   },
   resultCard: {
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+    padding: spacing.md,
   },
   resultCardPressed: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.backgroundSubtle,
   },
   resultRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   resultIconWrapper: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.sm,
     alignItems: 'center',
+    borderRadius: radii.md,
+    height: 40,
     justifyContent: 'center',
-    marginRight: spacing.md,
+    width: 40,
   },
-  resultInfo: {
+  resultTextWrapper: {
     flex: 1,
-    marginRight: spacing.sm,
+    gap: 2,
+  },
+  resultTitleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   resultTitle: {
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
     color: colors.text,
-    marginBottom: 2,
+    flexShrink: 1,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.semibold,
   },
   resultSubtitle: {
+    color: colors.textSecondary,
     fontSize: typography.sizes.caption,
-    color: colors.textSecondary,
   },
-  chevron: {
-    marginLeft: spacing.xs,
-  },
-  emptyStateContainer: {
+  emptyState: {
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    marginTop: spacing.xl,
+    paddingVertical: spacing.xl,
   },
-  emptyStateTitle: {
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.bold,
+  emptyTitle: {
     color: colors.text,
+    fontSize: typography.sizes.titleL,
+    fontWeight: typography.weights.bold,
     marginTop: spacing.md,
-    marginBottom: spacing.xs,
   },
-  emptyStateText: {
-    fontSize: typography.sizes.body,
-    color: colors.textSecondary,
+  emptySubtitle: {
+    color: colors.textMuted,
+    fontSize: typography.sizes.small,
+    marginTop: spacing.xs,
     textAlign: 'center',
-    marginBottom: spacing.lg,
   },
-  clearSearchBtn: {
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-  },
-  clearSearchBtnText: {
-    color: colors.primary,
-    fontWeight: typography.weights.bold,
-  },
-  tipCardWrapper: {
-    backgroundColor: colors.primarySoft,
-  },
-  tipCardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  tipIcon: {
-    marginRight: spacing.md,
-    width: 48,
-    height: 48,
-    borderRadius: radii.round,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tipCopy: {
-    flex: 1,
-  },
-  tipTitle: {
-    color: colors.primary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
-    marginBottom: 4,
-  },
-  tipDescription: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    lineHeight: typography.lineHeights.body,
-  },
-  
-  // Modal styles
   modalOverlay: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   modalContent: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
     maxHeight: '80%',
-    ...shadows.card,
+    padding: spacing.lg,
   },
   modalHeader: {
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.mdLg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    marginBottom: spacing.md,
   },
   modalTitle: {
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.weights.bold,
     color: colors.text,
+    fontSize: typography.sizes.titleL,
+    fontWeight: typography.weights.bold,
   },
-  modalScroll: {
-    padding: spacing.mdLg,
+  modalBody: {
+    marginBottom: spacing.md,
   },
   filterSectionTitle: {
-    fontSize: typography.sizes.body,
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
     fontWeight: typography.weights.bold,
-    color: colors.text,
-    marginBottom: spacing.sm,
-    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+    marginTop: spacing.sm,
   },
-  filterChipsRow: {
+  filterPillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
-  filterChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+  filterPill: {
+    backgroundColor: colors.backgroundSubtle,
     borderRadius: radii.round,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
-  filterChipActive: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
+  filterPillActive: {
+    backgroundColor: colors.primary,
   },
-  filterChipText: {
-    fontSize: typography.sizes.small,
+  filterPillText: {
     color: colors.textSecondary,
-    fontWeight: typography.weights.medium,
+    fontSize: typography.sizes.caption,
   },
-  filterChipTextActive: {
-    color: colors.primary,
+  filterPillTextActive: {
+    color: colors.white,
     fontWeight: typography.weights.bold,
   },
   modalFooter: {
     flexDirection: 'row',
-    padding: spacing.mdLg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.background,
-    paddingBottom: spacing.xl,
-  },
-  modalFooterBtn: {
-    flex: 1,
-    marginHorizontal: spacing.xs,
+    gap: spacing.sm,
   },
 });

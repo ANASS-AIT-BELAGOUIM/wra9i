@@ -58,10 +58,6 @@ export function EditVehicleScreen({ navigation, route }: Props) {
         <View style={styles.heroCopy}>
           <Text style={styles.heroTitle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
           <LicensePlate plate={vehicle.licensePlate} />
-          <View style={styles.heroActiveBadge}>
-            <View style={styles.activeDot} />
-            <Text style={styles.activeText}>Actif</Text>
-          </View>
         </View>
       </AppCard>
     </View>

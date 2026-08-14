@@ -10,13 +10,12 @@ import type { RootStackParamList } from '@/types';
 import type { BadgeVariant } from '@/components/Badge';
 import { formatDate } from '@/utils/date';
 
-type Filter = 'all' | 'unread' | 'document' | 'maintenance';
+type Filter = 'all' | 'unread' | 'document';
 
 const filters: Array<{ key: Filter; label: string }> = [
   { key: 'all', label: 'Toutes' },
   { key: 'unread', label: 'Non lues' },
   { key: 'document', label: 'Documents' },
-  { key: 'maintenance', label: 'Entretiens' },
 ];
 
 export function NotificationsListScreen() {
@@ -34,7 +33,7 @@ export function NotificationsListScreen() {
         .includes(normalizedQuery);
     if (!matchesQuery) return false;
     if (filter === 'unread') return notification.status === 'unread';
-    if (filter === 'document' || filter === 'maintenance') {
+    if (filter === 'document') {
       return notification.type === filter;
     }
     return true;
@@ -43,6 +42,7 @@ export function NotificationsListScreen() {
   return (
     <Screen>
       <AppHeader
+        onBack={() => navigation.goBack()}
         subtitle={`${notifications.filter((item) => item.status === 'unread').length} non lue${notifications.filter((item) => item.status === 'unread').length > 1 ? 's' : ''}`}
         title="Notifications"
       />
@@ -145,11 +145,7 @@ export function NotificationsListScreen() {
                         ? colors.warning
                         : colors.primary
                   }
-                  name={
-                    notification.type === 'document'
-                      ? 'document-text-outline'
-                      : 'construct-outline'
-                  }
+                  name="document-text-outline"
                   size={22}
                 />
               </View>

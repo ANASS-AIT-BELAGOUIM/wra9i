@@ -1,7 +1,5 @@
 import type {
   AppSettings,
-  Expense,
-  MaintenanceRecord,
   Vehicle,
   VehicleDocument,
   VehicleType,
@@ -25,30 +23,6 @@ export function migrateDocuments(
   );
 }
 
-export function migrateMaintenance(
-  values: unknown[],
-  vehicleIds: Set<string>,
-): MaintenanceRecord[] {
-  return dedupe(
-    values
-      .map(migrateMaintenanceRecord)
-      .filter(isDefined)
-      .filter((record) => vehicleIds.has(record.vehicleId)),
-  );
-}
-
-export function migrateExpenses(
-  values: unknown[],
-  vehicleIds: Set<string>,
-): Expense[] {
-  return dedupe(
-    values
-      .map(migrateExpense)
-      .filter(isDefined)
-      .filter((expense) => vehicleIds.has(expense.vehicleId)),
-  );
-}
-
 export function migrateSettings(value: unknown): AppSettings {
   const timestamp = now();
   if (!isRecord(value)) return defaultSettings(timestamp);
@@ -58,6 +32,8 @@ export function migrateSettings(value: unknown): AppSettings {
     notificationsEnabled: value.notificationsEnabled === true,
     notificationPermission: asPermission(value.notificationPermission),
     cameraPermission: asPermission(value.cameraPermission),
+    expiringSoonDays: asNumber(value.expiringSoonDays) ?? 30,
+    notifyUpToDate: value.notifyUpToDate === true,
     appVersion: asString(value.appVersion) ?? '1.0.0',
     createdAt: asString(value.createdAt) ?? timestamp,
     updatedAt: asString(value.updatedAt) ?? timestamp,
@@ -126,58 +102,6 @@ function migrateDocument(
   };
 }
 
-function migrateMaintenanceRecord(value: unknown): MaintenanceRecord | undefined {
-  if (!isRecord(value)) return undefined;
-  const id = asString(value.id);
-  const vehicleId = asString(value.vehicleId);
-  const type = asString(value.type);
-  const date = asString(value.date);
-  if (!id || !vehicleId || !type || !date) return undefined;
-  const timestamp = asString(value.createdAt) ?? now();
-  return {
-    id,
-    vehicleId,
-    type,
-    date,
-    mileage: asNumber(value.mileage),
-    cost: asNumber(value.cost),
-    garage: asString(value.garage),
-    technician: asString(value.technician),
-    nextMaintenanceDate: asString(value.nextMaintenanceDate),
-    nextMaintenanceMileage: asNumber(value.nextMaintenanceMileage),
-    invoice: asString(value.invoice),
-    notes: asString(value.notes),
-    createdAt: timestamp,
-    updatedAt: asString(value.updatedAt) ?? timestamp,
-  };
-}
-
-function migrateExpense(value: unknown): Expense | undefined {
-  if (!isRecord(value)) return undefined;
-  const id = asString(value.id);
-  const vehicleId = asString(value.vehicleId);
-  const category = asString(value.category);
-  const date = asString(value.date);
-  const amount = asNumber(value.amount);
-  if (!id || !vehicleId || !category || !date || !amount || amount <= 0) {
-    return undefined;
-  }
-  const timestamp = asString(value.createdAt) ?? now();
-  return {
-    id,
-    vehicleId,
-    category,
-    title: asString(value.title),
-    amount,
-    paymentMethod: asString(value.paymentMethod),
-    date,
-    description: asString(value.description),
-    notes: asString(value.notes),
-    createdAt: timestamp,
-    updatedAt: asString(value.updatedAt) ?? timestamp,
-  };
-}
-
 function defaultSettings(timestamp: string): AppSettings {
   return {
     language: 'fr',
@@ -185,6 +109,8 @@ function defaultSettings(timestamp: string): AppSettings {
     notificationsEnabled: false,
     notificationPermission: 'unknown',
     cameraPermission: 'unknown',
+    expiringSoonDays: 30,
+    notifyUpToDate: false,
     appVersion: '1.0.0',
     createdAt: timestamp,
     updatedAt: timestamp,

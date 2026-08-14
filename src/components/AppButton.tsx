@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   outline: {
     backgroundColor: colors.surface,
     borderColor: colors.primary,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   ghost: {
     backgroundColor: colors.primarySoft,
@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
     justifyContent: 'center',
+    flexShrink: 1,
   },
   label: {
     color: colors.white,

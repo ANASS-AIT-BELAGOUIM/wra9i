@@ -21,18 +21,8 @@ import { DocumentsListScreen } from '@/screens/documents/DocumentsListScreen';
 import { EditDocumentScreen } from '@/screens/documents/EditDocumentScreen';
 import { ViewDocumentScreen } from '@/screens/documents/ViewDocumentScreen';
 import { NotFoundScreen } from '@/screens/errors/NotFoundScreen';
-import { AddExpenseScreen } from '@/screens/expenses/AddExpenseScreen';
-import { EditExpenseScreen } from '@/screens/expenses/EditExpenseScreen';
-import { ExpenseAddedScreen } from '@/screens/expenses/ExpenseAddedScreen';
-import { ExpenseDetailsScreen } from '@/screens/expenses/ExpenseDetailsScreen';
-import { ExpensesListScreen } from '@/screens/expenses/ExpensesListScreen';
-import { AddMaintenanceScreen } from '@/screens/maintenance/AddMaintenanceScreen';
-import { EditMaintenanceScreen } from '@/screens/maintenance/EditMaintenanceScreen';
-import { MaintenanceAddedScreen } from '@/screens/maintenance/MaintenanceAddedScreen';
-import { MaintenanceDetailsScreen } from '@/screens/maintenance/MaintenanceDetailsScreen';
-import { MaintenanceListScreen } from '@/screens/maintenance/MaintenanceListScreen';
-import { MaintenanceReminderScreen } from '@/screens/maintenance/MaintenanceReminderScreen';
 import { NotificationDetailsScreen } from '@/screens/notifications/NotificationDetailsScreen';
+import { NotificationsListScreen } from '@/screens/notifications/NotificationsListScreen';
 import { NotificationPermissionScreen } from '@/screens/notifications/NotificationPermissionScreen';
 import { AboutScreen } from '@/screens/profile/AboutScreen';
 import { ContactScreen } from '@/screens/profile/ContactScreen';
@@ -138,21 +128,11 @@ export function AppNavigator() {
         <Stack.Screen component={DocumentAddedScreen} name="DocumentAdded" />
         <Stack.Screen component={ViewDocumentScreen} name="ViewDocument" />
         <Stack.Screen component={EditDocumentScreen} name="EditDocument" />
-        <Stack.Screen component={MaintenanceListScreen} name="MaintenanceList" />
-        <Stack.Screen component={AddMaintenanceScreen} name="AddMaintenance" />
-        <Stack.Screen component={EditMaintenanceScreen} name="EditMaintenance" />
-        <Stack.Screen component={MaintenanceDetailsScreen} name="MaintenanceDetails" />
-        <Stack.Screen component={MaintenanceAddedScreen} name="MaintenanceAdded" />
-        <Stack.Screen component={MaintenanceReminderScreen} name="MaintenanceReminder" />
-        <Stack.Screen component={ExpensesListScreen} name="ExpensesList" />
-        <Stack.Screen component={AddExpenseScreen} name="AddExpense" />
-        <Stack.Screen component={EditExpenseScreen} name="EditExpense" />
-        <Stack.Screen component={ExpenseDetailsScreen} name="ExpenseDetails" />
-        <Stack.Screen component={ExpenseAddedScreen} name="ExpenseAdded" />
         <Stack.Screen
           component={NotificationDetailsScreen}
           name="NotificationDetails"
         />
+        <Stack.Screen component={NotificationsListScreen} name="NotificationsList" />
         <Stack.Screen component={EditProfileScreen} name="EditProfile" />
         <Stack.Screen component={SettingsScreen} name="Settings" />
         <Stack.Screen component={HelpFAQScreen} name="HelpFAQ" />
@@ -179,11 +159,8 @@ function openNotificationData(data: unknown) {
   if (!isRecord(data)) return;
   const kind = data.kind;
   const relatedItemId = data.relatedItemId;
-  const vehicleId = data.vehicleId;
   if (kind === 'document' && typeof relatedItemId === 'string') {
     navigationRef.navigate('ViewDocument', { documentId: relatedItemId });
-  } else if (kind === 'maintenance' && typeof vehicleId === 'string') {
-    navigationRef.navigate('MaintenanceList', { vehicleId });
   }
 }
 

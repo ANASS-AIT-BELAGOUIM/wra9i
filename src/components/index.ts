@@ -21,3 +21,5 @@ export * from './StatCard';
 export * from './StepProgress';
 export * from './SuccessDialog';
 export * from './VehiclePicker';
+export * from './AddActionModal';
+export * from './VehicleOptionsModal';

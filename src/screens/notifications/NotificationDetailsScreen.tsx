@@ -1,38 +1,39 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, Badge, Screen, StateView } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  Badge,
+  Screen,
+  StateView,
+} from '@/components';
 import { useNotifications } from '@/context/NotificationContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import type { BadgeVariant } from '@/components/Badge';
 import { formatDate } from '@/utils/date';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'NotificationDetails'>;
+type Props = NativeStackScreenProps<
+  RootStackParamList,
+  'NotificationDetails'
+>;
 
 export function NotificationDetailsScreen({ navigation, route }: Props) {
-  const { markAsRead, notifications } = useNotifications();
+  const { notifications } = useNotifications();
   const notification = notifications.find(
     (item) => item.id === route.params.notificationId,
   );
-
-  useEffect(() => {
-    if (notification?.status === 'unread') {
-      void markAsRead(notification.id);
-    }
-  }, [markAsRead, notification]);
 
   if (!notification) {
     return (
       <Screen>
         <StateView
           actionLabel="Retour aux notifications"
-          description="Ce rappel a peut-être été supprimé ou résolu."
-          onAction={() =>
-            navigation.replace('MainTabs', { screen: 'Dashboard' })
-          }
+          description="Cette notification n'existe plus."
+          onAction={() => navigation.goBack()}
           title="Notification introuvable"
           tone="error"
         />
@@ -40,28 +41,24 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
     );
   }
 
-  // Setup priority label & badge variant
-  let badgeLabel = 'Priorité normale';
+  let badgeLabel = 'Rappel';
   let badgeVariant: BadgeVariant = 'info';
   if (notification.priority === 'critical') {
-    badgeLabel = 'Priorité critique';
+    badgeLabel = 'Urgent';
     badgeVariant = 'danger';
   } else if (notification.priority === 'high') {
-    badgeLabel = 'Priorité haute';
+    badgeLabel = 'Important';
     badgeVariant = 'warning';
   }
 
   return (
-    <Screen hasTabBar={false}>
-      <AppHeader
-        onBack={() => navigation.goBack()}
-        title="Détail du rappel"
-        align="center"
-      />
+    <Screen>
+      <AppHeader onBack={() => navigation.goBack()} title="Détail du rappel" />
+
       <AppCard style={styles.hero} padding="large">
         <View
           style={[
-            styles.iconContainer,
+            styles.icon,
             notification.priority === 'critical'
               ? styles.iconCritical
               : notification.priority === 'high'
@@ -77,12 +74,8 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
                   ? colors.warning
                   : colors.primary
             }
-            name={
-              notification.type === 'document'
-                ? 'document-text-outline'
-                : 'construct-outline'
-            }
-            size={40}
+            name="document-text-outline"
+            size={28}
           />
         </View>
         <Text style={styles.title}>{notification.title}</Text>
@@ -104,19 +97,11 @@ export function NotificationDetailsScreen({ navigation, route }: Props) {
 
       <AppButton
         onPress={() =>
-          notification.type === 'document'
-            ? navigation.navigate('ViewDocument', {
-                documentId: notification.relatedItemId,
-              })
-            : navigation.navigate('MaintenanceList', {
-                vehicleId: notification.vehicleId,
-              })
+          navigation.navigate('ViewDocument', {
+            documentId: notification.relatedItemId,
+          })
         }
-        title={
-          notification.type === 'document'
-            ? 'Voir le document'
-            : 'Voir les entretiens'
-        }
+        title="Voir le document"
       />
     </Screen>
   );
@@ -128,13 +113,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderRadius: radii.card,
   },
-  iconContainer: {
+  icon: {
     alignItems: 'center',
     borderRadius: radii.round,
-    height: 80,
+    height: 56,
     justifyContent: 'center',
-    width: 80,
-    marginBottom: spacing.xs,
+    width: 56,
   },
   iconCritical: {
     backgroundColor: colors.dangerSoft,
@@ -147,7 +131,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: typography.sizes.titleL,
+    fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
   },
@@ -162,10 +146,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   detailRow: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(13, 43, 69, 0.05)',
-    paddingBottom: spacing.md,
-    gap: spacing.xs,
+    alignItems: 'center',
+    borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: spacing.sm,
   },
   lastRow: {
     borderBottomWidth: 0,
@@ -173,15 +159,14 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.weights.medium,
+    fontSize: typography.sizes.small,
   },
   value: {
     color: colors.text,
-    fontSize: typography.sizes.body,
+    fontSize: typography.sizes.small,
     fontWeight: typography.weights.semibold,
   },
   badge: {
-    marginTop: 2,
+    alignSelf: 'auto',
   },
 });

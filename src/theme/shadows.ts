@@ -12,11 +12,11 @@ export const shadows = {
     shadowRadius: 8,
   } satisfies ViewStyle,
   card: {
-    elevation: 4,
+    elevation: 2,
     shadowColor: colors.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
   } satisfies ViewStyle,
   floating: {
     elevation: 8,

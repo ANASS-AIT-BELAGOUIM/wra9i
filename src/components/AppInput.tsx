@@ -16,6 +16,8 @@ type AppInputProps = TextInputProps & {
   label?: string;
   error?: string;
   helperText?: string;
+  hideFocusBorder?: boolean;
+  textOnly?: boolean;
   inputContainerStyle?: StyleProp<ViewStyle>;
   leftAccessory?: ReactNode;
   required?: boolean;
@@ -32,11 +34,14 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
       editable = true,
       error,
       helperText,
+      hideFocusBorder = false,
+      textOnly = false,
       inputContainerStyle,
       label,
       leftAccessory,
       multiline,
       onBlur,
+      onChangeText,
       onFocus,
       required,
       rightAccessory,
@@ -57,6 +62,15 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
       onBlur?.(event);
     };
 
+    const handleChangeText = (text: string) => {
+      if (textOnly) {
+        const cleaned = text.replace(/[0-9]/g, '');
+        onChangeText?.(cleaned);
+      } else {
+        onChangeText?.(text);
+      }
+    };
+
     return (
       <View style={[styles.container, containerStyle]}>
         {label ? (
@@ -69,7 +83,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
         <View
           style={[
             styles.inputContainer,
-            focused && styles.inputFocused,
+            focused && !hideFocusBorder && styles.inputFocused,
             error ? styles.inputError : null,
             !editable && styles.inputDisabled,
             multiline && styles.multilineContainer,
@@ -82,10 +96,16 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(
             editable={editable}
             multiline={multiline}
             onBlur={handleBlur}
+            onChangeText={handleChangeText}
             onFocus={handleFocus}
             placeholderTextColor={colors.textSecondary}
             ref={ref}
-            style={[styles.input, multiline && styles.multilineInput, style]}
+            style={[
+              styles.input,
+              { outlineStyle: 'none' } as any,
+              multiline && styles.multilineInput,
+              style,
+            ]}
             {...props}
           />
           {rightAccessory ? <View style={styles.accessory}>{rightAccessory}</View> : null}
@@ -119,10 +139,10 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     alignItems: 'center',
-    backgroundColor: colors.backgroundSubtle,
-    borderColor: colors.transparent,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderRadius: radii.input,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: 'row',
     minHeight: componentSizes.input,
     paddingHorizontal: spacing.md,

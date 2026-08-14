@@ -1,28 +1,125 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/theme';
 
 type AttachmentPlaceholderProps = {
   description?: string;
-  label: string;
-  onChange: (value?: string) => void;
-  placeholderValue: string;
+  label?: string;
+  onChange: (fileName?: string, filePath?: string) => void;
+  placeholderValue?: string;
   value?: string;
 };
 
+const triggerWebFileInput = (
+  accept: string,
+  capture: boolean,
+  onSelect: (fileName: string, filePath: string) => void,
+) => {
+  if (typeof document !== 'undefined') {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = accept;
+    if (capture) {
+      input.setAttribute('capture', 'environment');
+    }
+    input.onchange = (e: any) => {
+      const file = e.target?.files?.[0];
+      if (file) {
+        const objectUrl = URL.createObjectURL(file);
+        onSelect(file.name || `Document_${Date.now()}.jpg`, objectUrl);
+      }
+    };
+    input.click();
+  }
+};
+
 export function AttachmentPlaceholder({
-  description = 'Taille max 5Mo',
+  description = 'PDF ou Photo (Taille max 5Mo)',
   label,
   onChange,
-  placeholderValue,
   value,
 }: AttachmentPlaceholderProps) {
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleCardPress = () => {
+    if (value) {
+      onChange(undefined, undefined);
+    } else {
+      setModalVisible(true);
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    setModalVisible(false);
+
+    if (Platform.OS === 'web') {
+      triggerWebFileInput('image/*', true, (fileName, filePath) => onChange(fileName, filePath));
+      return;
+    }
+
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status === 'granted') {
+        const result = await ImagePicker.launchCameraAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 0.8,
+        });
+        if (!result.canceled && result.assets?.[0]) {
+          const asset = result.assets[0];
+          const name = asset.fileName || `Photo_Document_${Date.now()}.jpg`;
+          onChange(name, asset.uri);
+          return;
+        }
+      } else {
+        const library = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 0.8,
+        });
+        if (!library.canceled && library.assets?.[0]) {
+          const asset = library.assets[0];
+          const name = asset.fileName || `Photo_Document_${Date.now()}.jpg`;
+          onChange(name, asset.uri);
+        }
+      }
+    } catch (err) {
+      console.warn('Camera launch error:', err);
+      onChange(`Photo_Document_${Date.now()}.jpg`, undefined);
+    }
+  };
+
+  const handlePickDocument = async () => {
+    setModalVisible(false);
+
+    if (Platform.OS === 'web') {
+      triggerWebFileInput('application/pdf,image/*', false, (fileName, filePath) => onChange(fileName, filePath));
+      return;
+    }
+
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'],
+        copyToCacheDirectory: true,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        const name = asset.name || `Document_${Date.now()}.pdf`;
+        onChange(name, asset.uri);
+      }
+    } catch {
+      onChange(`Document_${Date.now()}.pdf`, undefined);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+
       <Pressable
-        onPress={() => onChange(value ? undefined : placeholderValue)}
+        onPress={handleCardPress}
         style={({ pressed }) => [
           styles.card,
           value ? styles.cardFilled : styles.cardDashed,
@@ -32,29 +129,75 @@ export function AttachmentPlaceholder({
         <View style={[styles.iconContainer, value && styles.iconContainerFilled]}>
           <Ionicons
             color={value ? colors.white : colors.primary}
-            name={value ? 'document-text-outline' : 'cloud-upload-outline'}
-            size={28}
+            name={value ? 'document-text' : 'cloud-upload-outline'}
+            size={26}
           />
         </View>
         <View style={styles.copy}>
-          <Text style={[styles.title, value && styles.titleFilled]}>
-            {value ? value : 'Ajouter un fichier'}
+          <Text style={[styles.title, value && styles.titleFilled]} numberOfLines={1}>
+            {value ? value : 'Ajouter un fichier (PDF / Photo)'}
           </Text>
           {!value && <Text style={styles.description}>{description}</Text>}
         </View>
-        {value && (
-          <View style={styles.removeIconWrap}>
-            <Ionicons name="close-circle" size={24} color={colors.textSecondary} />
+        {value ? (
+          <Pressable onPress={() => onChange(undefined, undefined)} style={styles.removeIconWrap}>
+            <Ionicons name="close-circle" size={24} color={colors.danger} />
+          </Pressable>
+        ) : (
+          <View style={styles.addActionsRow}>
+            <Ionicons name="camera-outline" size={20} color={colors.primary} />
+            <Ionicons name="document-text-outline" size={20} color={colors.primary} />
           </View>
         )}
       </Pressable>
+
+      {/* ── Selection Modal (Camera vs Document) ───────────────────────── */}
+      <Modal
+        animationType="slide"
+        transparent
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Ajouter un fichier</Text>
+              <Pressable onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={22} color={colors.textSecondary} />
+              </Pressable>
+            </View>
+
+            <Pressable style={styles.modalOption} onPress={() => void handleTakePhoto()}>
+              <View style={[styles.modalOptionIcon, { backgroundColor: '#EFF6FF' }]}>
+                <Ionicons name="camera" size={24} color={colors.primary} />
+              </View>
+              <View style={styles.modalOptionText}>
+                <Text style={styles.modalOptionTitle}>Prendre une photo</Text>
+                <Text style={styles.modalOptionSubtitle}>Utiliser l'appareil photo du téléphone</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+            </Pressable>
+
+            <Pressable style={styles.modalOption} onPress={() => void handlePickDocument()}>
+              <View style={[styles.modalOptionIcon, { backgroundColor: '#DCFCE7' }]}>
+                <Ionicons name="document-text" size={24} color={colors.success} />
+              </View>
+              <View style={styles.modalOptionText}>
+                <Text style={styles.modalOptionTitle}>Choisir un fichier (PDF / Image)</Text>
+                <Text style={styles.modalOptionSubtitle}>Sélectionner depuis la mémoire interne</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   label: {
     color: colors.text,
@@ -63,17 +206,17 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: radii.md,
-    padding: spacing.xl,
-    flexDirection: 'column',
+    padding: spacing.md,
     gap: spacing.sm,
   },
   cardDashed: {
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.borderStrong,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F8FAFC',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
   },
   cardFilled: {
     borderWidth: 1,
@@ -81,7 +224,6 @@ const styles = StyleSheet.create({
     borderColor: colors.primarySoft,
     backgroundColor: colors.primarySoft,
     flexDirection: 'row',
-    padding: spacing.md,
     justifyContent: 'flex-start',
   },
   pressed: {
@@ -90,10 +232,10 @@ const styles = StyleSheet.create({
   iconContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#e0ebff',
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    backgroundColor: '#E0EBFF',
+    width: 44,
+    height: 44,
+    borderRadius: radii.md,
   },
   iconContainerFilled: {
     backgroundColor: colors.primary,
@@ -102,7 +244,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
   },
   copy: {
-    alignItems: 'center',
+    flex: 1,
+    alignItems: 'flex-start',
   },
   title: {
     color: colors.primary,
@@ -111,7 +254,6 @@ const styles = StyleSheet.create({
   },
   titleFilled: {
     color: colors.text,
-    marginLeft: spacing.sm,
   },
   description: {
     color: colors.textSecondary,
@@ -119,7 +261,62 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   removeIconWrap: {
+    padding: spacing.xs,
+  },
+  addActionsRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    alignItems: 'center',
+  },
+  modalOverlay: {
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     flex: 1,
-    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  modalTitle: {
+    fontSize: typography.sizes.titleL,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+  },
+  modalOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    backgroundColor: colors.backgroundSubtle,
+    borderRadius: radii.md,
+    gap: spacing.md,
+  },
+  modalOptionIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.round,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalOptionText: {
+    flex: 1,
+  },
+  modalOptionTitle: {
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+  },
+  modalOptionSubtitle: {
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
 });

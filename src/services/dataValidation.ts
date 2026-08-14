@@ -1,10 +1,10 @@
 import type {
-  Expense,
-  MaintenanceRecord,
   Vehicle,
   VehicleDocument,
 } from '@/types/models';
-import { isValidDateOrder } from '@/utils/date';
+import { isValidLicensePlate } from '@/utils/licensePlate';
+
+export { isValidLicensePlate };
 
 export class DataValidationError extends Error {}
 
@@ -53,52 +53,6 @@ export function validateDocument(
   if (document.notes && document.notes.length > 500) {
     throw new DataValidationError('Les notes sont trop longues.');
   }
-}
-
-export function validateMaintenance(
-  record: Omit<MaintenanceRecord, 'id' | 'createdAt' | 'updatedAt'>,
-  vehicleIds: Set<string>,
-): void {
-  assertVehicle(record.vehicleId, vehicleIds);
-  if (!record.type.trim() || !isDate(record.date)) {
-    throw new DataValidationError('Le type et la date de l’entretien sont obligatoires.');
-  }
-  if (record.mileage !== undefined && record.mileage < 0) {
-    throw new DataValidationError('Le kilométrage ne peut pas être négatif.');
-  }
-  if (record.cost !== undefined && record.cost < 0) {
-    throw new DataValidationError('Le coût ne peut pas être négatif.');
-  }
-  if (
-    record.nextMaintenanceDate &&
-    !isValidDateOrder(record.date, record.nextMaintenanceDate)
-  ) {
-    throw new DataValidationError(
-      'Le prochain entretien doit être postérieur à l’entretien actuel.',
-    );
-  }
-}
-
-export function validateExpense(
-  expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>,
-  vehicleIds: Set<string>,
-): void {
-  assertVehicle(expense.vehicleId, vehicleIds);
-  if (!expense.category.trim() || !isDate(expense.date)) {
-    throw new DataValidationError('La catégorie et la date sont obligatoires.');
-  }
-  if (!Number.isFinite(expense.amount) || expense.amount <= 0) {
-    throw new DataValidationError('Le montant doit être supérieur à zéro.');
-  }
-}
-
-export function isValidLicensePlate(value: string): boolean {
-  const normalized = value.trim();
-  return (
-    normalized.length >= 3 &&
-    normalized.length <= 25 &&
-    /^[a-zA-Z0-9\s\|\-\u0600-\u06FF]+$/.test(normalized)
-  );
 }
 
 function normalizePlate(value: string): string {

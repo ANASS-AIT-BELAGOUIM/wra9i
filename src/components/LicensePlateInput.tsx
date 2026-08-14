@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -9,14 +9,18 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, componentSizes, radii, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography } from '@/theme';
+import {
+  getLatinPlateLetter,
+  parseLicensePlate,
+} from '@/utils/licensePlate';
 
 type LicensePlateInputProps = {
   containerStyle?: StyleProp<ViewStyle>;
   label?: string;
   error?: string;
   required?: boolean;
-  value: string; // Format expected: "12345 | A | 33"
+  value: string; // Format expected: "12345 | B | 33"
   onChange: (value: string) => void;
 };
 
@@ -28,18 +32,19 @@ export function LicensePlateInput({
   value,
   onChange,
 }: LicensePlateInputProps) {
-  // Parse existing value
-  const parts = value.split(' | ');
-  const part1 = parts[0] || '';
-  const part2 = parts[1] || '';
-  const part3 = parts[2] || '';
+  const [focusedSection, setFocusedSection] = useState<
+    'number' | 'letter' | 'province' | null
+  >(null);
+
+  // Parse existing plate value into parts
+  const { number: part1, letter: part2, arabicLetter, province: part3 } =
+    parseLicensePlate(value);
 
   const input1Ref = useRef<TextInput>(null);
   const input2Ref = useRef<TextInput>(null);
   const input3Ref = useRef<TextInput>(null);
 
   const updateValue = (p1: string, p2: string, p3: string) => {
-    // If all are empty, return empty string
     if (!p1 && !p2 && !p3) {
       onChange('');
     } else {
@@ -48,7 +53,6 @@ export function LicensePlateInput({
   };
 
   const handlePart1Change = (text: string) => {
-    // Only digits, max 5
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 5);
     updateValue(cleaned, part2, part3);
     if (cleaned.length === 5) {
@@ -57,16 +61,25 @@ export function LicensePlateInput({
   };
 
   const handlePart2Change = (text: string) => {
-    // Only Arabic or Latin letters, max 1
-    const cleaned = text.replace(/[^a-zA-Z\u0600-\u06FF]/g, '').slice(0, 1);
-    updateValue(part1, cleaned, part3);
-    if (cleaned.length === 1) {
+    if (!text) {
+      updateValue(part1, '', part3);
+      return;
+    }
+    // Take the last entered character to support typing over existing char
+    const char = text.slice(-1);
+    // Disallow numbers completely in the letter section
+    if (/[0-9]/.test(char)) {
+      return;
+    }
+    const latin = getLatinPlateLetter(char).slice(0, 1);
+    if (!latin) return;
+    updateValue(part1, latin, part3);
+    if (latin.length === 1) {
       input3Ref.current?.focus();
     }
   };
 
   const handlePart3Change = (text: string) => {
-    // Only digits, max 2
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
     updateValue(part1, part2, cleaned);
   };
@@ -92,46 +105,93 @@ export function LicensePlateInput({
         </Text>
       ) : null}
 
-      <View style={[styles.inputContainer, error ? styles.inputError : null]}>
-        <View style={styles.maBlock}>
-          <Ionicons name="star" color="#C1272D" size={8} style={{ marginBottom: 2 }} />
+      <View style={[styles.plateContainer, error ? styles.plateError : null]}>
+        {/* Left Section: MA */}
+        <View style={styles.maSection}>
           <Text style={styles.maText}>MA</Text>
         </View>
 
-        <View style={styles.fieldsContainer}>
+        <View style={styles.verticalDivider} />
+
+        {/* Number Section (5 digits) */}
+        <View
+          style={[
+            styles.numberSection,
+            focusedSection === 'number' && styles.focusedSectionBox,
+          ]}
+        >
           <TextInput
             ref={input1Ref}
-            style={styles.inputPart1}
+            style={styles.numberInput}
             value={part1}
             onChangeText={handlePart1Change}
+            onFocus={() => setFocusedSection('number')}
+            onBlur={() => setFocusedSection(null)}
+            caretHidden={true}
+            selectionColor="transparent"
             keyboardType="number-pad"
             maxLength={5}
-            placeholder="12345"
-            placeholderTextColor={colors.textSecondary}
+            placeholder="00000"
+            placeholderTextColor="#9CA3AF"
           />
-          <Text style={styles.separator}>|</Text>
+        </View>
+
+        <View style={styles.verticalDivider} />
+
+        {/* Letter Section (Single input capturing both French & Arabic letters) */}
+        <Pressable
+          style={[
+            styles.letterSection,
+            focusedSection === 'letter' && styles.focusedSectionBox,
+          ]}
+          onPress={() => input2Ref.current?.focus()}
+        >
+          <Text style={[styles.arabicText, !arabicLetter && styles.placeholderText]}>
+            {arabicLetter || 'أ'}
+          </Text>
+          <View style={styles.horizontalDivider} />
+          <Text style={[styles.latinText, !part2 && styles.placeholderText]}>
+            {part2 || 'A'}
+          </Text>
           <TextInput
             ref={input2Ref}
-            style={styles.inputPart2}
+            style={styles.hiddenInput}
             value={part2}
             onChangeText={handlePart2Change}
+            onFocus={() => setFocusedSection('letter')}
+            onBlur={() => setFocusedSection(null)}
             onKeyPress={handlePart2KeyPress}
-            maxLength={1}
-            placeholder="A"
-            placeholderTextColor={colors.textSecondary}
+            caretHidden={true}
+            selectionColor="transparent"
+            maxLength={2}
             autoCapitalize="characters"
+            autoCorrect={false}
           />
-          <Text style={styles.separator}>|</Text>
+        </Pressable>
+
+        <View style={styles.verticalDivider} />
+
+        {/* Province / Series Section (2 digits) */}
+        <View
+          style={[
+            styles.provinceSection,
+            focusedSection === 'province' && styles.focusedSectionBox,
+          ]}
+        >
           <TextInput
             ref={input3Ref}
-            style={styles.inputPart3}
+            style={styles.provinceInput}
             value={part3}
             onChangeText={handlePart3Change}
+            onFocus={() => setFocusedSection('province')}
+            onBlur={() => setFocusedSection(null)}
             onKeyPress={handlePart3KeyPress}
+            caretHidden={true}
+            selectionColor="transparent"
             keyboardType="number-pad"
             maxLength={2}
-            placeholder="33"
-            placeholderTextColor={colors.textSecondary}
+            placeholder="00"
+            placeholderTextColor="#9CA3AF"
           />
         </View>
       </View>
@@ -157,67 +217,113 @@ const styles = StyleSheet.create({
   required: {
     color: colors.danger,
   },
-  inputContainer: {
+  plateContainer: {
     alignItems: 'center',
-    backgroundColor: colors.backgroundSubtle,
-    borderColor: colors.transparent,
-    borderRadius: radii.input,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#111827',
+    borderRadius: radii.sm,
     borderWidth: 1.5,
     flexDirection: 'row',
-    minHeight: componentSizes.input,
-    paddingHorizontal: spacing.md,
+    height: 52,
+    overflow: 'hidden',
+    width: '100%',
   },
-  inputError: {
+  plateError: {
     borderColor: colors.danger,
-    backgroundColor: colors.surface,
   },
-  maBlock: {
-    backgroundColor: '#0F52BA',
-    borderRadius: 4,
+  focusedSectionBox: {
+    backgroundColor: '#E9F8F0',
+  },
+  maSection: {
+    width: 48,
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    width: 28,
-    marginRight: spacing.sm,
+    backgroundColor: '#FFFFFF',
+    flexShrink: 0,
+    paddingVertical: 4,
   },
   maText: {
-    color: colors.white,
-    fontSize: 8,
-    fontWeight: typography.weights.bold,
+    color: '#111827',
+    fontSize: 15,
+    fontWeight: '700',
   },
-  fieldsContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+  verticalDivider: {
+    width: 1.5,
+    height: '100%',
+    backgroundColor: '#111827',
+    flexShrink: 0,
+  },
+  numberSection: {
+    flex: 3.5,
+    height: '100%',
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
   },
-  inputPart1: {
-    minWidth: 60,
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    paddingVertical: spacing.mdSm,
+  numberInput: {
+    width: '100%',
+    height: '100%',
+    color: '#111827',
+    fontSize: 18,
+    fontWeight: '700',
     textAlign: 'center',
+    paddingVertical: 0,
+    outlineStyle: 'none',
+  } as any,
+  letterSection: {
+    flex: 2,
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 2,
+    paddingHorizontal: 2,
+    position: 'relative',
   },
-  inputPart2: {
-    minWidth: 35,
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    paddingVertical: spacing.mdSm,
+  arabicText: {
+    color: '#111827',
+    fontSize: 14,
+    fontWeight: '700',
     textAlign: 'center',
+    lineHeight: 16,
   },
-  inputPart3: {
-    minWidth: 40,
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    paddingVertical: spacing.mdSm,
+  horizontalDivider: {
+    width: '75%',
+    height: 1.5,
+    backgroundColor: '#111827',
+    marginVertical: 1,
+  },
+  latinText: {
+    color: '#111827',
+    fontSize: 12,
+    fontWeight: '700',
     textAlign: 'center',
+    lineHeight: 14,
   },
-  separator: {
-    color: colors.border,
-    fontSize: typography.sizes.heading,
-    fontWeight: typography.weights.regular,
-    marginHorizontal: spacing.xs,
+  hiddenInput: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0,
+    outlineStyle: 'none',
+  } as any,
+  provinceSection: {
+    flex: 2,
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  provinceInput: {
+    width: '100%',
+    height: '100%',
+    color: '#111827',
+    fontSize: 18,
+    fontWeight: '700',
+    textAlign: 'center',
+    paddingVertical: 0,
+    outlineStyle: 'none',
+  } as any,
+  placeholderText: {
+    color: '#9CA3AF',
   },
   error: {
     color: colors.danger,

@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '@/theme';
+import { colors, radii, typography } from '@/theme';
+import { parseLicensePlate } from '@/utils/licensePlate';
 
 type LicensePlateProps = {
   plate: string;
@@ -9,20 +10,38 @@ type LicensePlateProps = {
 };
 
 export function LicensePlate({ plate, showCountryCode = true }: LicensePlateProps) {
-  // Try to format it as a Moroccan plate if it has dashes or spaces
-  // Typical format: 12345-A-6 or 12345 | 11 | 33
-  const formattedPlate = plate.replace(/-/g, ' | ').replace(/  +/g, ' ');
+  const { number, letter, arabicLetter, province } = parseLicensePlate(plate);
 
   return (
     <View style={[styles.container, !showCountryCode && styles.containerSimple]}>
       {showCountryCode && (
-        <View style={styles.countryBlock}>
-          <Ionicons name="star" color="#C1272D" size={10} style={styles.star} />
-          <Text style={styles.countryText}>MA</Text>
-        </View>
+        <>
+          <View style={styles.leftSection}>
+            <Text style={styles.maText}>MA</Text>
+          </View>
+          <View style={styles.verticalDivider} />
+        </>
       )}
-      <View style={[styles.plateBlock, !showCountryCode && styles.plateBlockSimple]}>
-        <Text style={[styles.plateText, !showCountryCode && styles.plateTextSimple]}>{formattedPlate}</Text>
+
+      {/* Number Section */}
+      <View style={styles.numberSection}>
+        <Text style={styles.numberText}>{number || '00000'}</Text>
+      </View>
+
+      <View style={styles.verticalDivider} />
+
+      {/* Letter Section (Stacked Arabic & Latin) */}
+      <View style={styles.letterSection}>
+        <Text style={styles.arabicText}>{arabicLetter || 'أ'}</Text>
+        <View style={styles.horizontalDivider} />
+        <Text style={styles.latinText}>{letter || 'A'}</Text>
+      </View>
+
+      <View style={styles.verticalDivider} />
+
+      {/* Province Section */}
+      <View style={styles.provinceSection}>
+        <Text style={styles.provinceText}>{province || '00'}</Text>
       </View>
     </View>
   );
@@ -31,52 +50,81 @@ export function LicensePlate({ plate, showCountryCode = true }: LicensePlateProp
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    backgroundColor: colors.white,
-    alignSelf: 'flex-start',
-  },
-  countryBlock: {
-    backgroundColor: '#0F52BA', // Moroccan plate blue
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-  },
-  star: {
-    marginBottom: 2,
-  },
-  countryText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: typography.weights.bold,
-  },
-  plateBlock: {
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  plateText: {
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.bold,
-    letterSpacing: 1,
+    borderRadius: radii.sm,
+    borderWidth: 1.5,
+    borderColor: '#111827',
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    alignSelf: 'flex-start',
+    height: 38,
   },
   containerSimple: {
-    borderWidth: 0,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: '#F8FAFC',
-    alignSelf: 'flex-start',
-    borderRadius: radii.sm,
   },
-  plateBlockSimple: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+  leftSection: {
+    width: 36,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 2,
+    flexShrink: 0,
   },
-  plateTextSimple: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
-    letterSpacing: 0.5,
+  maText: {
+    color: '#111827',
+    fontSize: 13,
+    fontWeight: typography.weights.bold,
+  },
+  verticalDivider: {
+    width: 1.5,
+    height: '100%',
+    backgroundColor: '#111827',
+    flexShrink: 0,
+  },
+  numberSection: {
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  numberText: {
+    color: '#111827',
+    fontSize: 15,
+    fontWeight: typography.weights.bold,
+  },
+  letterSection: {
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  arabicText: {
+    color: '#111827',
+    fontSize: 12,
+    fontWeight: typography.weights.bold,
+    lineHeight: 13,
+  },
+  horizontalDivider: {
+    width: '75%',
+    height: 1.5,
+    backgroundColor: '#111827',
+    marginVertical: 1,
+  },
+  latinText: {
+    color: '#111827',
+    fontSize: 10,
+    fontWeight: typography.weights.bold,
+    lineHeight: 11,
+  },
+  provinceSection: {
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  provinceText: {
+    color: '#111827',
+    fontSize: 15,
+    fontWeight: typography.weights.bold,
   },
 });

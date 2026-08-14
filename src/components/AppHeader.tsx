@@ -56,7 +56,10 @@ export function AppHeader({
         <View style={styles.placeholderBtn} />
       )}
       
-      <View style={[styles.copy, isCentered && styles.copyCentered, onBack && !isCentered && styles.copyPaddingLeft]}>
+      <View
+        pointerEvents={isCentered ? 'box-none' : 'auto'}
+        style={[styles.copy, isCentered && styles.copyCentered, onBack && !isCentered && styles.copyPaddingLeft]}
+      >
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={[styles.title, isCentered && styles.titleCentered]}>{title}</Text>
         {subtitle ? <Text style={[styles.subtitle, isCentered && styles.subtitleCentered]}>{subtitle}</Text> : null}

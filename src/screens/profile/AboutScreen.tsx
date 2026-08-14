@@ -21,8 +21,8 @@ export function AboutScreen({ navigation }: Props) {
           Tous vos papiers de véhicule, organisés au même endroit.
         </Text>
         <Text style={styles.description}>
-          Wra9i aide les conducteurs au Maroc à suivre leurs véhicules, documents,
-          entretiens, dépenses et échéances, même sans connexion Internet.
+          Wra9i aide les conducteurs au Maroc à suivre leurs véhicules, documents
+          et échéances, même sans connexion Internet.
         </Text>
         <Text style={styles.meta}>Version 1.0.0 · MVP local</Text>
       </AppCard>

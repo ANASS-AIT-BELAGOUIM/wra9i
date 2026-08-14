@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppInput, AttachmentPlaceholder, DateInput, LicensePlate, StepProgress } from '@/components';
+import { AppButton, AttachmentPlaceholder, DateInput, LicensePlate, StepProgress } from '@/components';
 import type { DocumentInput } from '@/services/appDataService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { Vehicle, VehicleDocument, VehicleType } from '@/types/models';
@@ -52,12 +52,11 @@ export function DocumentForm({
     initial?.vehicleId ?? initialVehicleId ?? vehicles[0]?.id ?? '',
   );
   const [type, setType] = useState(initial?.type ?? '');
-  const [number, setNumber] = useState(initial?.number ?? '');
-  const [issuer, setIssuer] = useState(initial?.issuer ?? '');
   const [expirationDate, setExpirationDate] = useState(
     initial?.expirationDate ?? '',
   );
   const [fileName, setFileName] = useState(initial?.fileName);
+  const [filePath, setFilePath] = useState(initial?.filePath);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -72,11 +71,9 @@ export function DocumentForm({
       await onSubmit({
         vehicleId,
         type,
-        number: number.trim() || undefined,
-        issuer: issuer.trim() || undefined,
         expirationDate,
         fileName,
-        filePath: initial?.filePath,
+        filePath,
       });
     } finally {
       setSaving(false);
@@ -90,7 +87,7 @@ export function DocumentForm({
     <View style={styles.form}>
       {!initial && (
         <View style={styles.stepContainer}>
-          <StepProgress currentStep={1} totalSteps={4} />
+          <StepProgress currentStep={1} totalSteps={2} />
         </View>
       )}
 
@@ -102,7 +99,7 @@ export function DocumentForm({
           </View>
           <Text style={styles.sectionTitle}>Véhicule</Text>
         </View>
-        <Pressable 
+        <Pressable
           onPress={() => setVehicleModalVisible(true)}
           style={[styles.vehicleCard, submitted && !vehicleId && styles.errorBorder]}
         >
@@ -152,56 +149,38 @@ export function DocumentForm({
           <Text style={styles.error}>Choisissez un type de document.</Text>
         )}
 
-        <View style={styles.row}>
-          <View style={styles.flexHalf}>
-            <AppInput
-              label="Numéro du document"
-              onChangeText={setNumber}
-              placeholder="Ex: POL12345678"
-              value={number}
-              leftAccessory={<Ionicons name="barcode-outline" size={20} color={colors.textSecondary} />}
-            />
-          </View>
-          <View style={styles.flexHalf}>
-            <DateInput
-              error={
-                submitted && !expirationDate
-                  ? 'La date est obligatoire.'
-                  : undefined
-              }
-              label="Date d'expiration"
-              onChange={setExpirationDate}
-              required
-              value={expirationDate}
-            />
-          </View>
-        </View>
-
-        <AppInput
-          label="Émetteur"
-          onChangeText={setIssuer}
-          placeholder="Ex: AXA Assurance Maroc"
-          value={issuer}
-          leftAccessory={<Ionicons name="business-outline" size={20} color={colors.textSecondary} />}
+        <DateInput
+          error={
+            submitted && !expirationDate
+              ? 'La date est obligatoire.'
+              : undefined
+          }
+          label="Date d'expiration"
+          onChange={setExpirationDate}
+          required
+          value={expirationDate}
         />
 
-        <Text style={styles.label}>Statut</Text>
+        <Text style={styles.label}>Statut (calculé automatiquement)</Text>
         <View style={styles.statusGrid}>
           <View style={[styles.statusCard, computedStatus === 'upToDate' && styles.statusCardActiveUpToDate]}>
-            <Ionicons name="checkmark-circle-outline" size={32} color={computedStatus === 'upToDate' ? colors.success : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'upToDate' && { color: colors.text }]}>À jour</Text>
+            <Ionicons name="checkmark-circle-outline" size={26} color={computedStatus === 'upToDate' ? colors.success : colors.textMuted} />
+            <Text style={[styles.statusLabel, computedStatus === 'upToDate' && { color: colors.success, fontWeight: '700' }]}>À jour</Text>
           </View>
+
           <View style={[styles.statusCard, computedStatus === 'expiringSoon' && styles.statusCardActiveWarning]}>
-            <Ionicons name="time-outline" size={32} color={computedStatus === 'expiringSoon' ? colors.warning : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'expiringSoon' && { color: colors.text }]}>Bientôt expiré</Text>
+            <Ionicons name="time-outline" size={26} color={computedStatus === 'expiringSoon' ? colors.warning : colors.textMuted} />
+            <Text style={[styles.statusLabel, computedStatus === 'expiringSoon' && { color: colors.warning, fontWeight: '700' }]}>Bientôt expiré</Text>
           </View>
+
           <View style={[styles.statusCard, computedStatus === 'expired' && styles.statusCardActiveDanger]}>
-            <MaterialCommunityIcons name="file-cancel-outline" size={32} color={computedStatus === 'expired' ? colors.danger : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'expired' && { color: colors.text }]}>Expiré</Text>
+            <MaterialCommunityIcons name="file-cancel-outline" size={26} color={computedStatus === 'expired' ? colors.danger : colors.textMuted} />
+            <Text style={[styles.statusLabel, computedStatus === 'expired' && { color: colors.danger, fontWeight: '700' }]}>Expiré</Text>
           </View>
-          <View style={styles.statusCard}>
-            <Ionicons name="remove-circle-outline" size={32} color={colors.textMuted} />
-            <Text style={styles.statusLabel}>Non applicable</Text>
+
+          <View style={[styles.statusCard, !computedStatus && styles.statusCardActiveMuted]}>
+            <Ionicons name="remove-circle-outline" size={26} color={!computedStatus ? colors.textSecondary : colors.textMuted} />
+            <Text style={[styles.statusLabel, !computedStatus && { color: colors.textSecondary, fontWeight: '700' }]}>Non applicable</Text>
           </View>
         </View>
       </View>
@@ -218,36 +197,25 @@ export function DocumentForm({
           label=""
           placeholderValue="Document PDF à ajouter"
           value={fileName}
-          onChange={setFileName}
+          onChange={(name, path) => {
+            setFileName(name);
+            setFilePath(path);
+          }}
         />
-      </View>
-
-      {/* Notes */}
-      <View style={styles.group}>
-        <View style={styles.sectionTitleRow}>
-          <View style={styles.sectionIconWrap}>
-            <Ionicons name="document-text-outline" size={16} color={colors.primary} />
-          </View>
-          <Text style={styles.sectionTitle}>Notes (optionnel)</Text>
-        </View>
-        <View style={styles.notesContainer}>
-          <AppInput
-            multiline
-            placeholder="Ajoutez des notes sur ce document..."
-            value=""
-            onChangeText={() => {}}
-            inputContainerStyle={styles.notesInput}
-          />
-          <Text style={styles.charCount}>0/200</Text>
-        </View>
       </View>
 
       <View style={styles.formActions}>
         <AppButton
           loading={saving}
           onPress={() => void submit()}
-          title={initial ? 'Enregistrer les modifications' : 'Suivant'}
-          rightIcon={!initial ? <Ionicons name="arrow-forward" size={20} color={colors.white} /> : undefined}
+          title={initial ? 'Enregistrer les modifications' : 'Enregistrer le document'}
+          leftIcon={<Ionicons name="checkmark-circle-outline" size={20} color={colors.white} />}
+        />
+        <AppButton
+          disabled={saving}
+          onPress={onCancel}
+          title="Annuler"
+          variant="outline"
         />
       </View>
 
@@ -302,9 +270,6 @@ export function DocumentForm({
     </View>
   );
 }
-
-// Need to import MaterialCommunityIcons for the expired icon
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const styles = StyleSheet.create({
   form: {
@@ -375,13 +340,6 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.caption,
     marginTop: 2,
   },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  flexHalf: {
-    flex: 1,
-  },
   vehicleCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -410,7 +368,7 @@ const styles = StyleSheet.create({
   },
   statusGrid: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   statusCard: {
     flex: 1,
@@ -421,7 +379,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.md,
-    gap: spacing.sm,
+    gap: 4,
   },
   statusCardActiveUpToDate: {
     borderColor: colors.success,
@@ -435,27 +393,18 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
     backgroundColor: '#fef2f2',
   },
+  statusCardActiveMuted: {
+    borderColor: colors.textSecondary,
+    backgroundColor: '#f1f5f9',
+  },
   statusLabel: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: typography.weights.medium,
     color: colors.textMuted,
     textAlign: 'center',
   },
-  notesContainer: {
-    position: 'relative',
-  },
-  notesInput: {
-    backgroundColor: colors.white,
-  },
-  charCount: {
-    position: 'absolute',
-    bottom: 12,
-    right: 12,
-    fontSize: 10,
-    color: colors.textMuted,
-  },
   formActions: {
-    gap: spacing.sm,
+    gap: spacing.md,
     marginTop: spacing.md,
   },
   modalOverlay: {

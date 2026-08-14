@@ -2,7 +2,7 @@ import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { createElement, useState } from 'react';
+import { createElement, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from './AppButton';
@@ -25,9 +25,33 @@ export function DateInput({
   value,
 }: DateInputProps) {
   const [visible, setVisible] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const handleChange = (event: DateTimePickerEvent, selected?: Date) => {
-    if (Platform.OS === 'android') setVisible(false);
-    if (event.type === 'set' && selected) onChange(toLocalDate(selected));
+    if (Platform.OS === 'android') {
+      setVisible(false);
+    }
+    if (selected) {
+      onChange(toLocalDate(selected));
+    }
+    if (event.type === 'dismissed') {
+      setVisible(false);
+    }
+  };
+
+  const handleWebContainerPress = () => {
+    if (inputRef.current) {
+      try {
+        if ('showPicker' in inputRef.current && typeof (inputRef.current as any).showPicker === 'function') {
+          (inputRef.current as any).showPicker();
+        } else {
+          inputRef.current.focus();
+          inputRef.current.click();
+        }
+      } catch {
+        inputRef.current.focus();
+      }
+    }
   };
 
   return (
@@ -37,49 +61,66 @@ export function DateInput({
         {required ? <Text style={styles.required}> *</Text> : null}
       </Text>
       {Platform.OS === 'web' ? (
-        <View style={[styles.field, error && styles.invalid]}>
-          <Ionicons color={colors.textSecondary} name="calendar-outline" size={20} style={styles.icon} />
+        <Pressable
+          onPress={handleWebContainerPress}
+          style={({ pressed }) => [
+            styles.field,
+            error ? styles.invalid : null,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Ionicons color={colors.primary} name="calendar-outline" size={20} style={styles.icon} />
           {createElement('input', {
             'aria-label': label,
+            ref: (node: HTMLInputElement | null) => {
+              inputRef.current = node;
+            },
             onChange: (event: { target: { value: string } }) =>
               onChange(event.target.value),
+            onClick: (e: any) => {
+              e.stopPropagation();
+            },
             style: {
               background: 'transparent',
               border: 'none',
               color: colors.text,
+              cursor: 'pointer',
               flex: 1,
               fontSize: typography.sizes.body,
               outline: 'none',
               padding: spacing.mdSm,
+              width: '100%',
             },
             type: 'date',
             value: value ?? '',
           })}
-        </View>
+        </Pressable>
       ) : (
         <>
           <Pressable
             onPress={() => setVisible(true)}
             style={({ pressed }) => [
               styles.field,
-              error && styles.invalid,
+              error ? styles.invalid : null,
               visible && styles.focused,
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons color={colors.textSecondary} name="calendar-outline" size={20} style={styles.icon} />
+            <Ionicons color={colors.primary} name="calendar-outline" size={20} style={styles.icon} />
             <Text style={value ? styles.value : styles.placeholder}>
               {value ? formatDate(value) : 'Sélectionner une date'}
             </Text>
           </Pressable>
+
           {visible ? (
             <DateTimePicker
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              display={Platform.OS === 'ios' ? 'inline' : 'default'}
               mode="date"
               onChange={handleChange}
               value={value ? new Date(`${value}T12:00:00`) : new Date()}
             />
           ) : null}
+
           {visible && Platform.OS === 'ios' ? (
             <AppButton
               onPress={() => setVisible(false)}
@@ -97,7 +138,7 @@ export function DateInput({
 
 const styles = StyleSheet.create({
   container: {
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   label: {
     color: colors.text,
@@ -109,12 +150,12 @@ const styles = StyleSheet.create({
   },
   field: {
     alignItems: 'center',
-    backgroundColor: colors.backgroundSubtle,
-    borderColor: colors.transparent,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderRadius: radii.input,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: 'row',
-    minHeight: 52,
+    minHeight: 50,
     paddingHorizontal: spacing.md,
   },
   invalid: {
@@ -135,6 +176,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
     fontSize: typography.sizes.body,
+    fontWeight: typography.weights.medium,
     paddingVertical: spacing.mdSm,
   },
   placeholder: {
@@ -146,6 +188,7 @@ const styles = StyleSheet.create({
   error: {
     color: colors.danger,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
   },
   iosSubmitBtn: {
     marginTop: spacing.sm,

@@ -3,9 +3,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppHeader, Screen, StateView } from '@/components';
-import { useDocuments } from '@/context/DocumentContext';
-import { useVehicle } from '@/context/VehicleContext';
+import { AppHeader, LicensePlate, Screen, StateView } from '@/components';
+import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import { formatDate } from '@/utils/date';
@@ -15,8 +14,7 @@ import { DeleteDocumentModal } from '@/components/DeleteDocumentModal';
 type Props = NativeStackScreenProps<RootStackParamList, 'ViewDocument'>;
 
 export function ViewDocumentScreen({ navigation, route }: Props) {
-  const { deleteDocument, documents } = useDocuments();
-  const { vehicles } = useVehicle();
+  const { deleteDocument, documents, vehicles } = useAppData();
   const document = documents.find((item) => item.id === route.params.documentId);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
@@ -35,15 +33,19 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
   }
 
   const vehicle = vehicles.find((item) => item.id === document.vehicleId);
-  const subtitle = [document.issuer, document.number ? `N° ${document.number}` : undefined]
-    .filter(Boolean)
-    .join(' • ');
+  const fileName = document.fileName || 'Document_numerise.pdf';
+  const isImage = document.filePath && (
+    document.filePath.startsWith('data:image') ||
+    document.filePath.startsWith('file://') ||
+    /\.(jpg|jpeg|png|webp)$/i.test(document.filePath) ||
+    /\.(jpg|jpeg|png|webp)$/i.test(fileName)
+  );
 
   return (
     <Screen>
       <AppHeader
         onBack={() => navigation.goBack()}
-        title="Visualiser"
+        title="Visualiser le document"
         align="center"
         action={
           <Pressable
@@ -56,50 +58,25 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         
-        {/* Fake PDF Viewer */}
+        {/* Document Viewer */}
         <View style={styles.viewerContainer}>
           <View style={styles.previewContainer}>
-            <View style={styles.previewPaper}>
-              {/* Fake PDF Content */}
-              <View style={styles.fakePdfHeader}>
-                <View style={styles.fakeLogo} />
-                <Text style={styles.fakeCompanyName}>{document.issuer || 'ASSURANCE MAROC'}</Text>
+            {document.filePath ? (
+              <Image source={{ uri: document.filePath }} style={styles.imagePreview} resizeMode="contain" />
+            ) : (
+              <View style={styles.filePreviewCard}>
+                <Ionicons name="document-text-outline" size={56} color={colors.primary} />
+                <Text style={styles.filePreviewTitle}>{fileName}</Text>
+                <Text style={styles.filePreviewSubtitle}>{document.type}</Text>
               </View>
-              <View style={styles.fakePdfDivider} />
-              <Text style={styles.fakePdfTitle}>ATTESTATION D'ASSURANCE</Text>
-              <View style={styles.fakePdfDivider} />
-              
-              <View style={styles.fakePdfGrid}>
-                <Text style={styles.fakePdfLabel}>N° Police</Text>
-                <Text style={styles.fakePdfValue}>:   {document.number || 'POL12345678'}</Text>
-                
-                <Text style={styles.fakePdfLabel}>Véhicule</Text>
-                <Text style={styles.fakePdfValue}>:   {vehicle ? vehicleName(vehicle.brand, vehicle.model) : ''}</Text>
-              </View>
-
-              <Text style={styles.fakePdfText}>
-                Le présent document atteste que le véhicule ci-dessus mentionné est assuré.
-              </Text>
-
-              <View style={styles.fakePdfStamp} />
-            </View>
-            
-            {/* Zoom Controls Overlay */}
-            <View style={styles.zoomControls}>
-              <View style={styles.zoomButton}>
-                <Ionicons name="remove" size={20} color={colors.textSecondary} />
-              </View>
-              <View style={styles.zoomButton}>
-                <Ionicons name="add" size={20} color={colors.textSecondary} />
-              </View>
-            </View>
-
-            {/* Page Indicator */}
-            <View style={styles.pageIndicator}>
-              <Text style={styles.pageIndicatorText}>1 / 2</Text>
-            </View>
+            )}
           </View>
+
           <View style={styles.pdfToolbar}>
+            <View style={styles.fileBarLeft}>
+              <Ionicons name={isImage ? "image-outline" : "document-text-outline"} size={20} color={colors.white} />
+              <Text style={styles.fileBarName} numberOfLines={1}>{fileName}</Text>
+            </View>
             <View style={styles.pdfToolbarActions}>
               <Pressable style={styles.toolbarBtn}>
                 <Ionicons name="download-outline" size={20} color={colors.white} />
@@ -114,7 +91,6 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
         {/* Document Details */}
         <View style={styles.detailsContainer}>
           <Text style={styles.docTitle}>{document.type}</Text>
-          <Text style={styles.docSubtitle}>{subtitle}</Text>
           {vehicle && (
             <Text style={styles.docVehicle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
           )}
@@ -134,7 +110,7 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
             onPress={() => setDeleteModalVisible(true)}
           >
             <Ionicons name="trash-outline" size={20} color={colors.danger} />
-            <Text style={styles.deleteButtonText}>Supprimer</Text>
+            <Text style={styles.deleteButtonText}>Supprimer le document</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -181,98 +157,105 @@ const styles = StyleSheet.create({
   previewContainer: {
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
+    justifyContent: 'center',
     position: 'relative',
-    height: 350,
+    height: 360,
     padding: spacing.md,
   },
-  previewPaper: {
-    backgroundColor: colors.white,
-    width: '90%',
+  imagePreview: {
+    width: '100%',
     height: '100%',
-    padding: spacing.xl,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    borderRadius: radii.md,
+  },
+  filePreviewCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    padding: spacing.lg,
+  },
+  filePreviewTitle: {
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+    textAlign: 'center',
+  },
+  filePreviewSubtitle: {
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
   fakePdfHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
   },
   fakeLogo: {
-    width: 40,
-    height: 40,
-    backgroundColor: '#1E3A8A',
-    marginRight: spacing.md,
+    width: 32,
+    height: 32,
+    backgroundColor: colors.primary,
+    borderRadius: 4,
+    marginRight: spacing.sm,
   },
   fakeCompanyName: {
     fontSize: 12,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: colors.primary,
+  },
+  attachedFileName: {
+    fontSize: 10,
+    color: colors.textSecondary,
   },
   fakePdfDivider: {
     height: 1,
     backgroundColor: colors.border,
-    marginVertical: spacing.sm,
+    marginVertical: spacing.xs,
   },
   fakePdfTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: typography.weights.bold,
     textAlign: 'center',
-    marginVertical: spacing.md,
+    marginVertical: spacing.sm,
     letterSpacing: 1,
+    color: colors.text,
   },
   fakePdfGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: spacing.md,
+    marginTop: spacing.xs,
   },
   fakePdfLabel: {
-    width: '35%',
-    fontSize: 10,
+    width: '30%',
+    fontSize: 11,
     fontWeight: typography.weights.bold,
     color: colors.text,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   fakePdfValue: {
-    width: '65%',
-    fontSize: 10,
+    width: '70%',
+    fontSize: 11,
     color: colors.text,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  plateContainer: {
+    marginVertical: spacing.xs,
+    alignItems: 'flex-start',
   },
   fakePdfText: {
     fontSize: 9,
     lineHeight: 14,
-    marginTop: spacing.lg,
+    color: colors.textSecondary,
+    marginTop: spacing.sm,
   },
   fakePdfStamp: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     borderWidth: 2,
-    borderColor: '#3B82F6',
+    borderColor: colors.primary,
     position: 'absolute',
-    bottom: 40,
-    right: 30,
-    opacity: 0.5,
-  },
-  zoomControls: {
-    position: 'absolute',
-    bottom: spacing.md,
-    right: spacing.md,
-    flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderRadius: radii.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  zoomButton: {
-    padding: spacing.sm,
+    bottom: 20,
+    right: 20,
+    opacity: 0.3,
   },
   pageIndicator: {
     position: 'absolute',
@@ -295,8 +278,22 @@ const styles = StyleSheet.create({
   pdfToolbar: {
     backgroundColor: colors.primary,
     padding: spacing.sm,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  fileBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    flex: 1,
+  },
+  fileBarName: {
+    color: colors.white,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
+    flex: 1,
   },
   pdfToolbarActions: {
     flexDirection: 'row',
@@ -306,18 +303,13 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   detailsContainer: {
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
   docTitle: {
     fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     color: colors.text,
     marginBottom: spacing.xs,
-  },
-  docSubtitle: {
-    fontSize: typography.sizes.body,
-    color: colors.textSecondary,
-    marginBottom: 4,
   },
   docVehicle: {
     fontSize: typography.sizes.body,

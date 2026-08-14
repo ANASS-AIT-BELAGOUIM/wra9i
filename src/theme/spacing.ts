@@ -14,7 +14,7 @@ export const radii = {
   xs: 8,
   sm: 12,
   input: 14,
-  button: 12,
+  button: 16,
   md: 16,
   card: 20,
   lg: 20,

@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, ConfettiSuccessIcon, Screen } from '@/components';
+import { AppButton, AppCard, ConfettiSuccessIcon, LicensePlate, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
@@ -55,15 +55,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
                   {vehicleName(vehicle.brand, vehicle.model)}
                 </Text>
                 
-                {/* Custom License Plate Display inside Card */}
-                <View style={styles.plateContainer}>
-                  <View style={styles.maBlock}>
-                    <Ionicons name="star" color="#C1272D" size={6} style={{ marginBottom: 1 }} />
-                    <Text style={styles.maText}>MA</Text>
-                  </View>
-                  <Text style={styles.plateText}>{vehicle.licensePlate}</Text>
-                </View>
-
+                <LicensePlate plate={vehicle.licensePlate} />
               </View>
             </View>
           </AppCard>
@@ -89,7 +81,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
               <View style={styles.menuIconBlock}>
                 <Ionicons name="car-outline" size={20} color={colors.primary} />
               </View>
-              <Text style={styles.menuText}>Voir les détails du véhicule</Text>
+              <Text style={styles.menuText}>Voir le véhicule</Text>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
             
@@ -102,7 +94,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
               <View style={styles.menuIconBlock}>
                 <Ionicons name="document-text-outline" size={20} color={colors.primary} />
               </View>
-              <Text style={styles.menuText}>Ajouter un autre véhicule</Text>
+              <Text style={styles.menuText}>Ajouter un véhicule</Text>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
             
@@ -115,7 +107,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
               <View style={styles.menuIconBlock}>
                 <Ionicons name="list-outline" size={20} color={colors.primary} />
               </View>
-              <Text style={styles.menuText}>Voir la liste des véhicules</Text>
+              <Text style={styles.menuText}>Liste des véhicules</Text>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
           </AppCard>
@@ -148,7 +140,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   title: {
-    color: '#0A1E3F', // Darker blue for title
+    color: '#0A1E3F',
     fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
     marginBottom: spacing.sm,
@@ -179,7 +171,7 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: '#F5F7FA', // Very light gray-blue background for the car
+    backgroundColor: '#F5F7FA',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -202,37 +194,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroTitle: {
-    color: '#0A1E3F', // Dark blue
+    color: '#0A1E3F',
     fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
-  },
-  plateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    overflow: 'hidden',
-  },
-  maBlock: {
-    backgroundColor: '#0F52BA',
-    paddingHorizontal: 6,
-    paddingVertical: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maText: {
-    color: colors.white,
-    fontSize: 8,
-    fontWeight: typography.weights.bold,
-    marginTop: 2,
-  },
-  plateText: {
-    paddingHorizontal: spacing.sm,
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.semibold,
   },
   actionsSection: {
     flex: 1,
@@ -248,12 +212,12 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#F0F6FF', // Light blue background
+    backgroundColor: '#F0F6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionTitle: {
-    color: '#0A1E3F', // Dark blue
+    color: '#0A1E3F',
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
@@ -281,13 +245,13 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F0F6FF', // Light blue background
+    backgroundColor: '#F0F6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuText: {
     flex: 1,
-    color: '#0A1E3F', // Dark blue
+    color: '#0A1E3F',
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.semibold,
   },

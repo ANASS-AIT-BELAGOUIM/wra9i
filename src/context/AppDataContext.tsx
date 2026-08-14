@@ -13,8 +13,6 @@ import {
   appDataService,
   type AppDataSnapshot,
   type DocumentInput,
-  type ExpenseInput,
-  type MaintenanceInput,
   type VehicleInput,
 } from '@/services/appDataService';
 import type { AppSettings } from '@/types/models';
@@ -30,18 +28,16 @@ type AppDataContextValue = AppDataSnapshot & {
   addDocument: (input: DocumentInput) => Promise<string>;
   updateDocument: (id: string, updates: Partial<DocumentInput>) => Promise<void>;
   deleteDocument: (id: string) => Promise<void>;
-  addMaintenance: (input: MaintenanceInput) => Promise<string>;
-  updateMaintenance: (
-    id: string,
-    updates: Partial<MaintenanceInput>,
-  ) => Promise<void>;
-  deleteMaintenance: (id: string) => Promise<void>;
-  addExpense: (input: ExpenseInput) => Promise<string>;
-  updateExpense: (id: string, updates: Partial<ExpenseInput>) => Promise<void>;
-  deleteExpense: (id: string) => Promise<void>;
   updateSettings: (
     updates: Partial<
-      Pick<AppSettings, 'notificationsEnabled' | 'notificationPermission' | 'cameraPermission'>
+      Pick<
+        AppSettings,
+        | 'notificationsEnabled'
+        | 'notificationPermission'
+        | 'cameraPermission'
+        | 'expiringSoonDays'
+        | 'notifyUpToDate'
+      >
     >,
   ) => Promise<void>;
 };
@@ -134,12 +130,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           documents: current.documents.filter(
             (document) => document.vehicleId !== id,
           ),
-          maintenance: current.maintenance.filter(
-            (record) => record.vehicleId !== id,
-          ),
-          expenses: current.expenses.filter(
-            (expense) => expense.vehicleId !== id,
-          ),
           settings: current.settings,
         }));
       },
@@ -166,56 +156,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         await commit((current) => ({
           ...current,
           documents: current.documents.filter((document) => document.id !== id),
-        }));
-      },
-      addMaintenance: async (input) => {
-        let maintenanceId = '';
-        await commit((current) => {
-          const record = appDataService.createMaintenance(input, current);
-          maintenanceId = record.id;
-          return { ...current, maintenance: [...current.maintenance, record] };
-        });
-        return maintenanceId;
-      },
-      updateMaintenance: async (id, updates) => {
-        await commit((current) => ({
-          ...current,
-          maintenance: current.maintenance.map((record) =>
-            record.id === id
-              ? appDataService.updateMaintenance(record, updates, current)
-              : record,
-          ),
-        }));
-      },
-      deleteMaintenance: async (id) => {
-        await commit((current) => ({
-          ...current,
-          maintenance: current.maintenance.filter((record) => record.id !== id),
-        }));
-      },
-      addExpense: async (input) => {
-        let expenseId = '';
-        await commit((current) => {
-          const expense = appDataService.createExpense(input, current);
-          expenseId = expense.id;
-          return { ...current, expenses: [...current.expenses, expense] };
-        });
-        return expenseId;
-      },
-      updateExpense: async (id, updates) => {
-        await commit((current) => ({
-          ...current,
-          expenses: current.expenses.map((expense) =>
-            expense.id === id
-              ? appDataService.updateExpense(expense, updates, current)
-              : expense,
-          ),
-        }));
-      },
-      deleteExpense: async (id) => {
-        await commit((current) => ({
-          ...current,
-          expenses: current.expenses.filter((expense) => expense.id !== id),
         }));
       },
       updateSettings: async (updates) => {

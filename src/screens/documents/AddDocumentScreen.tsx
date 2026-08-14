@@ -1,9 +1,10 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { useEffect } from 'react';
+import { Alert, Platform, ScrollView, StyleSheet } from 'react-native';
 
 import { AppHeader, Screen, StateView } from '@/components';
-import { useDocuments } from '@/context/DocumentContext';
-import { useVehicle } from '@/context/VehicleContext';
+import { useAppData } from '@/context/AppDataContext';
 import { spacing } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -12,10 +13,53 @@ import { DocumentForm } from './DocumentForm';
 type Props = NativeStackScreenProps<RootStackParamList, 'AddDocument'>;
 
 export function AddDocumentScreen({ navigation, route }: Props) {
-  const { addDocument } = useDocuments();
-  const { vehicles } = useVehicle();
+  const { settings, updateSettings, vehicles } = useAppData();
+
+  useEffect(() => {
+    if (vehicles.length === 0) {
+      navigation.replace('ChooseVehicleType');
+    }
+  }, [vehicles.length, navigation]);
+
+  const handleRequestPermission = async () => {
+    try {
+      if (Platform.OS === 'web') {
+        if (typeof Notification !== 'undefined') {
+          const perm = await Notification.requestPermission();
+          const isGranted = perm === 'granted';
+          await updateSettings({
+            notificationPermission: isGranted ? 'granted' : 'denied',
+            notificationsEnabled: isGranted,
+          });
+        }
+        return;
+      }
+      const current = await Notifications.getPermissionsAsync();
+      const result = current.granted
+        ? current
+        : await Notifications.requestPermissionsAsync();
+      const isGranted = result.granted;
+      await updateSettings({
+        notificationPermission: isGranted ? 'granted' : result.canAskAgain ? 'denied' : 'blocked',
+        notificationsEnabled: isGranted,
+      });
+      if (!isGranted) {
+        Alert.alert(
+          'Notifications désactivées',
+          'Veuillez autoriser les notifications pour ajouter un document.',
+        );
+      }
+    } catch {
+      Alert.alert('Erreur', 'Impossible de demander l’autorisation.');
+    }
+  };
 
   if (vehicles.length === 0) {
+    return null;
+  }
+
+  // Block document creation if notifications permission is not granted
+  if (settings.notificationPermission !== 'granted') {
     return (
       <Screen>
         <AppHeader
@@ -24,11 +68,11 @@ export function AddDocumentScreen({ navigation, route }: Props) {
           align="center"
         />
         <StateView
-          actionLabel="Ajouter un véhicule"
-          description="Chaque document doit être rattaché à un véhicule."
-          icon="car-outline"
-          onAction={() => navigation.navigate('ChooseVehicleType')}
-          title="Aucun véhicule"
+          actionLabel="Autoriser les notifications"
+          description="Pour ajouter un document et recevoir les rappels d'échéance à temps, vous devez obligatoirement autoriser les notifications."
+          icon="notifications-off-outline"
+          onAction={() => void handleRequestPermission()}
+          title="Notifications obligatoires"
         />
       </Screen>
     );

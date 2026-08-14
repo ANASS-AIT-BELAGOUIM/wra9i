@@ -50,17 +50,17 @@ export function AppConfirmModal({
 
           <View style={styles.actions}>
             <AppButton
-              onPress={onCancel}
-              style={styles.actionBtn}
-              title={cancelText}
-              variant="outline"
-            />
-            <AppButton
               onPress={onConfirm}
               style={styles.actionBtn}
               title={confirmText}
               variant={confirmButtonVariant}
               leftIcon={confirmIcon ? <Ionicons name={confirmIcon} size={20} color={colors.white} /> : undefined}
+            />
+            <AppButton
+              onPress={onCancel}
+              style={styles.actionBtn}
+              title={cancelText}
+              variant="outline"
             />
           </View>
         </View>
@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     padding: spacing.xl,
     width: '100%',
+    maxWidth: 400,
   },
   iconContainer: {
     alignItems: 'center',
@@ -107,11 +108,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   actions: {
-    flexDirection: 'row',
-    gap: spacing.md,
+    flexDirection: 'column',
+    gap: spacing.sm,
     width: '100%',
   },
   actionBtn: {
-    flex: 1,
+    width: '100%',
   },
 });

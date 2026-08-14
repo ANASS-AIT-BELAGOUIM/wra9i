@@ -1,19 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppCard, AppHeader, DeleteVehicleModal, LicensePlate, Screen, StateView } from '@/components';
+import { AppCard, AppHeader, DeleteVehicleModal, LicensePlate, Screen, StateView, VehicleOptionsModal } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import { vehicleName, vehicleTypeLabels } from '@/utils/vehicle';
+import { vehicleTypeOptions } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'VehicleDetails'>;
 
 export function VehicleDetailsScreen({ navigation, route }: Props) {
-  const { deleteVehicle, documents, expenses, maintenance, vehicles } = useAppData();
+  const { deleteVehicle, documents, vehicles } = useAppData();
   const vehicle = vehicles.find((item) => item.id === route.params.vehicleId);
+  const typeOption = vehicle ? vehicleTypeOptions.find((o) => o.type === vehicle.type) : null;
+  const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   if (!vehicle) {
@@ -31,16 +35,7 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
   }
 
   const handleMenuPress = () => {
-    Alert.alert(
-      'Options',
-      'Que voulez-vous faire ?',
-      [
-        { text: 'Modifier', onPress: () => navigation.navigate('EditVehicle', { vehicleId: vehicle.id }) },
-        { text: 'Supprimer', onPress: () => setDeleteModalVisible(true), style: 'destructive' },
-        { text: 'Annuler', style: 'cancel' },
-      ],
-      { cancelable: true }
-    );
+    setOptionsModalVisible(true);
   };
 
   const handleConfirmDelete = () => {
@@ -50,9 +45,16 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
       .catch(() => Alert.alert('Suppression impossible', 'Vos données sont conservées. Réessayez.'));
   };
 
-  const expTotal = expenses
-    .filter((e) => e.vehicleId === vehicle.id)
-    .reduce((total, e) => total + e.amount, 0);
+  const handleCopy = (text: string, label: string) => {
+    void Clipboard.setStringAsync(text);
+    Alert.alert('Copié', `${label} copié dans le presse-papiers.`);
+  };
+
+  const vehicleDocs = documents.filter((d) => d.vehicleId === vehicle.id);
+  const expiredDocs = vehicleDocs.filter((d) => d.status === 'expired').length;
+  const expiringSoonDocs = vehicleDocs.filter((d) => d.status === 'expiringSoon').length;
+  const upToDateDocs = vehicleDocs.filter((d) => d.status === 'upToDate').length;
+  const totalDocs = vehicleDocs.length;
 
   return (
     <Screen>
@@ -62,7 +64,7 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
         align="center"
         action={
           <Pressable onPress={handleMenuPress} style={styles.menuBtn}>
-            <Ionicons name="ellipsis-horizontal" size={24} color={colors.text} />
+            <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
           </Pressable>
         }
       />
@@ -73,123 +75,78 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
           <View style={styles.heroImageWrapper}>
             {vehicle.photo ? (
               <Image source={{ uri: vehicle.photo }} style={styles.photo} />
+            ) : typeOption ? (
+              <View style={[styles.placeholder, { backgroundColor: typeOption.bgColor }]}>
+                <Image source={typeOption.image} style={styles.hero3dImage} />
+              </View>
             ) : (
               <View style={styles.placeholder}>
-                <Ionicons color={colors.white} name="car-sport-outline" size={64} />
+                <Ionicons color={colors.white} name="car-sport-outline" size={56} />
               </View>
             )}
           </View>
           <View style={styles.heroCopy}>
-            <Text style={styles.heroTitle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
+            <Text style={styles.heroTitle} numberOfLines={2}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
             <LicensePlate plate={vehicle.licensePlate} />
-            <View style={styles.heroActiveBadge}>
-              <View style={styles.activeDot} />
-              <Text style={styles.activeText}>Actif</Text>
-            </View>
           </View>
         </View>
 
-        {/* Informations générales */}
+        {/* Informations du véhicule */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBlock}>
-              <Ionicons name="car-sport" size={16} color={colors.primary} />
+            <View style={styles.sectionHeaderLeft}>
+              <View style={styles.sectionIconBlock}>
+                <Ionicons name="car-sport" size={16} color={colors.primary} />
+              </View>
+              <Text style={styles.sectionTitle}>Informations du véhicule</Text>
             </View>
-            <Text style={styles.sectionTitle}>Informations générales</Text>
           </View>
-          
-          <AppCard style={styles.gridCard}>
-            <View style={styles.gridRow}>
-              <View style={styles.gridItem}>
-                <Ionicons name="car-sport-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Type</Text>
-                  <Text style={styles.gridValue}>{vehicleTypeLabels[vehicle.type]}</Text>
-                </View>
-              </View>
-              <View style={styles.gridItem}>
-                <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Année</Text>
-                  <Text style={styles.gridValue}>{vehicle.year ?? '-'}</Text>
-                </View>
-              </View>
-            </View>
-            <View style={styles.gridDivider} />
-            <View style={styles.gridRow}>
-              <View style={styles.gridItem}>
-                <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Marque</Text>
-                  <Text style={styles.gridValue}>{vehicle.brand}</Text>
-                </View>
-              </View>
-              <View style={styles.gridItem}>
-                <Ionicons name="car-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Modèle</Text>
-                  <Text style={styles.gridValue}>{vehicle.model}</Text>
-                </View>
-              </View>
-            </View>
-            <View style={styles.gridDivider} />
-            <View style={styles.gridRow}>
-              <View style={styles.gridItem}>
-                <Ionicons name="water-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Énergie</Text>
-                  <Text style={styles.gridValue}>{vehicle.fuelType ?? '-'}</Text>
-                </View>
-              </View>
-              <View style={styles.gridItem}>
-                <Ionicons name="color-palette-outline" size={16} color={colors.primary} />
-                <View>
-                  <Text style={styles.gridLabel}>Couleur</Text>
-                  <Text style={styles.gridValue}>{vehicle.color ?? '-'}</Text>
-                </View>
-              </View>
-            </View>
-          </AppCard>
-        </View>
 
-        {/* Identification */}
-        <View style={styles.section}>
-          <AppCard style={styles.identCard}>
-            <View style={styles.identRow}>
-              <View style={styles.identIconBlock}>
-                <Ionicons name="pricetag-outline" size={18} color={colors.white} />
-                <Text style={styles.identIconText}>MA</Text>
-              </View>
-              <View style={styles.identCopy}>
-                <Text style={styles.identLabel}>Immatriculation</Text>
-                <Text style={styles.identValue}>{vehicle.licensePlate}</Text>
-              </View>
-              <Pressable style={styles.copyBtn}>
-                <Ionicons name="copy-outline" size={20} color={colors.textSecondary} />
-              </Pressable>
+          <AppCard style={styles.verticalListCard}>
+            {/* Type */}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.fieldLabel}>Type</Text>
+              <Text style={styles.fieldValue}>{vehicleTypeLabels[vehicle.type]}</Text>
             </View>
-            <View style={styles.identDivider} />
-            <View style={styles.identRow}>
-              <View style={styles.identIconBlockAlt}>
-                <Ionicons name="barcode-outline" size={20} color={colors.textSecondary} />
-              </View>
-              <View style={styles.identCopy}>
-                <Text style={styles.identLabel}>Numéro de châssis (VIN)</Text>
-                <Text style={styles.identValue}>{vehicle.vin ?? '-'}</Text>
-              </View>
-              <Pressable style={styles.copyBtn}>
-                <Ionicons name="copy-outline" size={20} color={colors.textSecondary} />
-              </Pressable>
+            <View style={styles.fieldDivider} />
+
+            {/* Année */}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.fieldLabel}>Année</Text>
+              <Text style={styles.fieldValue}>{vehicle.year ?? '-'}</Text>
             </View>
-            <View style={styles.identDivider} />
-            <View style={styles.identRow}>
-              <View style={styles.identIconBlockAlt}>
-                <Ionicons name="speedometer-outline" size={20} color={colors.textSecondary} />
+            <View style={styles.fieldDivider} />
+
+            {/* Marque */}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.fieldLabel}>Marque</Text>
+              <Text style={styles.fieldValue}>{vehicle.brand}</Text>
+            </View>
+            <View style={styles.fieldDivider} />
+
+            {/* Modèle */}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.fieldLabel}>Modèle</Text>
+              <Text style={styles.fieldValue}>{vehicle.model}</Text>
+            </View>
+            <View style={styles.fieldDivider} />
+
+            {/* Énergie */}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.fieldLabel}>Énergie</Text>
+              <Text style={styles.fieldValue}>{vehicle.fuelType ?? '-'}</Text>
+            </View>
+            <View style={styles.fieldDivider} />
+
+            {/* Immatriculation */}
+            <View style={styles.fieldBlockRow}>
+              <View style={styles.fieldBlockLeft}>
+                <Text style={styles.fieldLabel}>Immatriculation</Text>
+                <Text style={styles.fieldValue}>{vehicle.licensePlate}</Text>
               </View>
-              <View style={styles.identCopy}>
-                <Text style={styles.identLabel}>Kilométrage actuel</Text>
-                <Text style={styles.identValue}>{vehicle.currentMileage ? `${vehicle.currentMileage.toLocaleString('fr-FR')} km` : '-'}</Text>
-              </View>
+              <Pressable style={styles.copyBtn} onPress={() => handleCopy(vehicle.licensePlate, 'Immatriculation')}>
+                <Ionicons name="copy-outline" size={18} color={colors.primary} />
+              </Pressable>
             </View>
           </AppCard>
         </View>
@@ -203,98 +160,31 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
               </View>
               <Text style={styles.sectionTitle}>Statut des documents</Text>
             </View>
-            <Pressable>
-              <Text style={styles.seeAll}>Voir tout {'>'}</Text>
-            </Pressable>
-          </View>
-          
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.docStatsScroll}>
-            <DocStatCard value="2" label="Expirés" tone="danger" icon="close-circle-outline" />
-            <DocStatCard value="1" label="Bientôt expirés" tone="warning" icon="time-outline" />
-            <DocStatCard value="6" label="À jour" tone="success" icon="checkmark-circle-outline" />
-            <DocStatCard value="9" label="Total" tone="info" icon="folder-outline" />
-          </ScrollView>
-        </View>
-
-        {/* Informations d'entretien */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionHeaderLeft}>
-              <View style={styles.sectionIconBlock}>
-                <Ionicons name="construct" size={16} color={colors.primary} />
-              </View>
-              <Text style={styles.sectionTitle}>Informations d'entretien</Text>
-            </View>
-            <Pressable>
-              <Text style={styles.seeAll}>Voir tout {'>'}</Text>
+            <Pressable
+              style={styles.seeAllBtn}
+              onPress={() => navigation.navigate('DocumentsList', { vehicleId: vehicle.id })}
+            >
+              <Text style={styles.seeAll}>Voir tout</Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
             </Pressable>
           </View>
 
-          <AppCard style={styles.maintCard}>
-            <View style={styles.maintRow}>
-              <View style={styles.maintIconBlock}>
-                <Ionicons name="calendar-outline" size={20} color={colors.textSecondary} />
-              </View>
-              <View style={styles.maintCopy}>
-                <Text style={styles.maintTitle}>Prochain entretien</Text>
-                <Text style={styles.maintDesc}>Vidange + Filtre</Text>
-              </View>
-              <View style={styles.maintRight}>
-                <Text style={styles.maintDate}>15/07/2025</Text>
-                <Text style={styles.maintSub}>Dans 3 200 km</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} style={styles.maintChevron} />
-            </View>
-            <View style={styles.maintDivider} />
-            <View style={styles.maintRow}>
-              <View style={styles.maintIconBlock}>
-                <Ionicons name="checkmark-done-outline" size={20} color={colors.textSecondary} />
-              </View>
-              <View style={styles.maintCopy}>
-                <Text style={styles.maintTitle}>Dernier entretien</Text>
-                <Text style={styles.maintDesc}>Vidange + Filtre</Text>
-              </View>
-              <View style={styles.maintRight}>
-                <Text style={styles.maintDate}>15/04/2025</Text>
-                <Text style={styles.maintSub}>À 54 800 km</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} style={styles.maintChevron} />
-            </View>
-          </AppCard>
-        </View>
-
-        {/* Résumé des dépenses */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionHeaderLeft}>
-              <View style={styles.sectionIconBlock}>
-                <Ionicons name="cash" size={16} color={colors.primary} />
-              </View>
-              <Text style={styles.sectionTitle}>Résumé des dépenses</Text>
-            </View>
-            <Pressable>
-              <Text style={styles.seeAll}>Voir tout {'>'}</Text>
-            </Pressable>
+          <View style={styles.docStatsRow}>
+            <DocStatCard value={`${expiredDocs}`} label="Expirés" tone="danger" icon="close-circle-outline" />
+            <DocStatCard value={`${expiringSoonDocs}`} label={'Bientôt\nexpirés'} tone="warning" icon="time-outline" />
+            <DocStatCard value={`${upToDateDocs}`} label="À jour" tone="success" icon="checkmark-circle-outline" />
+            <DocStatCard value={`${totalDocs}`} label="Total" tone="info" icon="folder-outline" />
           </View>
-
-          <AppCard style={styles.expCard}>
-            <View style={styles.expHeader}>
-              <View style={styles.expIconBlock}>
-                <Ionicons name="wallet-outline" size={24} color={colors.primary} />
-              </View>
-              <View style={styles.expCopy}>
-                <Text style={styles.expLabel}>Total dépenses</Text>
-                <Text style={styles.expValue}>{expTotal.toLocaleString('fr-FR')} MAD</Text>
-              </View>
-              <View style={styles.expDropdown}>
-                <Text style={styles.expDropdownText}>Cette année</Text>
-                <Ionicons name="chevron-down" size={16} color={colors.text} />
-              </View>
-            </View>
-          </AppCard>
         </View>
-
       </ScrollView>
+
+      <VehicleOptionsModal
+        visible={optionsModalVisible}
+        vehicleName={vehicleName(vehicle.brand, vehicle.model)}
+        onClose={() => setOptionsModalVisible(false)}
+        onEdit={() => navigation.navigate('EditVehicle', { vehicleId: vehicle.id })}
+        onDelete={() => setDeleteModalVisible(true)}
+      />
 
       <DeleteVehicleModal
         visible={deleteModalVisible}
@@ -316,326 +206,270 @@ function DocStatCard({ value, label, tone, icon }: { value: string; label: strin
   const color = colorMap[tone];
   const bgColorMap = {
     danger: colors.dangerSoft,
-    warning: '#FFF5E6', // Warning soft
+    warning: colors.warningSoft,
     success: colors.successSoft,
     info: colors.primarySoft,
   };
   const bgColor = bgColorMap[tone];
 
   return (
-    <AppCard style={styles.docStatCard}>
-      <View style={[styles.docStatIcon, { backgroundColor: bgColor }]}>
-        <Ionicons name={icon} size={20} color={color} />
+    <View style={[styles.docStatCard, { backgroundColor: bgColor }]}>
+      <View style={[styles.docStatIcon, { backgroundColor: colors.white }]}>
+        <Ionicons name={icon} size={18} color={color} />
       </View>
-      <Text style={styles.docStatValue}>{value}</Text>
-      <Text style={[styles.docStatLabel, { color }]}>{label}</Text>
-    </AppCard>
+      <Text style={[styles.docStatValue, { color }]}>{value}</Text>
+      <Text style={styles.docStatLabel}>{label}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   menuBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(13, 43, 69, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: spacing.xs,
   },
   content: {
-    paddingBottom: spacing.xxl,
-    gap: spacing.xl,
+    gap: spacing.md,
+    paddingBottom: spacing.xl,
   },
   heroContainer: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
-    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    gap: spacing.md,
+    paddingVertical: spacing.xs,
   },
   heroImageWrapper: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: radii.md,
+    height: 90,
     overflow: 'hidden',
+    width: 90,
   },
   photo: {
-    width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    width: '100%',
   },
   placeholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#b0b8c1',
     alignItems: 'center',
+    backgroundColor: colors.primary,
+    height: '100%',
     justifyContent: 'center',
+    width: '100%',
+    overflow: 'hidden',
+  },
+  hero3dImage: {
+    width: 80,
+    height: 80,
+    resizeMode: 'contain',
   },
   heroCopy: {
     flex: 1,
-    gap: spacing.sm,
-    alignItems: 'flex-start',
+    gap: 6,
   },
   heroTitle: {
     color: colors.text,
-    fontSize: typography.sizes.titleL,
+    fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
   },
   heroActiveBadge: {
-    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.successSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radii.sm,
+    backgroundColor: '#EAF3FF',
+    borderRadius: 12,
+    flexDirection: 'row',
     gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    alignSelf: 'flex-start',
   },
   activeDot: {
-    width: 6,
-    height: 6,
+    backgroundColor: '#006233',
     borderRadius: 3,
-    backgroundColor: colors.success,
+    height: 6,
+    width: 6,
   },
   activeText: {
-    color: colors.success,
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.weights.bold,
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '600',
   },
   section: {
-    gap: spacing.md,
+    gap: spacing.xs,
   },
   sectionHeader: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
+    marginBottom: 4,
   },
   sectionHeaderLeft: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   sectionIconBlock: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.primarySoft,
     alignItems: 'center',
+    backgroundColor: '#EAF3FF',
+    borderRadius: 6,
+    height: 24,
     justifyContent: 'center',
+    width: 24,
   },
   sectionTitle: {
     color: colors.text,
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
   },
+  seeAllBtn: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 2,
+  },
   seeAll: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.small,
+    fontSize: typography.sizes.caption,
   },
-  gridCard: {
-    marginHorizontal: spacing.md,
+  verticalListCard: {
     padding: spacing.md,
-    gap: spacing.md,
+    gap: spacing.xs,
+  },
+  fieldBlock: {
+    gap: 4,
+    paddingVertical: 6,
+  },
+  fieldBlockRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+  },
+  fieldBlockLeft: {
+    flex: 1,
+    gap: 4,
+  },
+  fieldLabel: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.medium,
+  },
+  fieldValue: {
+    color: colors.text,
+    fontSize: typography.sizes.body,
+    fontWeight: typography.weights.bold,
+  },
+  fieldDivider: {
+    backgroundColor: 'rgba(13, 43, 69, 0.06)',
+    height: 1,
+    marginVertical: 2,
   },
   gridRow: {
+    alignItems: 'center',
     flexDirection: 'row',
   },
   gridItem: {
+    alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  gridIconBlock: {
     alignItems: 'center',
-    gap: spacing.sm,
+    backgroundColor: '#EAF3FF',
+    borderRadius: 8,
+    height: 32,
+    justifyContent: 'center',
+    width: 32,
+  },
+  gridTextBlock: {
+    flex: 1,
   },
   gridLabel: {
     color: colors.textSecondary,
-    fontSize: 10,
-    marginBottom: 2,
+    fontSize: typography.sizes.caption,
   },
   gridValue: {
     color: colors.text,
     fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
+    fontWeight: typography.weights.semibold,
+  },
+  gridVertDivider: {
+    backgroundColor: colors.border,
+    height: 32,
+    marginHorizontal: spacing.xs,
+    width: 1,
   },
   gridDivider: {
+    backgroundColor: colors.border,
     height: 1,
-    backgroundColor: 'rgba(13, 43, 69, 0.06)',
+    marginVertical: spacing.sm,
   },
   identCard: {
-    marginHorizontal: spacing.md,
-    paddingVertical: 0,
-    paddingHorizontal: spacing.md,
+    padding: spacing.md,
   },
   identRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    flexDirection: 'row',
     gap: spacing.md,
   },
   identIconBlock: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: '#0F52BA',
     alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: 8,
+    height: 36,
     justifyContent: 'center',
+    width: 36,
   },
   identIconText: {
     color: colors.white,
-    fontSize: 10,
-    fontWeight: typography.weights.bold,
+    fontSize: 9,
+    fontWeight: '700',
   },
   identIconBlockAlt: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: colors.backgroundSubtle,
     alignItems: 'center',
+    backgroundColor: colors.backgroundSubtle,
+    borderRadius: 8,
+    height: 36,
     justifyContent: 'center',
+    width: 36,
   },
   identCopy: {
     flex: 1,
   },
   identLabel: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    marginBottom: 2,
+    fontSize: typography.sizes.caption,
   },
   identValue: {
     color: colors.text,
-    fontSize: typography.sizes.body,
+    fontSize: typography.sizes.small,
     fontWeight: typography.weights.bold,
-    letterSpacing: 1,
   },
   copyBtn: {
     padding: spacing.xs,
   },
-  identDivider: {
-    height: 1,
-    backgroundColor: 'rgba(13, 43, 69, 0.06)',
-  },
-  docStatsScroll: {
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
+  docStatsRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   docStatCard: {
-    padding: spacing.md,
     alignItems: 'center',
-    minWidth: 90,
+    borderRadius: radii.md,
+    flex: 1,
+    padding: spacing.sm,
   },
   docStatIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.round,
     alignItems: 'center',
+    borderRadius: 14,
+    height: 28,
     justifyContent: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 4,
+    width: 28,
   },
   docStatValue: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
-    marginBottom: 2,
   },
   docStatLabel: {
+    color: colors.textSecondary,
     fontSize: 10,
-    fontWeight: typography.weights.semibold,
-  },
-  maintCard: {
-    marginHorizontal: spacing.md,
-    paddingVertical: 0,
-    paddingHorizontal: spacing.md,
-  },
-  maintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    gap: spacing.md,
-  },
-  maintIconBlock: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: colors.backgroundSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maintCopy: {
-    flex: 1,
-  },
-  maintTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
-    marginBottom: 2,
-  },
-  maintDesc: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
-  },
-  maintRight: {
-    alignItems: 'flex-end',
-  },
-  maintDate: {
-    color: colors.primary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.bold,
-    marginBottom: 2,
-  },
-  maintSub: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
-  },
-  maintChevron: {
-    marginLeft: spacing.xs,
-  },
-  maintDivider: {
-    height: 1,
-    backgroundColor: 'rgba(13, 43, 69, 0.06)',
-  },
-  expCard: {
-    marginHorizontal: spacing.md,
-  },
-  expHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  expIconBlock: {
-    width: 48,
-    height: 48,
-    borderRadius: radii.md,
-    backgroundColor: colors.backgroundSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  expCopy: {
-    flex: 1,
-  },
-  expLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    marginBottom: 2,
-  },
-  expValue: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
-    fontWeight: typography.weights.bold,
-  },
-  expDropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.backgroundSubtle,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
-    borderRadius: radii.md,
-    gap: 4,
-  },
-  expDropdownText: {
-    color: colors.text,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
+    marginTop: 2,
+    textAlign: 'center',
   },
 });

@@ -37,36 +37,7 @@ export type VehicleDocument = {
   updatedAt: string;
 };
 
-export type MaintenanceRecord = {
-  id: string;
-  vehicleId: string;
-  type: string;
-  date: string;
-  mileage?: number;
-  cost?: number;
-  garage?: string;
-  technician?: string;
-  nextMaintenanceDate?: string;
-  nextMaintenanceMileage?: number;
-  invoice?: string;
-  notes?: string;
-  createdAt: string;
-  updatedAt: string;
-};
 
-export type Expense = {
-  id: string;
-  vehicleId: string;
-  category: string;
-  title?: string;
-  amount: number;
-  paymentMethod?: string;
-  date: string;
-  description?: string;
-  notes?: string;
-  createdAt: string;
-  updatedAt: string;
-};
 
 export type AppSettings = {
   language: 'fr';
@@ -74,6 +45,8 @@ export type AppSettings = {
   notificationsEnabled: boolean;
   notificationPermission: 'unknown' | 'granted' | 'denied' | 'blocked';
   cameraPermission: 'unknown' | 'granted' | 'denied' | 'blocked';
+  expiringSoonDays?: number;
+  notifyUpToDate?: boolean;
   appVersion: string;
   createdAt: string;
   updatedAt: string;
@@ -81,7 +54,7 @@ export type AppSettings = {
 
 export type NotificationPriority = 'critical' | 'high' | 'normal';
 export type NotificationStatus = 'unread' | 'read' | 'completed';
-export type NotificationType = 'document' | 'maintenance';
+export type NotificationType = 'document';
 
 export type AppNotification = {
   id: string;

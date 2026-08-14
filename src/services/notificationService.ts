@@ -6,7 +6,7 @@ import { readJson, writeJson } from '@/storage/asyncStorage';
 import { STORAGE_KEYS } from '@/storage/keys';
 import type {
   AppNotification,
-  MaintenanceRecord,
+  AppSettings,
   NotificationPriority,
   NotificationStatus,
   NotificationType,
@@ -21,20 +21,32 @@ export type {
   NotificationType as AppNotificationType,
 } from '@/types/models';
 
-const REMINDER_DAYS = [30, 15, 7, 3, 1, 0] as const;
+const REMINDER_DAYS: number[] = [30, 15, 7, 3, 1, 0];
 const CHANNEL_ID = 'wra9i-reminders';
 
 export const notificationService = {
   build(
     documents: VehicleDocument[],
-    maintenance: MaintenanceRecord[],
     readIds: string[],
+    settings?: AppSettings,
   ): AppNotification[] {
+    const expiringThreshold = settings?.expiringSoonDays ?? 30;
+    const notifyUpToDate = settings?.notifyUpToDate ?? false;
+
     const documentNotifications = documents.flatMap<AppNotification>((document) => {
-      const status = getDocumentStatus(document.expirationDate);
+      const days = daysUntil(document.expirationDate);
+      let status = getDocumentStatus(document.expirationDate);
+
+      // Re-evaluate expiringSoon based on custom user threshold
+      if (days > 0 && days <= expiringThreshold) {
+        status = 'expiringSoon';
+      }
+
       if (status === 'upToDate') return [];
+
       const id = `document:${document.id}:${status}`;
       const expired = status === 'expired';
+
       return [
         {
           id,
@@ -46,7 +58,7 @@ export const notificationService = {
             : `${document.type} arrive à échéance`,
           message: expired
             ? `Ce document a expiré le ${formatDate(document.expirationDate)}.`
-            : `Ce document expire dans ${daysUntil(document.expirationDate)} jours.`,
+            : `Ce document expire dans ${days} jour${days > 1 ? 's' : ''}.`,
           priority: expired ? 'critical' : 'high',
           status: readIds.includes(id) ? 'read' : 'unread',
           scheduledDate: document.expirationDate,
@@ -56,32 +68,7 @@ export const notificationService = {
       ];
     });
 
-    const maintenanceNotifications = maintenance.flatMap<AppNotification>((record) => {
-      if (!record.nextMaintenanceDate) return [];
-      const remaining = daysUntil(record.nextMaintenanceDate);
-      if (remaining > 30) return [];
-      const id = `maintenance:${record.id}:${remaining < 0 ? 'overdue' : 'upcoming'}`;
-      return [
-        {
-          id,
-          vehicleId: record.vehicleId,
-          relatedItemId: record.id,
-          type: 'maintenance',
-          title: remaining < 0 ? 'Entretien en retard' : 'Entretien à venir',
-          message:
-            remaining < 0
-              ? `${record.type} était prévu le ${formatDate(record.nextMaintenanceDate)}.`
-              : `${record.type} est prévu dans ${remaining} jours.`,
-          priority: remaining < 0 ? 'critical' : 'normal',
-          status: readIds.includes(id) ? 'read' : 'unread',
-          scheduledDate: record.nextMaintenanceDate,
-          createdAt: record.createdAt,
-          updatedAt: record.updatedAt,
-        },
-      ];
-    });
-
-    return [...documentNotifications, ...maintenanceNotifications].sort(
+    return documentNotifications.sort(
       (left, right) =>
         new Date(left.scheduledDate).getTime() -
         new Date(right.scheduledDate).getTime(),
@@ -98,7 +85,7 @@ export const notificationService = {
 
   async syncScheduledReminders(
     documents: VehicleDocument[],
-    maintenance: MaintenanceRecord[],
+    settings?: AppSettings,
   ): Promise<void> {
     if (Platform.OS === 'web') return;
 
@@ -125,18 +112,25 @@ export const notificationService = {
 
     const scheduledIds: string[] = [];
     for (const document of documents) {
-      scheduledIds.push(...(await scheduleDocument(document)));
-    }
-    for (const record of maintenance) {
-      scheduledIds.push(...(await scheduleMaintenance(record)));
+      scheduledIds.push(...(await scheduleDocument(document, settings)));
     }
     await writeJson(STORAGE_KEYS.scheduledNotifications, scheduledIds);
   },
 };
 
-async function scheduleDocument(document: VehicleDocument): Promise<string[]> {
+async function scheduleDocument(
+  document: VehicleDocument,
+  settings?: AppSettings,
+): Promise<string[]> {
+  const userThreshold = settings?.expiringSoonDays ?? 30;
+  const reminderDays = REMINDER_DAYS.filter((d) => d <= userThreshold);
+  if (!reminderDays.includes(userThreshold)) {
+    reminderDays.push(userThreshold);
+    reminderDays.sort((a, b) => b - a);
+  }
+
   const ids: string[] = [];
-  for (const daysBefore of REMINDER_DAYS) {
+  for (const daysBefore of reminderDays) {
     const trigger = buildDateTrigger(document.expirationDate, daysBefore);
     if (!trigger) continue;
     ids.push(
@@ -152,33 +146,6 @@ async function scheduleDocument(document: VehicleDocument): Promise<string[]> {
             vehicleId: document.vehicleId,
           },
           title: 'Échéance de document',
-        },
-        trigger,
-      }),
-    );
-  }
-  return ids;
-}
-
-async function scheduleMaintenance(record: MaintenanceRecord): Promise<string[]> {
-  if (!record.nextMaintenanceDate) return [];
-  const ids: string[] = [];
-  for (const daysBefore of REMINDER_DAYS) {
-    const trigger = buildDateTrigger(record.nextMaintenanceDate, daysBefore);
-    if (!trigger) continue;
-    ids.push(
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          body:
-            daysBefore === 0
-              ? `${record.type} est prévu aujourd'hui.`
-              : `${record.type} est prévu dans ${daysBefore} jours.`,
-          data: {
-            kind: 'maintenance',
-            relatedItemId: record.id,
-            vehicleId: record.vehicleId,
-          },
-          title: 'Entretien à venir',
         },
         trigger,
       }),

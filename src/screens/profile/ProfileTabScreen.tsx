@@ -3,7 +3,6 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppCard, AppHeader, MenuRow, Screen } from '@/components';
-import { useVehicle } from '@/context/VehicleContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -13,38 +12,13 @@ import type { RootStackParamList } from '@/types';
  */
 export function ProfileTabScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const { vehicles } = useVehicle();
+
   return (
     <Screen>
-      <AppHeader title="Profil" />
-      <AppCard style={styles.profileCard} padding="large">
-        <View style={styles.avatar}>
-          <Ionicons color={colors.primary} name="person" size={28} />
-        </View>
-        <View style={styles.copy}>
-          <Text style={styles.name}>Utilisateur local</Text>
-          <Text style={styles.description}>
-            Aucune connexion requise. Vos données restent stockées sur cet appareil.
-          </Text>
-        </View>
-      </AppCard>
+      <AppHeader title="Profil" align="center" />
+
 
       <AppCard padding="none" style={styles.menuCard}>
-        <MenuRow
-          icon="person-outline"
-          label="Modifier le profil"
-          onPress={() => navigation.navigate('EditProfile')}
-        />
-        <View style={styles.divider} />
-        <MenuRow
-          description={`${vehicles.length} véhicule${vehicles.length > 1 ? 's' : ''} enregistré${vehicles.length > 1 ? 's' : ''}`}
-          icon="car-outline"
-          label="Mes véhicules"
-          onPress={() =>
-            navigation.navigate('MainTabs', { screen: 'Vehicles' })
-          }
-        />
-        <View style={styles.divider} />
         <MenuRow
           icon="settings-outline"
           label="Paramètres"
@@ -74,34 +48,6 @@ export function ProfileTabScreen() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    borderRadius: radii.card,
-  },
-  avatar: {
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radii.round,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
-  },
-  copy: {
-    flex: 1,
-    gap: 2,
-  },
-  name: {
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    fontWeight: typography.weights.bold,
-  },
-  description: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    lineHeight: typography.lineHeights.small,
-  },
   menuCard: {
     overflow: 'hidden',
   },

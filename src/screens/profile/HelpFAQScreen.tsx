@@ -11,22 +11,22 @@ const questions = [
   {
     question: 'Wra9i fonctionne-t-il sans Internet ?',
     answer:
-      'Oui. Les véhicules, documents, entretiens, dépenses et rappels restent disponibles hors ligne.',
+      'Oui. Les véhicules, documents et rappels restent disponibles 100% hors ligne.',
   },
   {
     question: 'Où sont enregistrées mes données ?',
     answer:
-      'Elles sont enregistrées localement sur cet appareil. Le MVP ne transmet aucune donnée vers un cloud.',
+      'Elles sont enregistrées localement sur cet appareil. Le MVP ne transmet aucune donnée vers un serveur externe.',
   },
   {
     question: 'Comment recevoir les rappels ?',
     answer:
-      'Ajoutez une date d’expiration ou un prochain entretien, puis autorisez les notifications dans les réglages du téléphone.',
+      'Ajoutez une date d’expiration à un document, puis autorisez les notifications dans les réglages du téléphone.',
   },
   {
     question: 'Que se passe-t-il si je supprime un véhicule ?',
     answer:
-      'Après confirmation, ses documents, entretiens, dépenses et rappels associés sont aussi supprimés.',
+      'Après confirmation, ses documents et rappels associés sont définitivement supprimés de l’appareil.',
   },
 ] as const;
 

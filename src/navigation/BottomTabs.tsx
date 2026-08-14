@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddActionModal } from '@/components';
 import { DashboardScreen } from '@/screens/dashboard/DashboardScreen';
 import { DocumentsTabScreen } from '@/screens/documents/DocumentsTabScreen';
-import { ProfileTabScreen } from '@/screens/profile/ProfileTabScreen';
+import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { VehicleListScreen } from '@/screens/vehicles/VehicleListScreen';
 import { colors, shadows, spacing, typography } from '@/theme';
 import type { BottomTabParamList, RootStackParamList } from '@/types';
@@ -56,67 +58,85 @@ function AddTabButton({ onPress }: { onPress?: () => void }) {
 export function BottomTabs() {
   const insets = useSafeAreaInsets();
   const rootNavigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const [showAddModal, setShowAddModal] = useState(false);
 
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarHideOnKeyboard: true,
-        tabBarIcon: ({ color, focused }) => {
-          if (route.name === 'Add') return null; // The FAB replaces the icon
-          return (
-            <Ionicons
-              color={color}
-              name={focused ? icons[route.name].active : icons[route.name].idle}
-              size={22}
-            />
-          );
-        },
-        tabBarLabel: labels[route.name],
-        tabBarLabelStyle: {
-          fontSize: typography.sizes.caption,
-          fontWeight: typography.weights.semibold,
-          marginTop: 2,
-        },
-        tabBarStyle: {
-          position: 'absolute',
-          bottom: Math.max(spacing.md, insets.bottom),
-          left: spacing.md,
-          right: spacing.md,
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderRadius: 24,
-          height: 68,
-          borderTopWidth: 0,
-          borderWidth: 1,
-          borderColor: 'rgba(13, 43, 69, 0.06)',
-          paddingBottom: 8,
-          paddingTop: 10,
-          ...shadows.floating,
-        },
-      })}
-    >
-      <Tab.Screen component={DashboardScreen} name="Dashboard" />
-      <Tab.Screen component={VehicleListScreen} name="Vehicles" />
-      <Tab.Screen
-        component={AddPlaceholder}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            rootNavigation.navigate('ChooseVehicleType');
+    <>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textSecondary,
+          tabBarHideOnKeyboard: true,
+          tabBarIcon: ({ color, focused }) => {
+            if (route.name === 'Add') return null; // The FAB replaces the icon
+            return (
+              <Ionicons
+                color={color}
+                name={focused ? icons[route.name].active : icons[route.name].idle}
+                size={22}
+              />
+            );
           },
-        }}
-        name="Add"
-        options={{
-          tabBarButton: (props) => (
-            <AddTabButton onPress={props.onPress as (() => void) | undefined} />
-          ),
-        }}
+          tabBarLabel: labels[route.name],
+          tabBarLabelStyle: {
+            fontSize: typography.sizes.caption,
+            fontWeight: typography.weights.semibold,
+            marginTop: 2,
+          },
+          tabBarStyle: {
+            position: 'absolute',
+            bottom: Math.max(spacing.md, insets.bottom),
+            left: spacing.md,
+            right: spacing.md,
+            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            borderRadius: 24,
+            height: 72,
+            borderTopWidth: 0,
+            borderWidth: 1,
+            borderColor: 'rgba(13, 43, 69, 0.06)',
+            paddingBottom: 6,
+            paddingTop: 8,
+            ...shadows.floating,
+          },
+        })}
+      >
+        <Tab.Screen component={DashboardScreen} name="Dashboard" />
+        <Tab.Screen component={VehicleListScreen} name="Vehicles" />
+        <Tab.Screen
+          component={AddPlaceholder}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              e.preventDefault();
+              const state = navigation.getState();
+              const currentTab = state.routes[state.index]?.name;
+              if (currentTab === 'Vehicles') {
+                rootNavigation.navigate('ChooseVehicleType');
+              } else if (currentTab === 'Documents') {
+                rootNavigation.navigate('AddDocument');
+              } else {
+                setShowAddModal(true);
+              }
+            },
+          })}
+          name="Add"
+          options={{
+            tabBarButton: (props) => (
+              <AddTabButton onPress={props.onPress as (() => void) | undefined} />
+            ),
+          }}
+        />
+        <Tab.Screen component={DocumentsTabScreen} name="Documents" />
+        <Tab.Screen component={SettingsScreen} name="Profile" />
+      </Tab.Navigator>
+
+      <AddActionModal
+        visible={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onAddVehicle={() => rootNavigation.navigate('ChooseVehicleType')}
+        onAddDocument={() => rootNavigation.navigate('AddDocument')}
       />
-      <Tab.Screen component={DocumentsTabScreen} name="Documents" />
-      <Tab.Screen component={ProfileTabScreen} name="Profile" />
-    </Tab.Navigator>
+    </>
   );
 }
 
