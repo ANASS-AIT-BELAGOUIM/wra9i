@@ -46,8 +46,7 @@
           "color": "#1677FF"
         }
       ],
-      "@react-native-community/datetimepicker",
-      "expo-font"
+      "@react-native-community/datetimepicker"
     ],
     "extra": {
       "eas": {
