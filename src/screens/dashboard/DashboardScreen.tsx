@@ -74,9 +74,11 @@ export function DashboardScreen() {
     <Screen>
       {/* ── Custom Dashboard Header ─────────────────────────────── */}
       <View style={styles.header}>
-        <Text style={styles.headerLogo}>
-          Wra<Text style={styles.headerLogoAccent}>9i</Text>
-        </Text>
+        <Image
+          source={require('@/assets/images/logo-navbar.png')}
+          style={styles.logoNavbar}
+          resizeMode="contain"
+        />
 
         <View style={styles.headerRight}>
           <Pressable
@@ -274,14 +276,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     paddingHorizontal: spacing.xs,
   },
-  headerLogo: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
-    fontWeight: typography.weights.bold,
-    letterSpacing: -0.5,
-  },
-  headerLogoAccent: {
-    color: colors.secondary,
+  logoNavbar: {
+    height: 38,
+    width: 120,
   },
   headerRight: {
     alignItems: 'center',
