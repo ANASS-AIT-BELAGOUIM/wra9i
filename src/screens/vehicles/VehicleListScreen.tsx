@@ -25,6 +25,8 @@ export function VehicleListScreen() {
   const { documents, vehicles, deleteVehicle } = useAppData();
   const { notifications } = useNotifications();
   const [query, setQuery] = useState('');
+  const [showFilterTabs, setShowFilterTabs] = useState(false);
+  const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedVehicleForOptions, setSelectedVehicleForOptions] = useState<{ id: string; name: string } | null>(null);
   const [vehicleToDelete, setVehicleToDelete] = useState<{ id: string; name: string } | null>(null);
 
@@ -38,10 +40,14 @@ export function VehicleListScreen() {
   /* eslint-enable @typescript-eslint/no-require-imports */
 
   const visibleVehicles = useMemo(() => {
+    let result = vehicles;
+    if (selectedType !== 'all') {
+      result = result.filter((v) => v.type === selectedType);
+    }
     const normalized = query.trim().toLocaleLowerCase('fr');
-    if (!normalized) return vehicles;
+    if (!normalized) return result;
 
-    return vehicles.filter((vehicle) =>
+    return result.filter((vehicle) =>
       [
         vehicle.brand,
         vehicle.model,
@@ -52,7 +58,7 @@ export function VehicleListScreen() {
         .toLocaleLowerCase('fr')
         .includes(normalized),
     );
-  }, [query, vehicles]);
+  }, [query, vehicles, selectedType]);
 
   return (
     <Screen scroll={false}>
@@ -106,33 +112,55 @@ export function VehicleListScreen() {
       ) : (
         <View style={styles.content}>
           <View style={styles.searchRow}>
-            <AppInput
-              hideFocusBorder
-              containerStyle={styles.searchInput}
-              leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={18} />}
-              onChangeText={setQuery}
-              placeholder="Rechercher un véhicule..."
-              value={query}
-            />
-          </View>
-
-          <AppCard style={styles.summaryCard}>
-            <View style={styles.summaryIconBlock}>
-              <Ionicons name="car-sport" size={24} color={colors.primary} />
-            </View>
-            <View style={styles.summaryCopy}>
-              <Text style={styles.summaryLabel} numberOfLines={1}>Véhicules</Text>
-              <Text style={styles.summaryValue}>{vehicles.length}</Text>
+            <View style={styles.searchInput}>
+              <AppInput
+                hideFocusBorder
+                leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={18} />}
+                onChangeText={setQuery}
+                placeholder="Rechercher un véhicule..."
+                value={query}
+              />
             </View>
             <Pressable
-              onPress={() => navigation.navigate('ChooseVehicleType')}
-              style={styles.addIconBtn}
+              accessibilityLabel="Filtrer"
+              onPress={() => setShowFilterTabs((v) => !v)}
+              style={[
+                styles.filterBtn,
+                (showFilterTabs || selectedType !== 'all') && { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+              ]}
             >
-              <View style={styles.addBtnIcon}>
-                <Ionicons name="add" size={18} color={colors.white} />
-              </View>
+              <Ionicons
+                color={showFilterTabs || selectedType !== 'all' ? colors.primary : colors.textSecondary}
+                name="options-outline"
+                size={20}
+              />
             </Pressable>
-          </AppCard>
+          </View>
+
+          {showFilterTabs ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
+              <Pressable
+                onPress={() => setSelectedType('all')}
+                style={[styles.pill, selectedType === 'all' && styles.pillActive]}
+              >
+                <Text style={[styles.pillText, selectedType === 'all' && styles.pillTextActive]}>Tous ({vehicles.length})</Text>
+              </Pressable>
+              {vehicleTypeOptions.map((opt) => {
+                const count = vehicles.filter((v) => v.type === opt.type).length;
+                return (
+                  <Pressable
+                    key={opt.type}
+                    onPress={() => setSelectedType(opt.type)}
+                    style={[styles.pill, selectedType === opt.type && styles.pillActive]}
+                  >
+                    <Text style={[styles.pillText, selectedType === opt.type && styles.pillTextActive]}>
+                      {vehicleTypeLabels[opt.type]} ({count})
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          ) : null}
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
             {visibleVehicles.map((vehicle) => {
@@ -342,46 +370,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 8,
     borderWidth: 1,
-    height: 44,
+    height: 48,
     justifyContent: 'center',
-    width: 44,
-  },
-  summaryCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  summaryIconBlock: {
-    alignItems: 'center',
-    backgroundColor: '#EAF3FF',
-    borderRadius: 10,
-    height: 42,
-    justifyContent: 'center',
-    width: 42,
-  },
-  summaryCopy: {
-    flex: 1,
-  },
-  summaryLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
-  },
-  summaryValue: {
-    color: colors.text,
-    fontSize: typography.sizes.titleL,
-    fontWeight: typography.weights.bold,
-  },
-  addIconBtn: {
-    padding: 4,
-  },
-  addBtnIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
+    width: 48,
   },
   tabsRow: {
     flexDirection: 'row',
