@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   },
   vehicleTitle: {
     color: colors.text,
-    fontSize: typography.sizes.body,
+    fontSize: 14,
     fontWeight: typography.weights.bold,
   },
   metaRow: {

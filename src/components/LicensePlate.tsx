@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, typography } from '@/theme';
@@ -7,41 +6,61 @@ import { parseLicensePlate } from '@/utils/licensePlate';
 type LicensePlateProps = {
   plate: string;
   showCountryCode?: boolean;
+  size?: 'small' | 'medium';
 };
 
-export function LicensePlate({ plate, showCountryCode = true }: LicensePlateProps) {
+export function LicensePlate({
+  plate,
+  showCountryCode = true,
+  size = 'small',
+}: LicensePlateProps) {
   const { number, letter, arabicLetter, province } = parseLicensePlate(plate);
+  const isSmall = size === 'small';
 
   return (
-    <View style={[styles.container, !showCountryCode && styles.containerSimple]}>
+    <View
+      style={[
+        styles.container,
+        isSmall && styles.containerSmall,
+        !showCountryCode && styles.containerSimple,
+      ]}
+    >
       {showCountryCode && (
         <>
-          <View style={styles.leftSection}>
-            <Text style={styles.maText}>MA</Text>
+          <View style={[styles.leftSection, isSmall && styles.leftSectionSmall]}>
+            <Text style={[styles.maText, isSmall && styles.maTextSmall]}>MA</Text>
           </View>
           <View style={styles.verticalDivider} />
         </>
       )}
 
       {/* Number Section */}
-      <View style={styles.numberSection}>
-        <Text style={styles.numberText}>{number || '00000'}</Text>
+      <View style={[styles.numberSection, isSmall && styles.sectionSmall]}>
+        <Text style={[styles.numberText, isSmall && styles.numberTextSmall]}>
+          {number || '00000'}
+        </Text>
       </View>
 
       <View style={styles.verticalDivider} />
 
       {/* Letter Section (Stacked Arabic & Latin) */}
-      <View style={styles.letterSection}>
-        <Text style={styles.arabicText}>{arabicLetter || 'أ'}</Text>
+      <View style={[styles.letterSection, isSmall && styles.sectionSmall]}>
+        <Text style={[styles.arabicText, isSmall && styles.arabicTextSmall]}>
+          {arabicLetter || 'أ'}
+        </Text>
         <View style={styles.horizontalDivider} />
-        <Text style={styles.latinText}>{letter || 'A'}</Text>
+        <Text style={[styles.latinText, isSmall && styles.latinTextSmall]}>
+          {letter || 'A'}
+        </Text>
       </View>
 
       <View style={styles.verticalDivider} />
 
       {/* Province Section */}
-      <View style={styles.provinceSection}>
-        <Text style={styles.provinceText}>{province || '00'}</Text>
+      <View style={[styles.provinceSection, isSmall && styles.sectionSmall]}>
+        <Text style={[styles.provinceText, isSmall && styles.provinceTextSmall]}>
+          {province || '00'}
+        </Text>
       </View>
     </View>
   );
@@ -57,7 +76,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     alignSelf: 'flex-start',
-    height: 38,
+    height: 34,
+  },
+  containerSmall: {
+    height: 26,
+    borderRadius: 5,
+    borderWidth: 1.2,
   },
   containerSimple: {
     borderWidth: 1,
@@ -65,7 +89,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   leftSection: {
-    width: 36,
+    width: 30,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -73,58 +97,81 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     flexShrink: 0,
   },
+  leftSectionSmall: {
+    width: 22,
+  },
   maText: {
     color: '#111827',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: typography.weights.bold,
   },
+  maTextSmall: {
+    fontSize: 9,
+  },
   verticalDivider: {
-    width: 1.5,
+    width: 1.2,
     height: '100%',
     backgroundColor: '#111827',
     flexShrink: 0,
   },
   numberSection: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  sectionSmall: {
+    paddingHorizontal: 4,
+  },
   numberText: {
     color: '#111827',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: typography.weights.bold,
   },
+  numberTextSmall: {
+    fontSize: 11,
+  },
   letterSection: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     justifyContent: 'center',
     alignItems: 'center',
   },
   arabicText: {
     color: '#111827',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: typography.weights.bold,
-    lineHeight: 13,
+    lineHeight: 12,
+  },
+  arabicTextSmall: {
+    fontSize: 9,
+    lineHeight: 9,
   },
   horizontalDivider: {
     width: '75%',
-    height: 1.5,
+    height: 1.2,
     backgroundColor: '#111827',
     marginVertical: 1,
   },
   latinText: {
     color: '#111827',
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: typography.weights.bold,
-    lineHeight: 11,
+    lineHeight: 10,
+  },
+  latinTextSmall: {
+    fontSize: 8,
+    lineHeight: 8,
   },
   provinceSection: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     justifyContent: 'center',
     alignItems: 'center',
   },
   provinceText: {
     color: '#111827',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: typography.weights.bold,
+  },
+  provinceTextSmall: {
+    fontSize: 11,
   },
 });
