@@ -97,6 +97,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       Settings: 'settings',
       HelpFAQ: 'faq',
       About: 'about',
+      Contact: 'contact',
       NotFound: '*',
     },
   },
