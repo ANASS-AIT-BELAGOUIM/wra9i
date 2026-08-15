@@ -89,7 +89,7 @@ export function NotificationPermissionScreen({ navigation }: Props) {
         <>
           <View style={styles.hero}>
             <Image
-              source={require('@/assets/images/notification-permission-hero-v1.png')}
+              source={require('@/assets/images/notification_permission_hero_v1.png')}
               style={styles.heroImage}
               resizeMode="contain"
             />
@@ -121,7 +121,7 @@ export function NotificationPermissionScreen({ navigation }: Props) {
         <>
           <View style={styles.hero}>
             <Image
-              source={require('@/assets/images/notification-permission-hero-v2.png')}
+              source={require('@/assets/images/notification_permission_hero_v2.png')}
               style={styles.heroImage}
               resizeMode="contain"
             />
