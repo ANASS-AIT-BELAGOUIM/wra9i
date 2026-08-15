@@ -375,22 +375,28 @@ const styles = StyleSheet.create({
     width: 48,
   },
   tabsRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.xs,
+    paddingVertical: 2,
   },
   pill: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     backgroundColor: colors.backgroundSubtle,
-    borderRadius: 16,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
+    borderRadius: 20,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
   pillActive: {
     backgroundColor: colors.primary,
   },
   pillText: {
     color: colors.textSecondary,
-    fontSize: typography.sizes.caption,
+    fontSize: 12,
     fontWeight: typography.weights.medium,
+    lineHeight: 16,
   },
   pillTextActive: {
     color: colors.white,
