@@ -20,7 +20,7 @@ type Filter = 'all' | DocumentStatus;
 const filters: Array<{ key: Filter; label: string }> = [
   { key: 'all', label: 'Tous' },
   { key: 'upToDate', label: 'À jour' },
-  { key: 'expiringSoon', label: 'Bientôt expirés' },
+  { key: 'expiringSoon', label: 'Bientôt' },
   { key: 'expired', label: 'Expirés' },
 ];
 
@@ -178,7 +178,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
                 <Ionicons name="time-outline" size={20} color={colors.warning} />
               </View>
               <Text style={styles.statValue}>{stats.expiringSoon}</Text>
-              <Text style={[styles.statLabel, { color: colors.warning }]}>Bientôt expirés</Text>
+              <Text style={[styles.statLabel, { color: colors.warning }]}>Bientôt</Text>
             </View>
             <View style={[styles.statCard, { backgroundColor: '#fef2f2' }]}>
               <View style={[styles.statIconWrap, { backgroundColor: '#fee2e2' }]}>
