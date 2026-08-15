@@ -234,14 +234,14 @@ const styles = StyleSheet.create({
   heroContainer: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingVertical: spacing.xs,
   },
   heroImageWrapper: {
     borderRadius: radii.md,
-    height: 90,
+    height: 72,
     overflow: 'hidden',
-    width: 90,
+    width: 72,
   },
   photo: {
     height: '100%',
@@ -256,8 +256,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   hero3dImage: {
-    width: 80,
-    height: 80,
+    width: 62,
+    height: 62,
     resizeMode: 'contain',
   },
   heroCopy: {

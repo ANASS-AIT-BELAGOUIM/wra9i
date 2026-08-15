@@ -42,7 +42,7 @@ export function VehicleAddedScreen({ navigation, route }: Props) {
                   <Image source={{ uri: vehicle.photo }} style={styles.photo} />
                 ) : typeOption ? (
                   <View style={[styles.placeholder, { backgroundColor: typeOption.bgColor }]}>
-                    <Image source={typeOption.image} style={{ width: 80, height: 80, resizeMode: 'contain', right: 2 }} />
+                    <Image source={typeOption.image} style={{ width: 48, height: 48, resizeMode: 'contain' }} />
                   </View>
                 ) : (
                   <View style={styles.placeholder}>
@@ -165,12 +165,12 @@ const styles = StyleSheet.create({
   heroContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.sm,
   },
   heroImageWrapper: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
+    width: 60,
+    height: 60,
+    borderRadius: 12,
     backgroundColor: '#F5F7FA',
     alignItems: 'center',
     justifyContent: 'center',

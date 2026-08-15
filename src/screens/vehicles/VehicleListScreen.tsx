@@ -421,30 +421,30 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: 10,
   },
   imageWrapper: {
-    height: 80,
+    height: 58,
     position: 'relative',
-    width: 80,
+    width: 58,
   },
   vehicleImage: {
-    borderRadius: 8,
+    borderRadius: 10,
     height: '100%',
     width: '100%',
   },
   placeholderImage: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: 8,
+    borderRadius: 10,
     height: '100%',
     justifyContent: 'center',
     width: '100%',
     overflow: 'hidden',
   },
   type3dImage: {
-    width: 68,
-    height: 68,
+    width: 46,
+    height: 46,
     resizeMode: 'contain',
   },
   activeBadge: {
