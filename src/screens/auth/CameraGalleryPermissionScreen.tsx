@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
@@ -11,6 +13,7 @@ import type { RootStackParamList } from '@/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'CameraGalleryPermission'>;
 
 export function CameraGalleryPermissionScreen({ navigation }: Props) {
+  const [requesting, setRequesting] = useState(false);
   const { loading: appDataLoading, updateSettings } = useAppData();
 
   const finishAndGoToApp = async (permission: 'granted' | 'denied') => {
@@ -26,8 +29,23 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
     }
   };
 
-  const handleContinue = async () => {
-    await finishAndGoToApp('granted');
+  const handleAuthorize = async () => {
+    if (requesting) return;
+    setRequesting(true);
+    try {
+      if (Platform.OS !== 'web') {
+        const cameraResult = await ImagePicker.requestCameraPermissionsAsync();
+        const libraryResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        const isGranted = cameraResult.granted || libraryResult.granted;
+        await finishAndGoToApp(isGranted ? 'granted' : 'denied');
+      } else {
+        await finishAndGoToApp('granted');
+      }
+    } catch {
+      await finishAndGoToApp('denied');
+    } finally {
+      setRequesting(false);
+    }
   };
 
   const handleSkip = async () => {
@@ -40,7 +58,6 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
         subtitle="Cette autorisation est requise pour ajouter des documents."
         title="Accès Caméra & Galerie"
         align="center"
-        onBack={() => navigation.goBack()}
       />
       
       <View style={styles.hero}>
@@ -63,12 +80,14 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
       
       <View style={styles.actions}>
         <AppButton
-          onPress={handleContinue}
-          title="Continuer"
+          loading={requesting}
+          onPress={() => void handleAuthorize()}
+          title="Autoriser"
         />
         <AppButton
-          onPress={handleSkip}
-          title="Plus tard"
+          disabled={requesting}
+          onPress={() => void handleSkip()}
+          title="Ne pas autoriser"
           variant="outline"
         />
       </View>

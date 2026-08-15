@@ -92,6 +92,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       NotificationsList: 'notifications',
       NotificationDetails: 'notification/:notificationId',
       NotificationPermission: 'notification-permission',
+      CameraGalleryPermission: 'camera-permission',
       GlobalSearch: 'search',
       Settings: 'settings',
       HelpFAQ: 'faq',
