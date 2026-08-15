@@ -52,7 +52,7 @@ export function AppHeader({
         >
           <Ionicons color={colors.text} name="chevron-back" size={22} />
         </Pressable>
-      ) : (
+      ) : isCentered ? null : (
         <View style={styles.placeholderBtn} />
       )}
       

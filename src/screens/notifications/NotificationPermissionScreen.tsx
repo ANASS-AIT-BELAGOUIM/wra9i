@@ -107,12 +107,14 @@ export function NotificationPermissionScreen({ navigation }: Props) {
           
           <View style={styles.actions}>
             <AppButton
-              onPress={() => setStep(2)}
-              title="Continuer"
+              loading={requesting}
+              onPress={() => void requestPermission()}
+              title="Autoriser"
             />
             <AppButton
-              onPress={() => void continueToApp()}
-              title="Plus tard"
+              disabled={requesting}
+              onPress={() => void continueToApp('denied')}
+              title="Ne pas autoriser"
               variant="outline"
             />
           </View>
