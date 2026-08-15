@@ -48,6 +48,11 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d82e26f6-40bc-4a4d-bfc0-891aea6431de"
+      }
+    }
   }
 }

@@ -1,0 +1,7 @@
+node_modules/
+.git/
+.expo/
+.gemini/
+dist/
+web-build/
+*.log
