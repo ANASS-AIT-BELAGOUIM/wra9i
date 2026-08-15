@@ -4,6 +4,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
+import { onboardingService } from '@/services/onboardingService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 
@@ -12,18 +13,25 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CameraGalleryPermission
 export function CameraGalleryPermissionScreen({ navigation }: Props) {
   const { loading: appDataLoading, updateSettings } = useAppData();
 
-  const handleContinue = async () => {
-    if (!appDataLoading) {
-      await updateSettings({ cameraPermission: 'granted' }); // MVP logic
+  const finishAndGoToApp = async (permission: 'granted' | 'denied') => {
+    try {
+      if (!appDataLoading) {
+        await updateSettings({ cameraPermission: permission });
+      }
+    } catch {
+      // ignore
+    } finally {
+      await onboardingService.complete();
+      navigation.replace('MainTabs');
     }
-    navigation.goBack();
+  };
+
+  const handleContinue = async () => {
+    await finishAndGoToApp('granted');
   };
 
   const handleSkip = async () => {
-    if (!appDataLoading) {
-      await updateSettings({ cameraPermission: 'denied' });
-    }
-    navigation.goBack();
+    await finishAndGoToApp('denied');
   };
 
   return (

@@ -17,9 +17,8 @@ export function Onboarding2Screen({ navigation }: Props) {
       highlight="simplement"
       nextLabel="Suivant"
       onNext={() => navigation.navigate('Onboarding3')}
-      onSkip={async () => {
-        await onboardingService.complete();
-        navigation.replace('MainTabs');
+      onSkip={() => {
+        navigation.navigate('NotificationPermission');
       }}
       subtitle={"Ajoutez vos véhicules et suivez tous les\ndocuments, entretiens et dépenses en un clic."}
       title="Gérez vos véhicules"

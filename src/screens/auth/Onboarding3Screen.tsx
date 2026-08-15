@@ -15,14 +15,12 @@ export function Onboarding3Screen({ navigation }: Props) {
       heroImage={hero}
       heroLabel="Rappels d’échéances"
       highlight="rappels"
-      nextLabel="Continuer"
-      onNext={async () => {
-        await onboardingService.complete();
-        navigation.replace('MainTabs');
+      nextLabel="Suivant"
+      onNext={() => {
+        navigation.navigate('NotificationPermission');
       }}
-      onSkip={async () => {
-        await onboardingService.complete();
-        navigation.replace('MainTabs');
+      onSkip={() => {
+        navigation.navigate('NotificationPermission');
       }}
       subtitle="Recevez des rappels utiles avant les échéances importantes."
       title="Recevez des"

@@ -17,9 +17,8 @@ export function Onboarding1Screen({ navigation }: Props) {
       highlight="documents"
       nextLabel="Suivant"
       onNext={() => navigation.navigate('Onboarding2')}
-      onSkip={async () => {
-        await onboardingService.complete();
-        navigation.replace('MainTabs');
+      onSkip={() => {
+        navigation.navigate('NotificationPermission');
       }}
       subtitle={"Ajoutez, classez et retrouvez tous vos\ndocuments importants en un seul endroit."}
       title="Organisez vos"

@@ -35,11 +35,7 @@ export function NotificationPermissionScreen({ navigation }: Props) {
         'Une erreur est survenue lors de la sauvegarde.',
       );
     } finally {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      } else {
-        navigation.replace('MainTabs', { screen: 'Dashboard' });
-      }
+      navigation.navigate('CameraGalleryPermission');
     }
   };
 
