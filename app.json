@@ -9,7 +9,10 @@
     "backgroundColor": "#F6F8FB",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wra9i.app"
+      "bundleIdentifier": "com.wra9i.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.wra9i.app",

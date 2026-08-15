@@ -9,8 +9,8 @@ import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
-const logo = require('../../assets/images/splash-logo-mark-v2.png');
-const heroImage = require('../../assets/images/dashboard-hero.png');
+const logo = require('@/assets/images/splash-logo-mark-v2.png');
+const heroImage = require('@/assets/images/dashboard-hero.png');
 
 const { height } = Dimensions.get('window');
 

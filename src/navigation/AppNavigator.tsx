@@ -8,6 +8,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { CameraGalleryPermissionScreen } from '@/screens/auth/CameraGalleryPermissionScreen';
 import { Onboarding1Screen } from '@/screens/auth/Onboarding1Screen';
@@ -102,6 +103,7 @@ const linking: LinkingOptions<RootStackParamList> = {
 
 export function AppNavigator() {
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const subscription = Notifications.addNotificationResponseReceivedListener(
       (response) => openNotificationData(response.notification.request.content.data),
     );
