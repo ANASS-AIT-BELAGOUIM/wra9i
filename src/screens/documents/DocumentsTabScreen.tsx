@@ -149,8 +149,19 @@ export function DocumentsTabScreen() {
                 value={query}
               />
             </View>
-            <Pressable style={styles.filterButton} onPress={() => setShowTabs((v) => !v)}>
-              <Ionicons name="filter-outline" size={20} color={showTabs ? colors.primary : colors.textSecondary} />
+            <Pressable
+              accessibilityLabel="Filtrer"
+              onPress={() => setShowTabs((v) => !v)}
+              style={[
+                styles.filterButton,
+                (showTabs || filter !== 'all') && { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+              ]}
+            >
+              <Ionicons
+                name="options-outline"
+                size={20}
+                color={showTabs || filter !== 'all' ? colors.primary : colors.textSecondary}
+              />
             </Pressable>
           </View>
 
