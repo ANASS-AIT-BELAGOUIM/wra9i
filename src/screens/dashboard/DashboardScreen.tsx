@@ -86,14 +86,14 @@ export function DashboardScreen() {
             onPress={() => navigation.navigate('GlobalSearch')}
             style={styles.headerIconBtn}
           >
-            <Ionicons color={colors.text} name="search-outline" size={20} />
+            <Ionicons color={colors.textSecondary} name="search-outline" size={20} />
           </Pressable>
           <Pressable
             accessibilityLabel="Notifications"
             onPress={() => navigation.navigate('NotificationsList')}
             style={styles.headerIconBtn}
           >
-            <Ionicons color={colors.text} name="notifications-outline" size={20} />
+            <Ionicons color={colors.textSecondary} name="notifications-outline" size={20} />
             {notifications.filter((n) => n.status === 'unread').length > 0 ? (
               <View style={styles.notifBadge}>
                 <Text style={styles.notifBadgeText}>
