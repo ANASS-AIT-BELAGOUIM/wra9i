@@ -16,7 +16,7 @@ export function AboutScreen({ navigation }: Props) {
         align="center"
       />
       <AppCard style={styles.card} padding="large">
-        <Text style={styles.brand}>Wra9i</Text>
+        <Text style={styles.brand}>Wra<Text style={{ color: colors.secondary }}>9i</Text></Text>
         <Text style={styles.tagline}>
           Tous vos papiers de véhicule, organisés au même endroit.
         </Text>

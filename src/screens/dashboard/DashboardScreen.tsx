@@ -75,7 +75,7 @@ export function DashboardScreen() {
       {/* ── Custom Dashboard Header ─────────────────────────────── */}
       <View style={styles.header}>
         <Text style={styles.headerLogo}>
-          Wra<Text style={styles.headerLogoAccent}>9</Text>i
+          Wra<Text style={styles.headerLogoAccent}>9i</Text>
         </Text>
 
         <View style={styles.headerRight}>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   headerLogoAccent: {
-    color: colors.primary,
+    color: colors.secondary,
   },
   headerRight: {
     alignItems: 'center',
