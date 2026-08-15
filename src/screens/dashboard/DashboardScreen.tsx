@@ -274,11 +274,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: spacing.md,
-    paddingHorizontal: spacing.xs,
+    paddingLeft: 0,
+    paddingRight: spacing.xs,
   },
   logoNavbar: {
-    height: 38,
-    width: 120,
+    height: 46,
+    width: 145,
+    marginLeft: -6,
   },
   headerRight: {
     alignItems: 'center',
