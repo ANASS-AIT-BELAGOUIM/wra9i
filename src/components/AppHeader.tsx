@@ -50,7 +50,7 @@ export function AppHeader({
             pressed && styles.pressed,
           ]}
         >
-          <Ionicons color={colors.text} name="chevron-back" size={22} />
+          <Ionicons color={colors.textSecondary} name="chevron-back" size={22} />
         </Pressable>
       ) : isCentered ? null : (
         <View style={styles.placeholderBtn} />

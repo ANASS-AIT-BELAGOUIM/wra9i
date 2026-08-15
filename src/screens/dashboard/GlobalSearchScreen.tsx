@@ -266,7 +266,7 @@ export function GlobalSearchScreen() {
       {/* Header Search Bar */}
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
+          <Ionicons name="arrow-back" size={24} color={colors.textSecondary} />
         </Pressable>
         <View style={styles.searchInputWrapper}>
           <Ionicons name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />

@@ -64,7 +64,7 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
         align="center"
         action={
           <Pressable onPress={handleMenuPress} style={styles.menuBtn}>
-            <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
+            <Ionicons name="ellipsis-horizontal" size={20} color={colors.textSecondary} />
           </Pressable>
         }
       />
