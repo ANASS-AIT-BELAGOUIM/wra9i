@@ -69,9 +69,10 @@ const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [],
   config: {
     screens: {
+      Splash: '',
       MainTabs: {
         screens: {
-          Dashboard: '',
+          Dashboard: 'dashboard',
           Vehicles: 'vehicles',
           Add: 'add',
           Documents: 'documents',
