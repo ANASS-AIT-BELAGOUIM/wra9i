@@ -143,7 +143,7 @@ export function DocumentsTabScreen() {
             <View style={styles.searchInput}>
               <AppInput
                 hideFocusBorder
-                leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={20} />}
+                leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={18} />}
                 onChangeText={setQuery}
                 placeholder="Rechercher un document, numéro, type..."
                 value={query}
@@ -351,15 +351,16 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   searchInput: {
     flex: 1,
   },
   filterButton: {
     alignItems: 'center',
+    backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: 8,
     borderWidth: 1,
     height: 48,
     justifyContent: 'center',
