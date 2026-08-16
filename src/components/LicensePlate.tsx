@@ -6,7 +6,7 @@ import { parseLicensePlate } from '@/utils/licensePlate';
 type LicensePlateProps = {
   plate: string;
   showCountryCode?: boolean;
-  size?: 'small' | 'medium';
+  size?: 'small' | 'medium' | 'large';
 };
 
 export function LicensePlate({
@@ -16,50 +16,100 @@ export function LicensePlate({
 }: LicensePlateProps) {
   const { number, letter, arabicLetter, province } = parseLicensePlate(plate);
   const isSmall = size === 'small';
+  const isLarge = size === 'large';
+
+  const displayArabic = arabicLetter || (letter ? letter : 'ب');
 
   return (
     <View
       style={[
         styles.container,
         isSmall && styles.containerSmall,
+        isLarge && styles.containerLarge,
         !showCountryCode && styles.containerSimple,
       ]}
     >
       {showCountryCode && (
         <>
-          <View style={[styles.leftSection, isSmall && styles.leftSectionSmall]}>
-            <Text style={[styles.maText, isSmall && styles.maTextSmall]}>MA</Text>
+          <View
+            style={[
+              styles.leftSection,
+              isSmall && styles.leftSectionSmall,
+              isLarge && styles.leftSectionLarge,
+            ]}
+          >
+            <Text
+              style={[
+                styles.maText,
+                isSmall && styles.maTextSmall,
+                isLarge && styles.maTextLarge,
+              ]}
+            >
+              MA
+            </Text>
           </View>
           <View style={styles.verticalDivider} />
         </>
       )}
 
       {/* Number Section */}
-      <View style={[styles.numberSection, isSmall && styles.sectionSmall]}>
-        <Text style={[styles.numberText, isSmall && styles.numberTextSmall]}>
-          {number || '00000'}
+      <View
+        style={[
+          styles.numberSection,
+          isSmall && styles.sectionSmall,
+          isLarge && styles.sectionLarge,
+        ]}
+      >
+        <Text
+          style={[
+            styles.numberText,
+            isSmall && styles.numberTextSmall,
+            isLarge && styles.numberTextLarge,
+          ]}
+        >
+          {number || '12345'}
         </Text>
       </View>
 
       <View style={styles.verticalDivider} />
 
-      {/* Letter Section (Stacked Arabic & Latin) */}
-      <View style={[styles.letterSection, isSmall && styles.sectionSmall]}>
-        <Text style={[styles.arabicText, isSmall && styles.arabicTextSmall]}>
-          {arabicLetter || 'أ'}
-        </Text>
-        <View style={styles.horizontalDivider} />
-        <Text style={[styles.latinText, isSmall && styles.latinTextSmall]}>
-          {letter || 'A'}
+      {/* Letter Section (Arabic Letter displayed for Moroccan plates) */}
+      <View
+        style={[
+          styles.letterSection,
+          isSmall && styles.sectionSmall,
+          isLarge && styles.sectionLarge,
+        ]}
+      >
+        <Text
+          style={[
+            styles.arabicText,
+            isSmall && styles.arabicTextSmall,
+            isLarge && styles.arabicTextLarge,
+          ]}
+        >
+          {displayArabic}
         </Text>
       </View>
 
       <View style={styles.verticalDivider} />
 
       {/* Province Section */}
-      <View style={[styles.provinceSection, isSmall && styles.sectionSmall]}>
-        <Text style={[styles.provinceText, isSmall && styles.provinceTextSmall]}>
-          {province || '00'}
+      <View
+        style={[
+          styles.provinceSection,
+          isSmall && styles.sectionSmall,
+          isLarge && styles.sectionLarge,
+        ]}
+      >
+        <Text
+          style={[
+            styles.provinceText,
+            isSmall && styles.provinceTextSmall,
+            isLarge && styles.provinceTextLarge,
+          ]}
+        >
+          {province || '6'}
         </Text>
       </View>
     </View>
@@ -76,12 +126,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     alignSelf: 'flex-start',
-    height: 34,
+    height: 36,
   },
   containerSmall: {
     height: 26,
     borderRadius: 5,
     borderWidth: 1.2,
+  },
+  containerLarge: {
+    height: 48,
+    borderRadius: radii.md,
+    borderWidth: 2,
+    alignSelf: 'center',
   },
   containerSimple: {
     borderWidth: 1,
@@ -89,89 +145,96 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   leftSection: {
-    width: 30,
+    width: 32,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    paddingVertical: 2,
     flexShrink: 0,
   },
   leftSectionSmall: {
     width: 22,
   },
+  leftSectionLarge: {
+    width: 44,
+  },
   maText: {
     color: '#111827',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: typography.weights.bold,
   },
   maTextSmall: {
     fontSize: 9,
   },
+  maTextLarge: {
+    fontSize: 16,
+  },
   verticalDivider: {
-    width: 1.2,
+    width: 1.5,
     height: '100%',
     backgroundColor: '#111827',
     flexShrink: 0,
   },
   numberSection: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     justifyContent: 'center',
     alignItems: 'center',
+    minWidth: 50,
   },
   sectionSmall: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
+    minWidth: 35,
+  },
+  sectionLarge: {
+    paddingHorizontal: 16,
+    minWidth: 80,
   },
   numberText: {
     color: '#111827',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: typography.weights.bold,
+    letterSpacing: 0.5,
   },
   numberTextSmall: {
     fontSize: 11,
+    letterSpacing: 0,
+  },
+  numberTextLarge: {
+    fontSize: 20,
+    letterSpacing: 1,
   },
   letterSection: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     justifyContent: 'center',
     alignItems: 'center',
+    minWidth: 35,
   },
   arabicText: {
     color: '#111827',
-    fontSize: 11,
+    fontSize: 16,
     fontWeight: typography.weights.bold,
-    lineHeight: 12,
   },
   arabicTextSmall: {
-    fontSize: 9,
-    lineHeight: 9,
+    fontSize: 11,
   },
-  horizontalDivider: {
-    width: '75%',
-    height: 1.2,
-    backgroundColor: '#111827',
-    marginVertical: 1,
-  },
-  latinText: {
-    color: '#111827',
-    fontSize: 9,
-    fontWeight: typography.weights.bold,
-    lineHeight: 10,
-  },
-  latinTextSmall: {
-    fontSize: 8,
-    lineHeight: 8,
+  arabicTextLarge: {
+    fontSize: 22,
   },
   provinceSection: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     justifyContent: 'center',
     alignItems: 'center',
+    minWidth: 35,
   },
   provinceText: {
     color: '#111827',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: typography.weights.bold,
   },
   provinceTextSmall: {
     fontSize: 11,
+  },
+  provinceTextLarge: {
+    fontSize: 20,
   },
 });

@@ -14,6 +14,7 @@ import { colors, radii, shadows, spacing, typography } from '@/theme';
 import type { Vehicle, VehicleType } from '@/types/models';
 import { vehicleTypeLabels } from '@/utils/vehicle';
 import { vehicleTypeOptions } from '@/screens/vehicles/ChooseVehicleTypeScreen';
+import { isValidLicensePlate } from '@/utils/licensePlate';
 import {
   getBrandsForType,
   getFuelTypesForType,
@@ -57,13 +58,7 @@ export function VehicleForm({
   const parsedYear = year ? Number(year) : undefined;
 
   // License plate validation
-  // Expect format like "12345 | A | 33" -> must have 3 parts filled
-  const licenseParts = licensePlate.split(' | ');
-  const isLicenseValid =
-    licenseParts.length === 3 &&
-    licenseParts[0].length > 0 &&
-    licenseParts[1].length > 0 &&
-    licenseParts[2].length > 0;
+  const isLicenseValid = isValidLicensePlate(licensePlate);
 
   const handleBrandChange = (newBrand: string) => {
     setBrand(newBrand);
@@ -89,7 +84,7 @@ export function VehicleForm({
         type,
         brand: brand.trim(),
         model: model.trim(),
-        licensePlate: licensePlate.trim().toUpperCase(),
+        licensePlate: licensePlate.trim(),
         year: parsedYear,
         fuelType: fuelType.trim() || undefined,
         photo,

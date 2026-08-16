@@ -2,7 +2,7 @@ import type {
   Vehicle,
   VehicleDocument,
 } from '@/types/models';
-import { isValidLicensePlate } from '@/utils/licensePlate';
+import { isValidLicensePlate, parseLicensePlate } from '@/utils/licensePlate';
 
 export { isValidLicensePlate };
 
@@ -56,7 +56,8 @@ export function validateDocument(
 }
 
 function normalizePlate(value: string): string {
-  return value.replace(/[\s-|]/g, '').toLocaleUpperCase('fr');
+  const { number, letter, province } = parseLicensePlate(value);
+  return `${number}${letter}${province}`;
 }
 
 function assertVehicle(vehicleId: string, vehicleIds: Set<string>): void {
