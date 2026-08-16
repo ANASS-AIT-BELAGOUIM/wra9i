@@ -12,6 +12,7 @@ import type { RootStackParamList } from '@/types';
 import type { BadgeVariant } from '@/components/Badge';
 import type { DocumentStatus } from '@/types/models';
 import { formatDate, getDocumentStatus } from '@/utils/date';
+import { navigateToAddDocument } from '@/utils/navigationHelpers';
 import { vehicleName } from '@/utils/vehicle';
 
 type Filter = 'all' | DocumentStatus;
@@ -127,7 +128,7 @@ export function DocumentsTabScreen() {
               Ajoutez un document pour suivre vos échéances.
             </Text>
             <AppButton
-              onPress={() => navigation.navigate('AddDocument')}
+              onPress={() => void navigateToAddDocument(navigation)}
               title="Ajouter un document"
               leftIcon={<Ionicons name="add" size={20} color={colors.white} />}
               style={styles.emptyBtn}

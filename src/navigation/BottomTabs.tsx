@@ -12,6 +12,7 @@ import { SettingsScreen } from '@/screens/profile/SettingsScreen';
 import { VehicleListScreen } from '@/screens/vehicles/VehicleListScreen';
 import { colors, shadows, spacing, typography } from '@/theme';
 import type { BottomTabParamList, RootStackParamList } from '@/types';
+import { navigateToAddDocument } from '@/utils/navigationHelpers';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -113,7 +114,7 @@ export function BottomTabs() {
               if (currentTab === 'Vehicles') {
                 rootNavigation.navigate('ChooseVehicleType');
               } else if (currentTab === 'Documents') {
-                rootNavigation.navigate('AddDocument');
+                void navigateToAddDocument(rootNavigation);
               } else {
                 setShowAddModal(true);
               }
@@ -134,7 +135,7 @@ export function BottomTabs() {
         visible={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAddVehicle={() => rootNavigation.navigate('ChooseVehicleType')}
-        onAddDocument={() => rootNavigation.navigate('AddDocument')}
+        onAddDocument={() => void navigateToAddDocument(rootNavigation)}
       />
     </>
   );

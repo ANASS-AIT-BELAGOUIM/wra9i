@@ -17,7 +17,10 @@ export type RootStackParamList = {
   Onboarding2: undefined;
   Onboarding3: undefined;
   CameraGalleryPermission: undefined;
-  NotificationPermission: undefined;
+  NotificationPermission: {
+    redirectTo?: 'AddDocument' | 'MainTabs';
+    vehicleId?: string;
+  } | undefined;
   MainTabs: NavigatorScreenParams<BottomTabParamList> | undefined;
   GlobalSearch: undefined;
   NotFound: undefined;

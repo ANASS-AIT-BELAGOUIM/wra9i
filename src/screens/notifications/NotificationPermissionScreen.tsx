@@ -11,7 +11,7 @@ import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NotificationPermission'>;
 
-export function NotificationPermissionScreen({ navigation }: Props) {
+export function NotificationPermissionScreen({ navigation, route }: Props) {
   const [requesting, setRequesting] = useState(false);
   const [step, setStep] = useState<0 | 2>(0);
   const {
@@ -35,7 +35,11 @@ export function NotificationPermissionScreen({ navigation }: Props) {
         'Une erreur est survenue lors de la sauvegarde.',
       );
     } finally {
-      navigation.navigate('CameraGalleryPermission');
+      if (route.params?.redirectTo === 'AddDocument') {
+        navigation.replace('AddDocument', route.params.vehicleId ? { vehicleId: route.params.vehicleId } : undefined);
+      } else {
+        navigation.navigate('CameraGalleryPermission');
+      }
     }
   };
 
