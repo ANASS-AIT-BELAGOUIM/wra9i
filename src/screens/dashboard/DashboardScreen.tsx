@@ -64,7 +64,7 @@ export function DashboardScreen() {
 
   // ─── Derived data ───────────────────────────────────────────────
   const expiredDocuments = documents.filter(
-    (document) => getDocumentStatus(document.expirationDate) === 'expired',
+    (document) => getDocumentStatus(document.expirationDate, document.type) === 'expired',
   ).length;
 
   const hasVehicles = vehicles.length > 0;

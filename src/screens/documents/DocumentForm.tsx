@@ -7,6 +7,10 @@ import type { DocumentInput } from '@/services/appDataService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { Vehicle, VehicleDocument, VehicleType } from '@/types/models';
 import { getDocumentStatus } from '@/utils/date';
+import {
+  doesDocumentTypeRequireExpiration,
+  getDocumentTypesForVehicleType,
+} from '@/utils/documentData';
 import { vehicleName } from '@/utils/vehicle';
 
 function getVehicleImage(type?: VehicleType) {
@@ -15,21 +19,13 @@ function getVehicleImage(type?: VehicleType) {
       return require('@/assets/images/vehicle-type-taxi-3d-v1.png');
     case 'truck':
       return require('@/assets/images/vehicle-type-truck-3d-v1.png');
+    case 'motorcycle':
+      return require('@/assets/images/vehicle-type-car-3d-v1.png');
     case 'personal_car':
     default:
       return require('@/assets/images/vehicle-type-car-3d-v1.png');
   }
 }
-
-const documentTypes = [
-  'Assurance',
-  'Carte grise',
-  'Visite technique',
-  'Autorisation de circulation',
-  'Permis de transport',
-  'Taxe',
-  'Autre',
-] as const;
 
 export type DocumentFormValues = DocumentInput;
 
@@ -63,15 +59,21 @@ export function DocumentForm({
   const [vehicleModalVisible, setVehicleModalVisible] = useState(false);
   const [typeModalVisible, setTypeModalVisible] = useState(false);
 
+  const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
+  const availableDocTypes = getDocumentTypesForVehicleType(selectedVehicle?.type);
+  const requiresExpiration = type ? doesDocumentTypeRequireExpiration(type) : true;
+
   const submit = async () => {
     setSubmitted(true);
-    if (!vehicleId || !type || !expirationDate) return;
+    if (!vehicleId || !type) return;
+    if (requiresExpiration && !expirationDate) return;
+
     setSaving(true);
     try {
       await onSubmit({
         vehicleId,
         type,
-        expirationDate,
+        expirationDate: requiresExpiration ? expirationDate : 'N/A',
         fileName,
         filePath,
       });
@@ -80,8 +82,10 @@ export function DocumentForm({
     }
   };
 
-  const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
-  const computedStatus = expirationDate ? getDocumentStatus(expirationDate) : null;
+  const computedStatus =
+    requiresExpiration && expirationDate
+      ? getDocumentStatus(expirationDate, type)
+      : 'upToDate';
 
   return (
     <View style={styles.form}>
@@ -149,40 +153,52 @@ export function DocumentForm({
           <Text style={styles.error}>Choisissez un type de document.</Text>
         )}
 
-        <DateInput
-          error={
-            submitted && !expirationDate
-              ? 'La date est obligatoire.'
-              : undefined
-          }
-          label="Date d'expiration"
-          onChange={setExpirationDate}
-          required
-          value={expirationDate}
-        />
+        {/* Expiration date ONLY shown when requiresExpiration is true */}
+        {requiresExpiration ? (
+          <>
+            <DateInput
+              error={
+                submitted && !expirationDate
+                  ? 'La date est obligatoire.'
+                  : undefined
+              }
+              label="Date d'expiration"
+              onChange={setExpirationDate}
+              required
+              value={expirationDate}
+            />
 
-        <Text style={styles.label}>Statut (calculé automatiquement)</Text>
-        <View style={styles.statusGrid}>
-          <View style={[styles.statusCard, computedStatus === 'upToDate' && styles.statusCardActiveUpToDate]}>
-            <Ionicons name="checkmark-circle-outline" size={26} color={computedStatus === 'upToDate' ? colors.success : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'upToDate' && { color: colors.success, fontWeight: '700' }]}>À jour</Text>
-          </View>
+            <Text style={styles.label}>Statut (calculé automatiquement)</Text>
+            <View style={styles.statusGrid}>
+              <View style={[styles.statusCard, computedStatus === 'upToDate' && styles.statusCardActiveUpToDate]}>
+                <Ionicons name="checkmark-circle-outline" size={26} color={computedStatus === 'upToDate' ? colors.success : colors.textMuted} />
+                <Text style={[styles.statusLabel, computedStatus === 'upToDate' && { color: colors.success, fontWeight: '700' }]}>À jour</Text>
+              </View>
 
-          <View style={[styles.statusCard, computedStatus === 'expiringSoon' && styles.statusCardActiveWarning]}>
-            <Ionicons name="time-outline" size={26} color={computedStatus === 'expiringSoon' ? colors.warning : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'expiringSoon' && { color: colors.warning, fontWeight: '700' }]}>Bientôt expiré</Text>
-          </View>
+              <View style={[styles.statusCard, computedStatus === 'expiringSoon' && styles.statusCardActiveWarning]}>
+                <Ionicons name="time-outline" size={26} color={computedStatus === 'expiringSoon' ? colors.warning : colors.textMuted} />
+                <Text style={[styles.statusLabel, computedStatus === 'expiringSoon' && { color: colors.warning, fontWeight: '700' }]}>Bientôt expiré</Text>
+              </View>
 
-          <View style={[styles.statusCard, computedStatus === 'expired' && styles.statusCardActiveDanger]}>
-            <MaterialCommunityIcons name="file-cancel-outline" size={26} color={computedStatus === 'expired' ? colors.danger : colors.textMuted} />
-            <Text style={[styles.statusLabel, computedStatus === 'expired' && { color: colors.danger, fontWeight: '700' }]}>Expiré</Text>
-          </View>
+              <View style={[styles.statusCard, computedStatus === 'expired' && styles.statusCardActiveDanger]}>
+                <MaterialCommunityIcons name="file-cancel-outline" size={26} color={computedStatus === 'expired' ? colors.danger : colors.textMuted} />
+                <Text style={[styles.statusLabel, computedStatus === 'expired' && { color: colors.danger, fontWeight: '700' }]}>Expiré</Text>
+              </View>
 
-          <View style={[styles.statusCard, !computedStatus && styles.statusCardActiveMuted]}>
-            <Ionicons name="remove-circle-outline" size={26} color={!computedStatus ? colors.textSecondary : colors.textMuted} />
-            <Text style={[styles.statusLabel, !computedStatus && { color: colors.textSecondary, fontWeight: '700' }]}>Non applicable</Text>
+              <View style={[styles.statusCard, !computedStatus && styles.statusCardActiveMuted]}>
+                <Ionicons name="remove-circle-outline" size={26} color={!computedStatus ? colors.textSecondary : colors.textMuted} />
+                <Text style={[styles.statusLabel, !computedStatus && { color: colors.textSecondary, fontWeight: '700' }]}>Non applicable</Text>
+              </View>
+            </View>
+          </>
+        ) : (
+          <View style={styles.noExpirationNotice}>
+            <Ionicons name="shield-checkmark-outline" size={20} color={colors.success} />
+            <Text style={styles.noExpirationNoticeText}>
+              Ce document est permanent (sans date d'expiration).
+            </Text>
           </View>
-        </View>
+        )}
       </View>
 
       {/* Fichier du document */}
@@ -232,12 +248,15 @@ export function DocumentForm({
                   onPress={() => {
                     setVehicleId(v.id);
                     setVehicleModalVisible(false);
+                    // Check if current type is valid for new vehicle
+                    const newAvailable = getDocumentTypesForVehicleType(v.type);
+                    if (type && !newAvailable.some((dt) => dt.name === type)) {
+                      setType('');
+                      setExpirationDate('');
+                    }
                   }}
                 >
-                  <Ionicons name="car-outline" size={20} color={colors.textSecondary} />
-                  <Text style={styles.modalItemText}>
-                    {vehicleName(v.brand, v.model)} ({v.licensePlate})
-                  </Text>
+                  <Text style={styles.modalItemText}>{vehicleName(v.brand, v.model)}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -251,16 +270,29 @@ export function DocumentForm({
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Type de document</Text>
             <ScrollView style={styles.modalScroll}>
-              {documentTypes.map((t) => (
+              {availableDocTypes.map((t) => (
                 <Pressable
-                  key={t}
+                  key={t.id}
                   style={styles.modalItem}
                   onPress={() => {
-                    setType(t);
+                    setType(t.name);
+                    if (!t.requiresExpirationDate) {
+                      setExpirationDate('N/A');
+                    } else if (expirationDate === 'N/A') {
+                      setExpirationDate('');
+                    }
                     setTypeModalVisible(false);
                   }}
                 >
-                  <Text style={styles.modalItemText}>{t}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.modalItemText}>{t.name}</Text>
+                    {!t.requiresExpirationDate && (
+                      <Text style={styles.noExpirationBadge}>Permanent (Sans expiration)</Text>
+                    )}
+                  </View>
+                  {type === t.name && (
+                    <Ionicons name="checkmark" size={20} color={colors.primary} />
+                  )}
                 </Pressable>
               ))}
             </ScrollView>
@@ -300,59 +332,21 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
-  },
-  label: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.medium,
-  },
-  required: {
-    color: colors.danger,
-  },
-  dropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.md,
-    height: 48,
-    backgroundColor: colors.surface,
-  },
-  dropdownLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  errorBorder: {
-    borderColor: colors.danger,
-  },
-  dropdownText: {
-    fontSize: typography.sizes.body,
     color: colors.text,
-  },
-  dropdownPlaceholder: {
-    color: colors.textMuted,
-  },
-  error: {
-    color: colors.danger,
-    fontSize: typography.sizes.caption,
-    marginTop: 2,
   },
   vehicleCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    padding: spacing.md,
     backgroundColor: colors.surface,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.card,
-    padding: spacing.md,
+    gap: spacing.md,
   },
   vehicleImage: {
-    width: 80,
-    height: 40,
-    marginRight: spacing.md,
+    width: 48,
+    height: 48,
   },
   vehicleInfo: {
     flex: 1,
@@ -361,47 +355,107 @@ const styles = StyleSheet.create({
   vehicleTitle: {
     fontSize: typography.sizes.body,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.text,
   },
   vehiclePlateRow: {
-    marginTop: 2,
+    alignItems: 'flex-start',
+  },
+  label: {
+    fontSize: typography.sizes.small,
+    fontWeight: typography.weights.semibold,
+    color: colors.text,
+    marginTop: spacing.xs,
+  },
+  required: {
+    color: colors.danger,
+  },
+  dropdown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    height: 48,
+    backgroundColor: colors.backgroundSubtle,
+    borderRadius: radii.input,
+    borderWidth: 1.5,
+    borderColor: colors.transparent,
+  },
+  dropdownLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dropdownText: {
+    fontSize: typography.sizes.body,
+    color: colors.text,
+  },
+  dropdownPlaceholder: {
+    color: colors.textSecondary,
+  },
+  errorBorder: {
+    borderColor: colors.danger,
+  },
+  error: {
+    fontSize: typography.sizes.caption,
+    color: colors.danger,
+    marginTop: -spacing.xs,
   },
   statusGrid: {
     flexDirection: 'row',
-    gap: spacing.xs,
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   statusCard: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
+    width: '48%',
+    padding: spacing.md,
     backgroundColor: colors.backgroundSubtle,
+    borderRadius: radii.md,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.md,
-    gap: 4,
+    gap: spacing.xs,
+    borderWidth: 1.5,
+    borderColor: colors.transparent,
   },
   statusCardActiveUpToDate: {
+    backgroundColor: '#ECFDF5',
     borderColor: colors.success,
-    backgroundColor: '#f0fdf4',
   },
   statusCardActiveWarning: {
+    backgroundColor: '#FFFBEB',
     borderColor: colors.warning,
-    backgroundColor: '#fffbeb',
   },
   statusCardActiveDanger: {
+    backgroundColor: '#FEF2F2',
     borderColor: colors.danger,
-    backgroundColor: '#fef2f2',
   },
   statusCardActiveMuted: {
-    borderColor: colors.textSecondary,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.backgroundSubtle,
+    borderColor: colors.border,
   },
   statusLabel: {
-    fontSize: 9,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+  },
+  noExpirationNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+    borderWidth: 1,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    marginTop: spacing.xs,
+  },
+  noExpirationNoticeText: {
+    fontSize: typography.sizes.caption,
+    color: '#065F46',
     fontWeight: typography.weights.medium,
-    color: colors.textMuted,
-    textAlign: 'center',
+    flex: 1,
+  },
+  noExpirationBadge: {
+    fontSize: 11,
+    color: colors.success,
+    fontWeight: '600',
+    marginTop: 2,
   },
   formActions: {
     gap: spacing.md,
@@ -409,32 +463,32 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    padding: spacing.lg,
   },
   modalContent: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
     padding: spacing.lg,
     maxHeight: '70%',
   },
   modalTitle: {
-    fontSize: typography.sizes.title,
+    fontSize: typography.sizes.titleL,
     fontWeight: typography.weights.bold,
     color: colors.text,
     marginBottom: spacing.md,
   },
   modalScroll: {
-    maxHeight: 400,
+    maxHeight: 300,
   },
   modalItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    gap: spacing.sm,
   },
   modalItemText: {
     fontSize: typography.sizes.body,

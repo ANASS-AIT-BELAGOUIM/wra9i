@@ -1,9 +1,10 @@
 import type { DocumentStatus } from '@/types/models';
+import { doesDocumentTypeRequireExpiration } from './documentData';
 
 export const EXPIRATION_WARNING_DAYS = 30;
 
 export function formatDate(value?: string): string {
-  if (!value) return 'Non renseignée';
+  if (!value || value === 'N/A') return 'Non applicable';
   const [year, month, day] = value.split('-');
   return year && month && day ? `${day}/${month}/${year}` : value;
 }
@@ -21,7 +22,16 @@ export function daysUntil(value: string): number {
   return Math.ceil((target.getTime() - now.getTime()) / 86_400_000);
 }
 
-export function getDocumentStatus(expirationDate: string): DocumentStatus {
+export function getDocumentStatus(
+  expirationDate?: string,
+  documentType?: string,
+): DocumentStatus {
+  if (documentType && !doesDocumentTypeRequireExpiration(documentType)) {
+    return 'upToDate';
+  }
+  if (!expirationDate || expirationDate === 'N/A') {
+    return 'upToDate';
+  }
   const remainingDays = daysUntil(expirationDate);
   if (remainingDays < 0) return 'expired';
   if (remainingDays <= EXPIRATION_WARNING_DAYS) return 'expiringSoon';

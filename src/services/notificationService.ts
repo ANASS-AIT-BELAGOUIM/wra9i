@@ -13,6 +13,7 @@ import type {
   VehicleDocument,
 } from '@/types/models';
 import { daysUntil, formatDate, getDocumentStatus } from '@/utils/date';
+import { doesDocumentTypeRequireExpiration } from '@/utils/documentData';
 
 export type {
   AppNotification,
@@ -34,8 +35,9 @@ export const notificationService = {
     const notifyUpToDate = settings?.notifyUpToDate ?? false;
 
     const documentNotifications = documents.flatMap<AppNotification>((document) => {
+      if (!doesDocumentTypeRequireExpiration(document.type)) return [];
       const days = daysUntil(document.expirationDate);
-      let status = getDocumentStatus(document.expirationDate);
+      let status = getDocumentStatus(document.expirationDate, document.type);
 
       // Re-evaluate expiringSoon based on custom user threshold
       if (days > 0 && days <= expiringThreshold) {

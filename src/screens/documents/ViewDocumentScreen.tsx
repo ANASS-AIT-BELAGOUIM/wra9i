@@ -8,6 +8,7 @@ import { useAppData } from '@/context/AppDataContext';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
 import { formatDate } from '@/utils/date';
+import { doesDocumentTypeRequireExpiration } from '@/utils/documentData';
 import { vehicleName } from '@/utils/vehicle';
 import { DeleteDocumentModal } from '@/components/DeleteDocumentModal';
 
@@ -95,15 +96,29 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
             <Text style={styles.docVehicle}>{vehicleName(vehicle.brand, vehicle.model)}</Text>
           )}
 
-          <View style={styles.expirationCard}>
-            <View style={styles.expirationIconWrap}>
-              <Ionicons name="calendar-outline" size={24} color={colors.warning} />
+          {doesDocumentTypeRequireExpiration(document.type) ? (
+            <View style={styles.expirationCard}>
+              <View style={styles.expirationIconWrap}>
+                <Ionicons name="calendar-outline" size={24} color={colors.warning} />
+              </View>
+              <View style={styles.expirationTexts}>
+                <Text style={styles.expirationLabel}>Date d'expiration</Text>
+                <Text style={styles.expirationValue}>{formatDate(document.expirationDate)}</Text>
+              </View>
             </View>
-            <View style={styles.expirationTexts}>
-              <Text style={styles.expirationLabel}>Date d'expiration</Text>
-              <Text style={styles.expirationValue}>{formatDate(document.expirationDate)}</Text>
+          ) : (
+            <View style={styles.expirationCard}>
+              <View style={[styles.expirationIconWrap, { backgroundColor: '#DCFCE7' }]}>
+                <Ionicons name="shield-checkmark-outline" size={24} color={colors.success} />
+              </View>
+              <View style={styles.expirationTexts}>
+                <Text style={styles.expirationLabel}>Statut du document</Text>
+                <Text style={[styles.expirationValue, { color: colors.success }]}>
+                  Document permanent (Sans expiration)
+                </Text>
+              </View>
             </View>
-          </View>
+          )}
 
           <Pressable
             style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}

@@ -41,7 +41,7 @@ export function DocumentsTabScreen() {
     let result = documents;
     if (filter !== 'all') {
       result = result.filter(
-        (doc) => getDocumentStatus(doc.expirationDate) === filter,
+        (doc) => getDocumentStatus(doc.expirationDate, doc.type) === filter,
       );
     }
     if (query.trim()) {
@@ -60,7 +60,7 @@ export function DocumentsTabScreen() {
     return documents.reduce(
       (acc, doc) => {
         acc.total++;
-        const status = getDocumentStatus(doc.expirationDate);
+        const status = getDocumentStatus(doc.expirationDate, doc.type);
         if (status === 'upToDate') acc.upToDate++;
         if (status === 'expiringSoon') acc.expiringSoon++;
         if (status === 'expired') acc.expired++;
@@ -224,7 +224,7 @@ export function DocumentsTabScreen() {
             </View>
           ) : (
             filtered.map((doc) => {
-              const status = getDocumentStatus(doc.expirationDate);
+              const status = getDocumentStatus(doc.expirationDate, doc.type);
               const vehicle = vehicles.find((v) => v.id === doc.vehicleId);
               const iconData = getDocIcon(doc.type);
 
