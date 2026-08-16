@@ -33,6 +33,7 @@ type Props = {
   initial?: VehicleDocument;
   initialVehicleId?: string;
   onCancel: () => void;
+  onPermissionRequired?: () => void;
   onSubmit: (values: DocumentFormValues) => Promise<void>;
   vehicles: Vehicle[];
 };
@@ -41,6 +42,7 @@ export function DocumentForm({
   initial,
   initialVehicleId,
   onCancel,
+  onPermissionRequired,
   onSubmit,
   vehicles,
 }: Props) {
@@ -213,6 +215,7 @@ export function DocumentForm({
           label=""
           placeholderValue="Document PDF à ajouter"
           value={fileName}
+          onPermissionRequired={onPermissionRequired}
           onChange={(name, path) => {
             setFileName(name);
             setFilePath(path);

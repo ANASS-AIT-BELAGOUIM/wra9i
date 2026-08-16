@@ -89,6 +89,7 @@ export function AddDocumentScreen({ navigation, route }: Props) {
         <DocumentForm
           initialVehicleId={route.params?.vehicleId}
           onCancel={() => navigation.goBack()}
+          onPermissionRequired={() => navigation.navigate('CameraGalleryPermission', { returnToForm: true })}
           onSubmit={async (values) => {
             navigation.navigate('UploadPdf', { documentValues: values });
           }}

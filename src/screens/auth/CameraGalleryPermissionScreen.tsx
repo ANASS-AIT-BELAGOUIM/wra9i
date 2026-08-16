@@ -12,9 +12,10 @@ import type { RootStackParamList } from '@/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CameraGalleryPermission'>;
 
-export function CameraGalleryPermissionScreen({ navigation }: Props) {
+export function CameraGalleryPermissionScreen({ navigation, route }: Props) {
   const [requesting, setRequesting] = useState(false);
   const { loading: appDataLoading, updateSettings } = useAppData();
+  const returnToForm = route.params?.returnToForm ?? false;
 
   const finishAndGoToApp = async (permission: 'granted' | 'denied') => {
     try {
@@ -24,8 +25,13 @@ export function CameraGalleryPermissionScreen({ navigation }: Props) {
     } catch {
       // ignore
     } finally {
-      await onboardingService.complete();
-      navigation.replace('MainTabs');
+      if (returnToForm) {
+        // Coming from document form — just go back
+        navigation.goBack();
+      } else {
+        await onboardingService.complete();
+        navigation.replace('MainTabs');
+      }
     }
   };
 

@@ -16,7 +16,7 @@ export type RootStackParamList = {
   Onboarding1: undefined;
   Onboarding2: undefined;
   Onboarding3: undefined;
-  CameraGalleryPermission: undefined;
+  CameraGalleryPermission: { returnToForm?: boolean } | undefined;
   NotificationPermission: {
     redirectTo?: 'AddDocument' | 'MainTabs';
     vehicleId?: string;

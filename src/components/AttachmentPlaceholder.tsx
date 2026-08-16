@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/theme';
 
@@ -10,6 +10,7 @@ type AttachmentPlaceholderProps = {
   description?: string;
   label?: string;
   onChange: (fileName?: string, filePath?: string) => void;
+  onPermissionRequired?: () => void;
   placeholderValue?: string;
   value?: string;
 };
@@ -41,15 +42,51 @@ export function AttachmentPlaceholder({
   description = 'PDF ou Photo (Taille max 5Mo)',
   label,
   onChange,
+  onPermissionRequired,
   value,
 }: AttachmentPlaceholderProps) {
   const [modalVisible, setModalVisible] = useState(false);
+
+  const checkPermissionsAndOpen = async () => {
+    if (Platform.OS === 'web') {
+      setModalVisible(true);
+      return;
+    }
+    // Check current permission status without prompting
+    const cameraStatus = await ImagePicker.getCameraPermissionsAsync();
+    const libraryStatus = await ImagePicker.getMediaLibraryPermissionsAsync();
+    const isGranted = cameraStatus.granted || libraryStatus.granted;
+
+    if (isGranted) {
+      setModalVisible(true);
+    } else if (cameraStatus.canAskAgain || libraryStatus.canAskAgain) {
+      // Permissions not yet asked — navigate to permission screen
+      if (onPermissionRequired) {
+        onPermissionRequired();
+      } else {
+        // Fallback: request inline
+        const cam = await ImagePicker.requestCameraPermissionsAsync();
+        const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (cam.granted || lib.granted) setModalVisible(true);
+      }
+    } else {
+      // Permanently denied — prompt user to go to Settings
+      Alert.alert(
+        'Autorisation requise',
+        'Veuillez autoriser l\'accès à la caméra et à la galerie dans les paramètres de votre téléphone.',
+        [
+          { text: 'Annuler', style: 'cancel' },
+          { text: 'Ouvrir les réglages', onPress: () => void Linking.openSettings() },
+        ],
+      );
+    }
+  };
 
   const handleCardPress = () => {
     if (value) {
       onChange(undefined, undefined);
     } else {
-      setModalVisible(true);
+      void checkPermissionsAndOpen();
     }
   };
 

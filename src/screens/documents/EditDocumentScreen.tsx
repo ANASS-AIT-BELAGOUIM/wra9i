@@ -41,6 +41,7 @@ export function EditDocumentScreen({ navigation, route }: Props) {
         <DocumentForm
           initial={document}
           onCancel={() => navigation.goBack()}
+          onPermissionRequired={() => navigation.navigate('CameraGalleryPermission', { returnToForm: true })}
           onSubmit={async (values) => {
             try {
               await updateDocument(document.id, values);

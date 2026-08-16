@@ -244,12 +244,10 @@ export function DashboardScreen() {
                       />
                     </View>
                     <View style={styles.reminderCopy}>
-                      <View style={styles.reminderTitleRow}>
-                        <Text numberOfLines={1} style={styles.reminderTitle}>
-                          {notification.title}
-                        </Text>
-                        <Badge label={badgeLabel} variant={badgeVariant} />
-                      </View>
+                      <Text numberOfLines={1} style={styles.reminderTitle}>
+                        {notification.title}
+                      </Text>
+                      <Badge label={badgeLabel} variant={badgeVariant} />
                       <Text numberOfLines={1} style={styles.reminderText}>
                         {notification.message}
                       </Text>
