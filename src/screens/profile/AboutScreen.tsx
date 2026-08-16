@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, Text } from 'react-native';
+import { Image, StyleSheet, Text } from 'react-native';
 
 import { AppCard, AppHeader, Screen } from '@/components';
 import { colors, radii, spacing, typography } from '@/theme';
@@ -16,7 +16,11 @@ export function AboutScreen({ navigation }: Props) {
         align="center"
       />
       <AppCard style={styles.card} padding="large">
-        <Text style={styles.brand}>Wra<Text style={{ color: colors.secondary }}>9i</Text></Text>
+        <Image
+          source={require('@/assets/images/logo-navbar.png')}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
         <Text style={styles.tagline}>
           Tous vos papiers de véhicule, organisés au même endroit.
         </Text>
@@ -35,10 +39,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderRadius: radii.card,
   },
-  brand: {
-    color: colors.text,
-    fontSize: typography.sizes.largeTitle,
-    fontWeight: typography.weights.bold,
+  logoImage: {
+    height: 52,
+    width: 165,
+    alignSelf: 'flex-start',
   },
   tagline: {
     color: colors.primary,
