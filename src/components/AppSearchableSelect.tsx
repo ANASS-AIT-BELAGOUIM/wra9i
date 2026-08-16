@@ -162,6 +162,14 @@ export function AppSearchableSelect({
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
                   <Text style={styles.emptyText}>Aucun résultat trouvé pour "{searchQuery}"</Text>
+                  {searchQuery.trim().length > 0 && (
+                    <TouchableOpacity
+                      style={styles.customOptionBtn}
+                      onPress={() => handleSelect(searchQuery.trim())}
+                    >
+                      <Text style={styles.customOptionText}>Utiliser « {searchQuery.trim()} »</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               }
             />
@@ -306,5 +314,17 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.sizes.body,
     textAlign: 'center',
+  },
+  customOptionBtn: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+  },
+  customOptionText: {
+    color: colors.primary,
+    fontWeight: typography.weights.bold,
+    fontSize: typography.sizes.body,
   },
 });

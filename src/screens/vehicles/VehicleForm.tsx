@@ -15,10 +15,9 @@ import type { Vehicle, VehicleType } from '@/types/models';
 import { vehicleTypeLabels } from '@/utils/vehicle';
 import { vehicleTypeOptions } from '@/screens/vehicles/ChooseVehicleTypeScreen';
 import {
-  fuelTypes,
+  getBrandsForType,
+  getFuelTypesForType,
   getModelsForBrand,
-  vehicleBrands,
-  vehicleColors,
   vehicleYears,
 } from '@/utils/vehicleData';
 
@@ -138,7 +137,7 @@ export function VehicleForm({
               label="Marque *"
               value={brand}
               onChange={handleBrandChange}
-              options={vehicleBrands}
+              options={getBrandsForType(type)}
               placeholder="Sélectionner"
               searchPlaceholder="Rechercher une marque..."
               leftAccessory={<Ionicons name="shield-checkmark-outline" size={18} color={colors.textSecondary} />}
@@ -161,7 +160,7 @@ export function VehicleForm({
               value={year}
               onChange={setYear}
               options={vehicleYears}
-              placeholder="2019"
+              placeholder="Sélectionner"
               leftAccessory={<Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />}
             />
             <AppSelect
@@ -169,8 +168,8 @@ export function VehicleForm({
               label="Énergie *"
               value={fuelType}
               onChange={setFuelType}
-              options={fuelTypes}
-              placeholder="Diesel"
+              options={getFuelTypesForType(type)}
+              placeholder="Sélectionner"
               leftAccessory={<Ionicons name="water-outline" size={18} color={colors.textSecondary} />}
             />
 
@@ -211,7 +210,7 @@ export function VehicleForm({
               label="Marque *"
               value={brand}
               onChange={handleBrandChange}
-              options={vehicleBrands}
+              options={getBrandsForType(type)}
               placeholder="Sélectionner"
               searchPlaceholder="Rechercher une marque..."
               leftAccessory={<Ionicons name="shield-checkmark-outline" size={18} color={colors.textSecondary} />}
@@ -234,7 +233,7 @@ export function VehicleForm({
               value={year}
               onChange={setYear}
               options={vehicleYears}
-              placeholder="2019"
+              placeholder="Sélectionner"
               leftAccessory={<Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />}
             />
 
@@ -243,8 +242,8 @@ export function VehicleForm({
               label="Énergie *"
               value={fuelType}
               onChange={setFuelType}
-              options={fuelTypes}
-              placeholder="Diesel"
+              options={getFuelTypesForType(type)}
+              placeholder="Sélectionner"
               leftAccessory={<Ionicons name="water-outline" size={18} color={colors.textSecondary} />}
             />
 
