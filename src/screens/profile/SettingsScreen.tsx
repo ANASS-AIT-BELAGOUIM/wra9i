@@ -237,9 +237,9 @@ export function SettingsScreen() {
         />
         <Divider />
         <MenuRow
-          description="Politique de confidentialité et conditions d'utilisation"
+          description="Confidentialité & conditions d'utilisation"
           icon="document-lock-outline"
-          label="Confidentialité et conditions"
+          label="Confidentialité"
           onPress={() => setLegalModalVisible(true)}
           value="Consulter"
         />
