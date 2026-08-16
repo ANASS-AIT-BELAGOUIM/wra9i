@@ -185,7 +185,7 @@ export function SettingsScreen() {
       <Text style={styles.sectionTitle}>Application</Text>
       <AppCard padding="none" style={styles.groupCard}>
         <MenuRow
-          description="Statut des alertes et raccourci système"
+          description="Alertes & rappels"
           icon="notifications-outline"
           label="Notifications"
           onPress={() => void handleNotificationPress()}
@@ -193,11 +193,11 @@ export function SettingsScreen() {
         />
         <Divider />
         <MenuRow
-          description="Données stockées hors ligne"
+          description="Hors ligne"
           icon="phone-portrait-outline"
-          label="Stockage local"
+          label="Stockage"
           onPress={() => setStorageModalVisible(true)}
-          value="AsyncStorage"
+          value="Local"
         />
         <Divider />
         <MenuRow
@@ -237,7 +237,7 @@ export function SettingsScreen() {
         />
         <Divider />
         <MenuRow
-          description="Confidentialité & conditions d'utilisation"
+          description="CGU & Confidentialité"
           icon="document-lock-outline"
           label="Confidentialité"
           onPress={() => setLegalModalVisible(true)}
