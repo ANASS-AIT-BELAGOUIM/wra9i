@@ -123,10 +123,9 @@ async function scheduleDocument(
   settings?: AppSettings,
 ): Promise<string[]> {
   const userThreshold = settings?.expiringSoonDays ?? 30;
-  const reminderDays = REMINDER_DAYS.filter((d) => d <= userThreshold);
-  if (!reminderDays.includes(userThreshold)) {
-    reminderDays.push(userThreshold);
-    reminderDays.sort((a, b) => b - a);
+  const reminderDays: number[] = [];
+  for (let i = userThreshold; i >= 0; i--) {
+    reminderDays.push(i);
   }
 
   const ids: string[] = [];
@@ -139,7 +138,7 @@ async function scheduleDocument(
           body:
             daysBefore === 0
               ? `${document.type} arrive à échéance aujourd’hui.`
-              : `${document.type} arrive à échéance dans ${daysBefore} jours.`,
+              : `${document.type} arrive à échéance dans ${daysBefore} jour${daysBefore > 1 ? 's' : ''}.`,
           data: {
             kind: 'document',
             relatedItemId: document.id,

@@ -56,28 +56,8 @@ export function SettingsScreen() {
     }, [checkPermissions]),
   );
 
-  const handleNotificationPress = async () => {
-    if (Platform.OS === 'web') {
-      setNotifModalVisible(true);
-      return;
-    }
-    try {
-      const permission = await Notifications.getPermissionsAsync();
-      if (!permission.granted && permission.canAskAgain) {
-        const req = await Notifications.requestPermissionsAsync();
-        if (req.granted) {
-          void updateSettings({
-            notificationPermission: 'granted',
-            notificationsEnabled: true,
-          });
-          Alert.alert('Notifications', 'Les notifications ont été activées avec succès !');
-          return;
-        }
-      }
-      await Linking.openSettings();
-    } catch {
-      setNotifModalVisible(true);
-    }
+  const handleNotificationPress = () => {
+    setNotifModalVisible(true);
   };
 
   const handleRequestWebPermissions = async () => {
@@ -108,38 +88,59 @@ export function SettingsScreen() {
 
   const handleToggleNotifications = async () => {
     if (isNotificationActive) {
-      if (documents.length > 0) {
+      if (Platform.OS !== 'web') {
         Alert.alert(
-          'Action impossible',
-          `Vous avez ${documents.length} document(s) enregistré(s). Les notifications sont obligatoires pour suivre leurs échéances.\n\nPour désactiver les notifications, vous devez d'abord supprimer tous vos documents.`,
+          'Réglages du système',
+          'Pour désactiver les notifications de l’application, vous devez accéder aux paramètres de votre téléphone.',
+          [
+            { text: 'Annuler', style: 'cancel' },
+            {
+              text: 'Ouvrir Paramètres',
+              onPress: () => {
+                void Linking.openSettings();
+              },
+            },
+          ],
         );
-        return;
+      } else {
+        await updateSettings({
+          notificationPermission: 'denied',
+          notificationsEnabled: false,
+        });
+        Alert.alert('Notifications', 'Les notifications ont été désactivées.');
       }
-      await updateSettings({
-        notificationPermission: 'denied',
-        notificationsEnabled: false,
-      });
-      Alert.alert('Notifications', 'Les notifications ont été désactivées avec succès.');
     } else {
       try {
         if (Platform.OS !== 'web') {
           const req = await Notifications.requestPermissionsAsync();
-          const granted = req.granted;
-          await updateSettings({
-            notificationPermission: granted ? 'granted' : 'denied',
-            notificationsEnabled: granted,
-          });
+          if (req.granted) {
+            await updateSettings({
+              notificationPermission: 'granted',
+              notificationsEnabled: true,
+            });
+            Alert.alert('Succès', 'Les notifications ont été activées avec succès !');
+          } else {
+            Alert.alert(
+              'Autorisation requise',
+              'L’autorisation des notifications est désactivée. Veuillez l’activer dans les paramètres de votre téléphone.',
+              [
+                { text: 'Annuler', style: 'cancel' },
+                {
+                  text: 'Ouvrir Paramètres',
+                  onPress: () => {
+                    void Linking.openSettings();
+                  },
+                },
+              ],
+            );
+          }
         } else {
-          await updateSettings({
-            notificationPermission: 'granted',
-            notificationsEnabled: true,
-          });
+          await handleRequestWebPermissions();
         }
       } catch {
-        await updateSettings({
-          notificationPermission: 'granted',
-          notificationsEnabled: true,
-        });
+        if (Platform.OS !== 'web') {
+          await Linking.openSettings();
+        }
       }
     }
   };

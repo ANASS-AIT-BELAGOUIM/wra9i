@@ -4,4 +4,9 @@ node_modules/
 .gemini/
 dist/
 web-build/
+android/
+ios/
 *.log
+*.apk
+*.aab
+*.zip
