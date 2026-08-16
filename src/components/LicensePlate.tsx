@@ -1,7 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, typography } from '@/theme';
-import { parseLicensePlate } from '@/utils/licensePlate';
+import {
+  getArabicPlateLetter,
+  getLatinPlateLetter,
+  parseLicensePlate,
+} from '@/utils/licensePlate';
 
 type LicensePlateProps = {
   plate: string;
@@ -18,7 +22,8 @@ export function LicensePlate({
   const isSmall = size === 'small';
   const isLarge = size === 'large';
 
-  const displayArabic = arabicLetter || (letter ? letter : 'ب');
+  const displayArabic = arabicLetter || (letter ? getArabicPlateLetter(letter) : 'ب');
+  const displayLatin = letter || (arabicLetter ? getLatinPlateLetter(arabicLetter) : 'B');
 
   return (
     <View
@@ -73,7 +78,7 @@ export function LicensePlate({
 
       <View style={styles.verticalDivider} />
 
-      {/* Letter Section (Arabic Letter displayed for Moroccan plates) */}
+      {/* Letter Section (Stacked Arabic on top, line, Latin underneath) */}
       <View
         style={[
           styles.letterSection,
@@ -89,6 +94,22 @@ export function LicensePlate({
           ]}
         >
           {displayArabic}
+        </Text>
+        <View
+          style={[
+            styles.horizontalDivider,
+            isSmall && styles.horizontalDividerSmall,
+            isLarge && styles.horizontalDividerLarge,
+          ]}
+        />
+        <Text
+          style={[
+            styles.latinText,
+            isSmall && styles.latinTextSmall,
+            isLarge && styles.latinTextLarge,
+          ]}
+        >
+          {displayLatin}
         </Text>
       </View>
 
@@ -126,15 +147,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     alignSelf: 'flex-start',
-    height: 36,
+    height: 38,
   },
   containerSmall: {
-    height: 26,
+    height: 28,
     borderRadius: 5,
     borderWidth: 1.2,
   },
   containerLarge: {
-    height: 48,
+    height: 52,
     borderRadius: radii.md,
     borderWidth: 2,
     alignSelf: 'center',
@@ -207,18 +228,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    minWidth: 35,
+    minWidth: 32,
   },
   arabicText: {
     color: '#111827',
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: typography.weights.bold,
+    lineHeight: 13,
   },
   arabicTextSmall: {
-    fontSize: 11,
+    fontSize: 9,
+    lineHeight: 10,
   },
   arabicTextLarge: {
-    fontSize: 22,
+    fontSize: 16,
+    lineHeight: 17,
+  },
+  horizontalDivider: {
+    width: 18,
+    height: 1.2,
+    backgroundColor: '#111827',
+    marginVertical: 1,
+  },
+  horizontalDividerSmall: {
+    width: 14,
+    height: 1,
+    marginVertical: 0.5,
+  },
+  horizontalDividerLarge: {
+    width: 24,
+    height: 1.5,
+    marginVertical: 2,
+  },
+  latinText: {
+    color: '#111827',
+    fontSize: 10,
+    fontWeight: typography.weights.bold,
+    lineHeight: 11,
+  },
+  latinTextSmall: {
+    fontSize: 8,
+    lineHeight: 8,
+  },
+  latinTextLarge: {
+    fontSize: 13,
+    lineHeight: 14,
   },
   provinceSection: {
     paddingHorizontal: 8,
