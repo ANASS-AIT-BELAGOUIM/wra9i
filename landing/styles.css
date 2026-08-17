@@ -1353,6 +1353,11 @@ ul {
     display: flex;
   }
 
+  /* Hide Trust Bar on mobile */
+  .trust-bar {
+    display: none !important;
+  }
+
   .hero {
     padding-top: 96px;
     padding-bottom: 2.75rem;
@@ -1392,6 +1397,15 @@ ul {
   .screenshots-marquee-container::before,
   .screenshots-marquee-container::after {
     display: none !important;
+  }
+
+  /* Keep screenshots scrolling on touch/hover on mobile without stopping */
+  .screenshots-track:hover {
+    animation-play-state: running !important;
+  }
+
+  .screenshot-item:hover .screenshot-mockup {
+    transform: none !important;
   }
 
   .screenshot-item {
