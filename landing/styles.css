@@ -1345,60 +1345,195 @@ ul {
     display: none;
   }
 
+  .navbar-cta {
+    display: none;
+  }
+
   .hamburger {
     display: flex;
   }
 
   .hero {
-    padding-top: 100px;
-    padding-bottom: 3rem;
+    padding-top: 96px;
+    padding-bottom: 2.75rem;
   }
 
   .hero-phone-wrapper {
-    max-width: 300px;
+    max-width: 260px;
+    margin: 0 auto;
   }
 
   .section {
-    padding: 3.5rem 0;
+    padding: 3.25rem 0;
   }
 
   .section-lg {
-    padding: 4rem 0;
+    padding: 3.75rem 0;
   }
 
   .features-grid {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
   .steps-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.75rem;
+  }
+
+  .screenshots-marquee-container {
+    margin-top: 2.5rem;
+    padding: 0.5rem 0 1.5rem;
+  }
+
+  .screenshots-marquee-container::before,
+  .screenshots-marquee-container::after {
+    width: 60px;
+  }
+
+  .screenshot-item {
+    width: 220px;
+  }
+
+  .screenshot-group {
+    gap: 1.75rem;
+    padding-right: 1.75rem;
+  }
+
+  .vehicles-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  .vehicle-card {
+    padding: 1.25rem 0.75rem 1.5rem;
+  }
+
+  .vehicle-card-img-wrap {
+    height: 95px;
+  }
+
+  .benefits-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  .benefit-card {
+    padding: 1.5rem 0.85rem;
+  }
+
+  .cta-banner {
+    padding: 2.5rem 1.5rem;
+    border-radius: var(--radius-xl);
+  }
+
+  .cta-mockup img {
+    max-width: 210px;
   }
 
   .faq-grid {
     grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 }
 
 @media (max-width: 480px) {
-  .vehicles-grid {
-    grid-template-columns: 1fr;
+  .container {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
   }
 
-  .benefits-grid {
-    grid-template-columns: 1fr;
+  .hero-title {
+    font-size: 1.95rem;
+    line-height: 1.2;
+  }
+
+  .hero-description {
+    font-size: 0.98rem;
+  }
+
+  .google-play-badge img {
+    height: 48px;
+  }
+
+  .hero-phone-wrapper {
+    max-width: 230px;
+  }
+
+  .section-title {
+    font-size: 1.65rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.92rem;
+  }
+
+  .screenshot-item {
+    width: 195px;
+  }
+
+  .screenshots-marquee-container::before,
+  .screenshots-marquee-container::after {
+    width: 45px;
+  }
+
+  .vehicle-card-name {
+    font-size: 0.92rem;
+  }
+
+  .benefit-value {
+    font-size: 1.35rem;
+  }
+
+  .benefit-title {
+    font-size: 0.85rem;
+  }
+
+  .cta-title {
+    font-size: 1.45rem;
+  }
+
+  .cta-text {
+    font-size: 0.92rem;
   }
 
   .footer-grid {
     grid-template-columns: 1fr;
+    gap: 2rem;
   }
 
-  .hero-title {
-    font-size: 2.1rem;
+  .modal-card {
+    padding: 2rem 1.25rem 1.5rem;
+    border-radius: 20px;
+    max-width: 95%;
   }
 
-  .cta-title {
-    font-size: 1.65rem;
+  .modal-icon-ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .modal-icon-inner {
+    width: 70px;
+    height: 70px;
+    border-width: 3.5px;
+  }
+
+  .modal-icon-inner svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+  }
+
+  .modal-desc {
+    font-size: 0.88rem;
+  }
+
+  .modal-highlights {
+    padding: 0.85rem;
   }
 }
 
