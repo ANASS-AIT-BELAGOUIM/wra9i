@@ -1342,11 +1342,11 @@ ul {
 
 @media (max-width: 768px) {
   .navbar-links {
-    display: none;
+    display: none !important;
   }
 
   .navbar-cta {
-    display: none;
+    display: none !important;
   }
 
   .hamburger {
@@ -1384,11 +1384,14 @@ ul {
   .screenshots-marquee-container {
     margin-top: 2.5rem;
     padding: 0.5rem 0 1.5rem;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
   }
 
+  /* Hide Dbaba / Fog on mobile */
   .screenshots-marquee-container::before,
   .screenshots-marquee-container::after {
-    width: 60px;
+    display: none !important;
   }
 
   .screenshot-item {
@@ -1470,11 +1473,6 @@ ul {
 
   .screenshot-item {
     width: 195px;
-  }
-
-  .screenshots-marquee-container::before,
-  .screenshots-marquee-container::after {
-    width: 45px;
   }
 
   .vehicle-card-name {
