@@ -1,377 +1,869 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wra9i - Gerez vos vehicules intelligemment</title>
-  <meta name="description" content="Wra9i est l application mobile marocaine pour gerer vos documents de vehicules, assurances, controles techniques et rappels d expiration." />
+  <title>Wra9i — Tous vos documents, toujours à jour</title>
+  <meta name="description" content="Wra9i vous aide à gérer vos documents de véhicule, vos entretiens, vos dépenses et vos échéances en toute simplicité. Gratuit et sans inscription." />
+  <meta name="keywords" content="Wra9i, gestion véhicule Maroc, assurance auto, contrôle technique Maroc, vignette, carte grise, application automobile Maroc" />
+  <meta property="og:title" content="Wra9i — Tous vos documents, toujours à jour" />
+  <meta property="og:description" content="Gérez vos documents de véhicule, entretiens et dépenses en toute simplicité." />
+  <meta property="og:image" content="assets/app-icon.png" />
+  <meta property="og:type" content="website" />
   <link rel="icon" href="assets/app-icon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --primary:#2563EB;--primary-dark:#1D4ED8;--primary-soft:#DBEAFE;
-      --accent:#F59E0B;--success:#10B981;--danger:#EF4444;
-      --text:#0F172A;--text-secondary:#475569;--text-muted:#94A3B8;
-      --bg:#FFFFFF;--bg-subtle:#F8FAFC;--border:#E2E8F0;
-      --shadow-sm:0 1px 3px rgba(0,0,0,.08);
-      --shadow-md:0 4px 16px rgba(37,99,235,.12),0 2px 8px rgba(0,0,0,.06);
-      --shadow-lg:0 20px 60px rgba(37,99,235,.15),0 8px 24px rgba(0,0,0,.08);
-      --radius:1rem;--radius-lg:1.5rem;--radius-xl:2rem;
-    }
-    html{scroll-behavior:smooth}
-    body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;overflow-x:hidden}
-
-    /* NAVBAR */
-    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(226,232,240,.6);transition:box-shadow .3s}
-    nav.scrolled{box-shadow:var(--shadow-sm)}
-    .nav-logo img{height:38px;object-fit:contain}
-    .nav-links{display:flex;align-items:center;gap:1.8rem}
-    .nav-links a{text-decoration:none;color:var(--text-secondary);font-size:.9rem;font-weight:500;transition:color .2s}
-    .nav-links a:hover{color:var(--primary)}
-    .btn-nav{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.3rem;background:var(--primary);color:white;font-size:.875rem;font-weight:600;border-radius:2rem;text-decoration:none;transition:all .2s;box-shadow:0 4px 12px rgba(37,99,235,.3)}
-    .btn-nav:hover{background:var(--primary-dark);transform:translateY(-1px)}
-
-    /* HERO */
-    .hero{min-height:100vh;display:flex;align-items:center;padding:7rem 2rem 4rem;background:linear-gradient(135deg,#F0F7FF 0%,#FFFFFF 50%,#F8F6FF 100%);position:relative;overflow:hidden}
-    .hero::before{content:'';position:absolute;top:-20%;right:-10%;width:700px;height:700px;background:radial-gradient(ellipse,rgba(37,99,235,.12) 0%,transparent 70%);border-radius:50%}
-    .hero::after{content:'';position:absolute;bottom:-15%;left:-8%;width:500px;height:500px;background:radial-gradient(ellipse,rgba(139,92,246,.08) 0%,transparent 70%);border-radius:50%}
-    .hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4rem;position:relative;z-index:1}
-    .hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--primary-soft);color:var(--primary);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .9rem;border-radius:2rem;margin-bottom:1.2rem;border:1px solid rgba(37,99,235,.2)}
-    .hero h1{font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:900;line-height:1.1;color:var(--text);margin-bottom:1.2rem;letter-spacing:-.02em}
-    .hero h1 span{color:var(--primary)}
-    .hero p{font-size:1.1rem;color:var(--text-secondary);line-height:1.7;margin-bottom:2rem;max-width:480px}
-    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
-    .btn-primary{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 2rem;background:var(--primary);color:white;font-size:1rem;font-weight:700;border-radius:2rem;text-decoration:none;transition:all .2s;box-shadow:0 8px 24px rgba(37,99,235,.35)}
-    .btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 12px 32px rgba(37,99,235,.45)}
-    .btn-secondary{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.8rem;border:2px solid var(--border);color:var(--text);font-size:1rem;font-weight:600;border-radius:2rem;text-decoration:none;transition:all .2s;background:white}
-    .btn-secondary:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
-    .hero-trust{display:flex;align-items:center;gap:1rem;margin-top:1.8rem}
-    .hero-trust-stars{color:var(--accent);font-size:1rem;letter-spacing:2px}
-    .hero-trust-text{font-size:.82rem;color:var(--text-muted)}
-    .hero-trust-text strong{color:var(--text-secondary)}
-    .hero-visual{display:flex;justify-content:center;align-items:center;position:relative}
-    .phone-mockup{width:300px;background:#0F172A;border-radius:2.8rem;padding:.5rem;box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.08);position:relative;z-index:2;animation:float 4s ease-in-out infinite}
-    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-    .phone-screen{background:#F8FAFC;border-radius:2.3rem;overflow:hidden;aspect-ratio:9/19.5;display:flex;flex-direction:column}
-    .phone-status{height:44px;background:white;display:flex;align-items:center;justify-content:center}
-    .phone-notch{width:100px;height:28px;background:#0F172A;border-radius:0 0 1rem 1rem}
-    .phone-content{flex:1;overflow:hidden}
-    .phone-content img{width:100%;height:100%;object-fit:cover;object-position:top}
-    .phone-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(ellipse,rgba(37,99,235,.2) 0%,transparent 65%);border-radius:50%;z-index:1}
-    .floating-card{position:absolute;z-index:3;background:white;border-radius:1rem;padding:.8rem 1rem;box-shadow:var(--shadow-md);border:1px solid var(--border);display:flex;align-items:center;gap:.7rem;min-width:170px;animation:float-card 3.5s ease-in-out infinite}
-    .floating-card.card-1{top:10%;right:-10%;animation-delay:-.5s}
-    .floating-card.card-2{bottom:20%;left:-12%;animation-delay:-1.2s}
-    @keyframes float-card{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-    .fc-icon{width:36px;height:36px;border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
-    .fc-icon.green{background:#DCFCE7}
-    .fc-icon.orange{background:#FEF3C7}
-    .fc-title{font-size:.8rem;font-weight:700;color:var(--text)}
-    .fc-sub{font-size:.72rem;color:var(--text-muted)}
-
-    /* STATS */
-    .stats-bar{background:var(--primary);padding:2rem}
-    .stats-bar-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center}
-    .stat-item{color:white}
-    .stat-num{font-size:2.2rem;font-weight:900;letter-spacing:-.02em}
-    .stat-label{font-size:.85rem;opacity:.8;margin-top:.2rem}
-
-    /* SECTION BASE */
-    section{padding:5rem 2rem}
-    .section-inner{max-width:1100px;margin:0 auto}
-    .section-tag{display:inline-flex;align-items:center;gap:.4rem;background:var(--primary-soft);color:var(--primary);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .9rem;border-radius:2rem;margin-bottom:.8rem}
-    .section-title{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:900;color:var(--text);letter-spacing:-.02em;margin-bottom:.8rem;line-height:1.15}
-    .section-title span{color:var(--primary)}
-    .section-sub{font-size:1.05rem;color:var(--text-secondary);max-width:560px;line-height:1.7}
-
-    /* FEATURES */
-    .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
-    .feature-card{background:white;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:1.8rem;transition:all .25s;position:relative;overflow:hidden}
-    .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),#818CF8);transform:scaleX(0);transform-origin:left;transition:transform .3s}
-    .feature-card:hover{border-color:transparent;box-shadow:var(--shadow-md);transform:translateY(-4px)}
-    .feature-card:hover::before{transform:scaleX(1)}
-    .feature-icon{width:52px;height:52px;border-radius:.9rem;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.2rem;transition:background .25s}
-    .feature-card:hover .feature-icon{background:var(--primary)}
-    .feature-card:hover .feature-icon span{filter:brightness(0) invert(1)}
-    .feature-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
-    .feature-desc{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
-
-    /* VEHICLES */
-    .vehicles-section{background:var(--bg-subtle)}
-    .vehicles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
-    .vehicle-card{background:white;border-radius:var(--radius-lg);padding:2rem 1.5rem;text-align:center;border:1.5px solid var(--border);transition:all .25s}
-    .vehicle-card:hover{border-color:var(--primary);box-shadow:var(--shadow-md);transform:translateY(-4px)}
-    .vehicle-card img{width:90px;height:70px;object-fit:contain;margin-bottom:1rem}
-    .vehicle-card-name{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.3rem}
-    .vehicle-card-sub{font-size:.8rem;color:var(--text-muted)}
-
-    /* HOW IT WORKS */
-    .how-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-    .steps{display:flex;flex-direction:column;gap:0;margin-top:2.5rem;position:relative}
-    .steps::before{content:'';position:absolute;left:28px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--primary),#818CF8,transparent)}
-    .step{display:flex;gap:1.8rem;align-items:flex-start;padding:0 0 2.5rem;position:relative}
-    .step-num{width:56px;height:56px;border-radius:50%;background:white;border:3px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;color:var(--primary);flex-shrink:0;z-index:1;box-shadow:0 0 0 6px rgba(37,99,235,.1)}
-    .step-body{padding-top:.7rem}
-    .step-title{font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
-    .step-desc{font-size:.9rem;color:var(--text-secondary);line-height:1.65}
-
-    /* SCREENSHOTS */
-    .screenshots-section{background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 100%)}
-    .screenshots-section .section-title{color:white}
-    .screenshots-section .section-sub{color:rgba(255,255,255,.7)}
-    .screenshots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
-    .screenshot-card{border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.4);transition:transform .3s;border:1px solid rgba(255,255,255,.1)}
-    .screenshot-card:hover{transform:translateY(-8px) scale(1.02)}
-    .screenshot-card img{width:100%;display:block}
-    .screenshot-label{background:rgba(255,255,255,.07);backdrop-filter:blur(10px);padding:.8rem 1rem;text-align:center;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.85)}
-
-    /* CTA */
-    .cta-section{background:linear-gradient(135deg,var(--primary) 0%,#4F46E5 100%);text-align:center;padding:5rem 2rem}
-    .cta-title{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:900;color:white;margin-bottom:1rem}
-    .cta-sub{font-size:1.05rem;color:rgba(255,255,255,.8);margin-bottom:2.5rem}
-    .cta-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-    .btn-white{display:inline-flex;align-items:center;gap:.7rem;padding:1rem 2.2rem;background:white;color:var(--primary);font-size:1rem;font-weight:800;border-radius:2rem;text-decoration:none;transition:all .2s;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-    .btn-white:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
-    .btn-white-outline{display:inline-flex;align-items:center;gap:.7rem;padding:1rem 2.2rem;background:rgba(255,255,255,.15);color:white;font-size:1rem;font-weight:600;border-radius:2rem;text-decoration:none;border:2px solid rgba(255,255,255,.4);transition:all .2s}
-    .btn-white-outline:hover{background:rgba(255,255,255,.25);transform:translateY(-1px)}
-
-    /* FOOTER */
-    footer{background:#0F172A;color:rgba(255,255,255,.6);padding:3rem 2rem 2rem}
-    .footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem}
-    .footer-brand img{height:36px;object-fit:contain;margin-bottom:1rem;filter:brightness(0) invert(1)}
-    .footer-brand p{font-size:.88rem;line-height:1.7;max-width:280px}
-    .footer-col h4{color:white;font-size:.9rem;font-weight:700;margin-bottom:1rem}
-    .footer-col a{display:block;color:rgba(255,255,255,.55);text-decoration:none;font-size:.85rem;margin-bottom:.5rem;transition:color .2s}
-    .footer-col a:hover{color:white}
-    .footer-bottom{max-width:1100px;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;font-size:.82rem;flex-wrap:wrap;gap:.5rem}
-    .footer-made{color:rgba(255,255,255,.4)}
-    .footer-made strong{color:rgba(255,255,255,.7)}
-
-    /* ANIMATIONS */
-    .fade-up{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
-    .fade-up.visible{opacity:1;transform:translateY(0)}
-
-    /* RESPONSIVE */
-    @media(max-width:900px){
-      .hero-inner{grid-template-columns:1fr;text-align:center}
-      .hero p{margin:0 auto 2rem}
-      .hero-actions{justify-content:center}
-      .hero-trust{justify-content:center}
-      .hero-visual{margin-top:2rem;order:-1}
-      .floating-card{display:none}
-      .phone-mockup{width:240px}
-      .stats-bar-inner{grid-template-columns:repeat(2,1fr)}
-      .features-grid{grid-template-columns:1fr 1fr}
-      .vehicles-grid{grid-template-columns:repeat(2,1fr)}
-      .how-inner{grid-template-columns:1fr}
-      .screenshots-grid{grid-template-columns:1fr 1fr}
-      .footer-inner{grid-template-columns:1fr;gap:2rem}
-    }
-    @media(max-width:600px){
-      .features-grid{grid-template-columns:1fr}
-      .screenshots-grid{grid-template-columns:1fr}
-      .stat-num{font-size:1.7rem}
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- NAVBAR -->
-  <nav id="navbar">
-    <div class="nav-logo">
-      <img src="assets/logo.png" alt="Wra9i" />
-    </div>
-    <div class="nav-links">
-      <a href="#features">Fonctionnalites</a>
-      <a href="#vehicules">Vehicules</a>
-      <a href="#comment">Comment ca marche</a>
-      <a href="#screens">Apercu</a>
-    </div>
-    <a class="btn-nav" href="https://expo.dev/accounts/anassbelagouims-team/projects/wra9i/builds/3f88772c-0631-4476-a174-47fc825c9a13" target="_blank">
-      Telecharger
+<!-- ════════════════════════════════════════════════════════════
+     1. HEADER / NAVBAR
+     ════════════════════════════════════════════════════════════ -->
+<header class="navbar" id="navbar">
+  <div class="navbar-inner">
+    <a href="#accueil" class="navbar-logo" aria-label="Wra9i Accueil">
+      <img src="assets/logo.png" alt="Wra9i Logo" />
     </a>
-  </nav>
+    <nav class="navbar-links" id="navLinks">
+      <a href="#accueil" class="active">Accueil</a>
+      <a href="#features">Fonctionnalités</a>
+      <a href="#how">Comment ça marche</a>
+      <a href="#vehicles">Pour qui ?</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="navbar-cta">
+      <a href="#download" class="btn btn-primary">Télécharger l’application</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu mobile" type="button">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
 
-  <!-- HERO -->
-  <section class="hero" id="accueil">
+<!-- Mobile Drawer Navigation -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#accueil" onclick="closeMenu()">Accueil</a>
+  <a href="#features" onclick="closeMenu()">Fonctionnalités</a>
+  <a href="#how" onclick="closeMenu()">Comment ça marche</a>
+  <a href="#vehicles" onclick="closeMenu()">Pour qui ?</a>
+  <a href="#faq" onclick="closeMenu()">FAQ</a>
+  <a href="#download" class="btn btn-primary" onclick="closeMenu()">Télécharger l’application</a>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     2. HERO SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="hero" id="accueil">
+  <div class="container">
     <div class="hero-inner">
-      <div>
-        <div class="hero-badge">Concu pour le Maroc</div>
-        <h1>Gerez vos <span>vehicules</span> intelligemment</h1>
-        <p>Wra9i centralise tous vos documents de vehicules — assurances, controles techniques, vignettes — et vous alerte avant chaque expiration.</p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="https://expo.dev/accounts/anassbelagouims-team/projects/wra9i/builds/3f88772c-0631-4476-a174-47fc825c9a13" target="_blank">Telecharger l'APK Android</a>
-          <a class="btn-secondary" href="#features">Decouvrir</a>
-        </div>
-        <div class="hero-trust">
-          <span class="hero-trust-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-          <span class="hero-trust-text"><strong>Gratuit</strong> · Hors ligne · Securise</span>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <div class="phone-glow"></div>
-        <div class="phone-mockup">
-          <div class="phone-screen">
-            <div class="phone-status"><div class="phone-notch"></div></div>
-            <div class="phone-content"><img src="assets/dashboard-hero.png" alt="Wra9i Dashboard" /></div>
+      <div class="hero-content fade-in-left">
+        <h1 class="hero-title">
+          Tous vos documents,<br />
+          toujours <span class="highlight">à jour.</span>
+        </h1>
+        <p class="hero-description">
+          Wra9i vous aide à gérer vos documents de véhicule, vos entretiens, vos dépenses et vos échéances en toute simplicité.
+        </p>
+
+        <div class="hero-benefits">
+          <div class="hero-benefit">
+            <span class="hero-benefit-icon">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span>Rappels intelligents</span>
+          </div>
+          <div class="hero-benefit">
+            <span class="hero-benefit-icon">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span>Sécurisé & privé</span>
+          </div>
+          <div class="hero-benefit">
+            <span class="hero-benefit-icon">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v.183a1.996 1.996 0 00-.707 1.43V15.5a.5.5 0 01-.5.5 1 1 0 00-.91.58A5.992 5.992 0 0110 16a5.974 5.974 0 01-4.243-1.757l-.004-.004A5.966 5.966 0 014 10a5.966 5.966 0 01.332-1.973z" clip-rule="evenodd"/></svg>
+            </span>
+            <span>Accessible partout</span>
           </div>
         </div>
-        <div class="floating-card card-1">
-          <div class="fc-icon green">&#10003;</div>
-          <div><div class="fc-title">Assurance a jour</div><div class="fc-sub">Expire dans 45 jours</div></div>
+
+        <div class="hero-cta">
+          <a href="#download" class="google-play-badge" id="hero-gp-btn">
+            <img src="assets/google-play-badge.png" alt="Disponible sur Google Play" />
+          </a>
         </div>
-        <div class="floating-card card-2">
-          <div class="fc-icon orange">&#9888;</div>
-          <div><div class="fc-title">CT bientot expire</div><div class="fc-sub">Il reste 8 jours</div></div>
+
+        <div class="hero-meta">
+          <span class="hero-meta-item">
+            <svg class="meta-check" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd"/></svg>
+            100% gratuit
+          </span>
+          <span class="hero-meta-item">
+            <svg class="meta-check" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd"/></svg>
+            Sans inscription
+          </span>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- STATS -->
-  <div class="stats-bar">
-    <div class="stats-bar-inner">
-      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Types de vehicules supportes</div></div>
-      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Hors ligne et gratuit</div></div>
-      <div class="stat-item"><div class="stat-num">30j</div><div class="stat-label">Alertes avant expiration</div></div>
-      <div class="stat-item"><div class="stat-num">Local</div><div class="stat-label">Donnees stockees localement</div></div>
+      <div class="hero-visual fade-in-right">
+        <div class="hero-phone-wrapper">
+          <div class="hero-phone">
+            <img src="assets/phone-mockup-3d.png" alt="Wra9i Application Mobile — 3D Phone Mockup" />
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- FEATURES -->
-  <section id="features">
-    <div class="section-inner">
-      <div class="fade-up">
-        <div class="section-tag">Fonctionnalites</div>
-        <h2 class="section-title">Tout ce dont vous avez <span>besoin</span></h2>
-        <p class="section-sub">Une application pensee pour les conducteurs marocains — simple, rapide, et efficace.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#128196;</span></div><div class="feature-title">Gestion des documents</div><div class="feature-desc">Centralisez assurance, controle technique, carte grise et vignette pour chaque vehicule.</div></div>
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#128276;</span></div><div class="feature-title">Alertes intelligentes</div><div class="feature-desc">Recevez des notifications push automatiques avant chaque expiration de document.</div></div>
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#128663;</span></div><div class="feature-title">Multi-vehicules</div><div class="feature-desc">Gerez voitures, taxis, camions et motos dans une seule application.</div></div>
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#127474;&#127462;</span></div><div class="feature-title">Plaque marocaine</div><div class="feature-desc">Format officiel marocain avec 3 champs et affichage en lettres arabes et latines.</div></div>
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#128241;</span></div><div class="feature-title">100% Hors ligne</div><div class="feature-desc">Aucune connexion requise. Vos donnees restent sur votre telephone.</div></div>
-        <div class="feature-card fade-up"><div class="feature-icon"><span>&#128444;&#65039;</span></div><div class="feature-title">Scan de documents</div><div class="feature-desc">Photographiez ou importez vos documents directement depuis la galerie.</div></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     3. TRUST / SOCIAL PROOF
+     ════════════════════════════════════════════════════════════ -->
+<section class="trust-bar">
+  <div class="container">
+    <div class="trust-inner">
+      <span class="trust-text">Déjà plus de 1 000 utilisateurs font confiance à Wra9i</span>
+      <div class="trust-stars">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- VEHICLES -->
-  <section id="vehicules" class="vehicles-section">
-    <div class="section-inner">
-      <div class="fade-up" style="text-align:center">
-        <div class="section-tag">Categories</div>
-        <h2 class="section-title">Pour <span>tous</span> vos vehicules</h2>
-        <p class="section-sub" style="margin:0 auto">Documents et formulaires adaptes automatiquement au type de vehicule.</p>
-      </div>
-      <div class="vehicles-grid">
-        <div class="vehicle-card fade-up"><img src="assets/car.png" alt="Voiture" /><div class="vehicle-card-name">Voiture personnelle</div><div class="vehicle-card-sub">Assurance · CT · Vignette · Carte grise</div></div>
-        <div class="vehicle-card fade-up"><img src="assets/taxi.png" alt="Taxi" /><div class="vehicle-card-name">Taxi</div><div class="vehicle-card-sub">Autorisations taxi · CT · Assurance</div></div>
-        <div class="vehicle-card fade-up"><img src="assets/truck.png" alt="Camion" /><div class="vehicle-card-name">Camion</div><div class="vehicle-card-sub">Transport · CT · Permis · Vignette</div></div>
-        <div class="vehicle-card fade-up"><img src="assets/moto.png" alt="Moto" /><div class="vehicle-card-name">Moto</div><div class="vehicle-card-sub">Assurance moto · CT · Carte grise</div></div>
-      </div>
+
+<!-- ════════════════════════════════════════════════════════════
+     4. FEATURES SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg" id="features">
+  <div class="container">
+    <div class="text-center fade-in">
+      <h2 class="section-title">Tout ce dont vous avez besoin<br />pour gérer votre véhicule</h2>
     </div>
-  </section>
 
-  <!-- HOW IT WORKS -->
-  <section id="comment">
-    <div class="section-inner">
-      <div class="how-inner">
-        <div class="fade-up">
-          <div class="section-tag">Comment ca marche</div>
-          <h2 class="section-title">Pret en <span>3 etapes</span></h2>
-          <p class="section-sub">Commencez a gerer vos vehicules en moins de 2 minutes.</p>
-          <div class="steps">
-            <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Ajoutez votre vehicule</div><div class="step-desc">Selectionnez le type, la marque, le modele, l'annee et renseignez la plaque d'immatriculation marocaine.</div></div></div>
-            <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Ajoutez vos documents</div><div class="step-desc">Choisissez le type de document adapte, entrez la date d'expiration et scannez le document.</div></div></div>
-            <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Recevez vos alertes</div><div class="step-desc">Wra9i vous envoie des notifications push 30 jours avant chaque expiration.</div></div></div>
-          </div>
+    <div class="features-grid">
+      <!-- 1 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
         </div>
-        <div class="fade-up" style="display:flex;justify-content:center">
-          <div class="phone-mockup" style="animation:none;width:260px">
-            <div class="phone-screen">
-              <div class="phone-status"><div class="phone-notch"></div></div>
-              <div class="phone-content"><img src="assets/vehicles-hero.png" alt="Wra9i Vehicules" /></div>
+        <h3 class="feature-title">Gestion des documents</h3>
+        <p class="feature-desc">Stockez et organisez tous vos documents importants.</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <h3 class="feature-title">Rappels intelligents</h3>
+        <p class="feature-desc">Recevez des alertes avant l'expiration de vos documents.</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+        </div>
+        <h3 class="feature-title">Entretiens</h3>
+        <p class="feature-desc">Suivez l'historique et les prochains entretiens de vos véhicules.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+        </div>
+        <h3 class="feature-title">Dépenses</h3>
+        <p class="feature-desc">Gardez le contrôle sur vos dépenses liées au véhicule.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.6.3-1.1 1-1.1 1.7v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
+        </div>
+        <h3 class="feature-title">Plusieurs véhicules</h3>
+        <p class="feature-desc">Gérez facilement tous vos véhicules au même endroit.</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="feature-card fade-in">
+        <div class="feature-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        </div>
+        <h3 class="feature-title">Tableau de bord</h3>
+        <p class="feature-desc">Visualisez rapidement l'état de vos documents et échéances.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     5. VEHICLE TYPES
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg vehicles-section" id="vehicles">
+  <div class="container">
+    <div class="text-center fade-in">
+      <h2 class="section-title">Wra9i s'adapte à votre véhicule</h2>
+      <p class="section-subtitle">Voiture, taxi, camion ou moto, gérez-les facilement.</p>
+    </div>
+
+    <div class="vehicles-grid">
+      <!-- Voiture -->
+      <div class="vehicle-card fade-in">
+        <div class="vehicle-card-img-wrap">
+          <img src="assets/car.png" alt="Voiture personnelle" class="vehicle-card-img" />
+        </div>
+        <h3 class="vehicle-card-name">Voiture personnelle</h3>
+        <p class="vehicle-card-sub">Pour les propriétaires de voitures particulières.</p>
+      </div>
+
+      <!-- Taxi -->
+      <div class="vehicle-card fade-in">
+        <div class="vehicle-card-img-wrap">
+          <img src="assets/taxi.png" alt="Taxi" class="vehicle-card-img" />
+        </div>
+        <h3 class="vehicle-card-name">Taxi</h3>
+        <p class="vehicle-card-sub">Gérez votre activité de taxi efficacement.</p>
+      </div>
+
+      <!-- Camion -->
+      <div class="vehicle-card fade-in">
+        <div class="vehicle-card-img-wrap">
+          <img src="assets/truck.png" alt="Camion" class="vehicle-card-img" />
+        </div>
+        <h3 class="vehicle-card-name">Camion</h3>
+        <p class="vehicle-card-sub">Pour les professionnels du transport.</p>
+      </div>
+
+      <!-- Moto -->
+      <div class="vehicle-card fade-in">
+        <div class="vehicle-card-img-wrap">
+          <img src="assets/moto.png" alt="Moto" class="vehicle-card-img" />
+        </div>
+        <h3 class="vehicle-card-name">Moto</h3>
+        <p class="vehicle-card-sub">Tout pour vos deux-roues, simplement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     6. HOW IT WORKS
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg" id="how">
+  <div class="container">
+    <div class="text-center fade-in">
+      <h2 class="section-title">Comment ça marche</h2>
+      <p class="section-subtitle">Prenez le contrôle de vos documents en 3 étapes simples.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card fade-in">
+        <div class="step-number">01</div>
+        <div class="step-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.6.3-1.1 1-1.1 1.7v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
+        </div>
+        <h3 class="step-title">Ajoutez votre véhicule</h3>
+        <p class="step-desc">Sélectionnez le type (voiture, taxi, camion, moto) et renseignez les informations de base.</p>
+      </div>
+
+      <div class="step-card fade-in">
+        <div class="step-number">02</div>
+        <div class="step-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+        </div>
+        <h3 class="step-title">Ajoutez vos documents</h3>
+        <p class="step-desc">Assurance, contrôle technique, carte grise, vignette... Indiquez leurs dates d'expiration.</p>
+      </div>
+
+      <div class="step-card fade-in">
+        <div class="step-number">03</div>
+        <div class="step-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <h3 class="step-title">Recevez vos rappels</h3>
+        <p class="step-desc">Wra9i s'occupe du reste et vous alerte à l'avance pour éviter tout retard ou pénalité.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     7. APP SCREENSHOTS GALLERY
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg screenshots-section" id="screenshots">
+  <div class="container">
+    <div class="text-center fade-in">
+      <h2 class="section-title">Découvrez <span class="text-green-brand">Wra9i</span> en action</h2>
+      <p class="section-subtitle">Une application complète, simple et intuitive.</p>
+    </div>
+
+    <div class="screenshots-marquee-container">
+      <div class="screenshots-track" id="screenshotTrack">
+        <!-- Groupe 1 -->
+        <div class="screenshot-group">
+          <!-- 1: Chargement -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img1.png" alt="Chargement Wra9i" />
             </div>
+            <div class="screenshot-label">Chargement</div>
+          </div>
+
+          <!-- 2: Accueil -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img2.png" alt="Accueil Wra9i" />
+            </div>
+            <div class="screenshot-label">Accueil</div>
+          </div>
+
+          <!-- 3: Véhicules -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img3.png" alt="Véhicules Wra9i" />
+            </div>
+            <div class="screenshot-label">Véhicules</div>
+          </div>
+
+          <!-- 4: Documents -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img4.png" alt="Documents Wra9i" />
+            </div>
+            <div class="screenshot-label">Documents</div>
+          </div>
+
+          <!-- 5: Profil -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img5.png" alt="Profil Wra9i" />
+            </div>
+            <div class="screenshot-label">Profil</div>
+          </div>
+        </div>
+
+        <!-- Groupe 2 (pour boucle infinie fluide) -->
+        <div class="screenshot-group" aria-hidden="true">
+          <!-- 1: Chargement -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img1.png" alt="Chargement Wra9i" />
+            </div>
+            <div class="screenshot-label">Chargement</div>
+          </div>
+
+          <!-- 2: Accueil -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img2.png" alt="Accueil Wra9i" />
+            </div>
+            <div class="screenshot-label">Accueil</div>
+          </div>
+
+          <!-- 3: Véhicules -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img3.png" alt="Véhicules Wra9i" />
+            </div>
+            <div class="screenshot-label">Véhicules</div>
+          </div>
+
+          <!-- 4: Documents -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img4.png" alt="Documents Wra9i" />
+            </div>
+            <div class="screenshot-label">Documents</div>
+          </div>
+
+          <!-- 5: Profil -->
+          <div class="screenshot-item">
+            <div class="screenshot-mockup">
+              <img src="assets/img5.png" alt="Profil Wra9i" />
+            </div>
+            <div class="screenshot-label">Profil</div>
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- SCREENSHOTS -->
-  <section id="screens" class="screenshots-section">
-    <div class="section-inner">
-      <div class="fade-up" style="text-align:center">
-        <div class="section-tag" style="background:rgba(255,255,255,.1);color:white">Apercu de l'app</div>
-        <h2 class="section-title">Decouvrez <span style="color:#60A5FA">l'interface</span></h2>
-        <p class="section-sub" style="margin:0 auto">Un design epure, moderne et intuitif.</p>
+
+<!-- ════════════════════════════════════════════════════════════
+     8. BENEFITS SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="section benefits-section">
+  <div class="container">
+    <div class="benefits-grid">
+      <!-- 1 -->
+      <div class="benefit-card fade-in">
+        <div class="benefit-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <div class="benefit-value">100%</div>
+        <div class="benefit-title">Sécurisé</div>
+        <div class="benefit-desc">Vos données sont protégées</div>
       </div>
-      <div class="screenshots-grid">
-        <div class="screenshot-card fade-up"><img src="assets/dashboard-hero.png" alt="Dashboard" /><div class="screenshot-label">Tableau de bord</div></div>
-        <div class="screenshot-card fade-up"><img src="assets/documents-hero.png" alt="Documents" /><div class="screenshot-label">Gestion des documents</div></div>
-        <div class="screenshot-card fade-up"><img src="assets/reminders-hero.png" alt="Rappels" /><div class="screenshot-label">Rappels et alertes</div></div>
+
+      <!-- 2 -->
+      <div class="benefit-card fade-in">
+        <div class="benefit-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <div class="benefit-value">24/7</div>
+        <div class="benefit-title">Rappels automatiques</div>
+        <div class="benefit-desc">Ne manquez plus aucune échéance</div>
+      </div>
+
+      <!-- 3 -->
+      <div class="benefit-card fade-in">
+        <div class="benefit-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>
+        </div>
+        <div class="benefit-value">Hors ligne</div>
+        <div class="benefit-title">Accessible partout</div>
+        <div class="benefit-desc">Fonctionne même sans connexion</div>
+      </div>
+
+      <!-- 4 -->
+      <div class="benefit-card fade-in">
+        <div class="benefit-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="benefit-value">100%</div>
+        <div class="benefit-title">Gratuit</div>
+        <div class="benefit-desc">Toutes les fonctionnalités sans frais cachés</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- CTA -->
-  <section class="cta-section">
-    <div class="fade-up">
-      <h2 class="cta-title">Telechargez Wra9i maintenant</h2>
-      <p class="cta-sub">Gratuit · Hors ligne · Sans inscription · Donnees privees</p>
-      <div class="cta-actions">
-        <a class="btn-white" href="https://expo.dev/accounts/anassbelagouims-team/projects/wra9i/builds/3f88772c-0631-4476-a174-47fc825c9a13" target="_blank">Telecharger l'APK Android</a>
-        <a class="btn-white-outline" href="#features">En savoir plus</a>
+
+<!-- ════════════════════════════════════════════════════════════
+     9. TESTIMONIAL
+     ════════════════════════════════════════════════════════════ -->
+<section class="section testimonial-section">
+  <div class="container">
+    <div class="testimonial-wrapper fade-in">
+      <div class="testimonial-quote-mark">“</div>
+      <blockquote class="testimonial-text">
+        Wra9i m’a permis de ne plus jamais oublier un contrôle technique ou une assurance. Simple, efficace et très pratique !
+      </blockquote>
+      
+      <div class="testimonial-author">
+        <img src="assets/testimonial-avatar.png" alt="Youssef R." class="testimonial-avatar" />
+        <div class="testimonial-meta">
+          <div class="testimonial-name">Youssef R.</div>
+          <div class="testimonial-role">Propriétaire d'un taxi</div>
+          <div class="testimonial-stars">
+            ★★★★★
+          </div>
+        </div>
       </div>
-      <p style="margin-top:1.5rem;color:rgba(255,255,255,.5);font-size:.82rem">Bientot sur Google Play Store</p>
-    </div>
-  </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-inner">
+      <div class="testimonial-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     10. LARGE DOWNLOAD CTA
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg cta-section-wrap" id="download">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-content fade-in-left">
+        <h2 class="cta-title">Votre véhicule mérite<br />une meilleure organisation.</h2>
+        <p class="cta-text">
+          Téléchargez Wra9i gratuitement et gardez vos documents, entretiens et dépenses toujours avec vous.
+        </p>
+        <div class="cta-action">
+          <a href="#download" class="google-play-badge" id="banner-gp-btn">
+            <img src="assets/google-play-badge.png" alt="Disponible sur Google Play" />
+          </a>
+        </div>
+      </div>
+
+      <div class="cta-mockup fade-in-right">
+        <img src="assets/phone-mockup-3d.png" alt="Wra9i Application Mobile — 3D Phone Mockup" />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     11. FAQ SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="section-lg faq-section" id="faq">
+  <div class="container">
+    <div class="text-center fade-in">
+      <h2 class="section-title">Questions fréquentes</h2>
+    </div>
+
+    <div class="faq-grid">
+      <!-- Col 1 -->
+      <div class="faq-col">
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>Qu'est-ce que Wra9i ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Wra9i est une application mobile gratuite conçue pour simplifier la gestion de vos véhicules. Elle vous permet de centraliser vos documents officiels (assurance, contrôle technique, carte grise, vignette), de suivre vos entretiens et dépenses, et de recevoir des rappels automatiques avant chaque échéance.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>Quels types de véhicules puis-je gérer ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Wra9i prend en charge les voitures particulières, les taxis, les camions et les motos. Les documents et périodicités sont automatiquement adaptés à chaque catégorie de véhicule.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>Wra9i fonctionne-t-il hors ligne ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Oui, absolument ! Toutes vos données sont stockées de façon sécurisée sur votre appareil. Vous pouvez consulter vos documents, vos dépenses et vos entretiens à tout moment, même sans connexion Internet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 2 -->
+      <div class="faq-col">
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>Puis-je gérer plusieurs véhicules ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Oui ! Vous pouvez ajouter et gérer plusieurs véhicules en toute simplicité (voiture personnelle, taxi, moto, utilitaire professionnel) au sein d'une seule interface fluide.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>Comment recevoir les rappels ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>L'application planifie des notifications push locales intelligentes avant l'expiration de vos documents (assurance, visite technique, vignette) ainsi que pour vos échéances de vidange ou d'entretien.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-in">
+          <button class="faq-question" type="button" onclick="toggleFaq(this)">
+            <span>L'application est-elle gratuite ?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Oui, Wra9i est 100% gratuite, sans frais cachés et ne nécessite aucune création de compte ou inscription obligatoire pour être utilisée.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     12. FOOTER
+     ════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <!-- Col 1: Brand -->
       <div class="footer-brand">
-        <img src="assets/logo.png" alt="Wra9i" />
-        <p>L'application marocaine de gestion intelligente des documents de vehicules. Simple, rapide et 100% hors ligne.</p>
+        <a href="#accueil" class="footer-logo">
+          <img src="assets/logo-wr.png" alt="Wra9i" />
+        </a>
+        <p class="footer-tagline">
+          L'application qui vous aide à garder vos documents, entretiens et dépenses toujours à jour.
+        </p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="#" aria-label="Instagram" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+          <a href="#" aria-label="LinkedIn" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
       </div>
-      <div class="footer-col">
-        <h4>Application</h4>
-        <a href="#features">Fonctionnalites</a>
-        <a href="#vehicules">Vehicules supportes</a>
-        <a href="#comment">Comment ca marche</a>
-        <a href="#screens">Captures d'ecran</a>
-      </div>
-      <div class="footer-col">
-        <h4>Telechargement</h4>
-        <a href="https://expo.dev/accounts/anassbelagouims-team/projects/wra9i/builds/3f88772c-0631-4476-a174-47fc825c9a13" target="_blank">APK Android</a>
-        <a href="#" style="opacity:.4;cursor:default">Google Play (bientot)</a>
-        <a href="#" style="opacity:.4;cursor:default">App Store (bientot)</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span class="footer-made">c 2026 <strong>Wra9i</strong> - Tous droits reserves</span>
-      <span class="footer-made">Fait avec amour au <strong>Maroc</strong></span>
-    </div>
-  </footer>
 
-  <script>
-    const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 20);
+      <!-- Col 2: Liens utiles -->
+      <div class="footer-col">
+        <h4>Liens utiles</h4>
+        <ul class="footer-links">
+          <li><a href="#accueil">Accueil</a></li>
+          <li><a href="#features">Fonctionnalités</a></li>
+          <li><a href="#how">Comment ça marche</a></li>
+          <li><a href="#vehicles">Pour qui ?</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Ressources -->
+      <div class="footer-col">
+        <h4>Ressources</h4>
+        <ul class="footer-links">
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Confidentialité</a></li>
+          <li><a href="#">Conditions d'utilisation</a></li>
+          <li><a href="#faq">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Contact -->
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <a href="mailto:support@wra9i.site">support@wra9i.site</a>
+        </div>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <a href="mailto:contact@wra9i.site">contact@wra9i.site</a>
+        </div>
+        <div class="footer-gp-wrap">
+          <a href="#download" class="google-play-badge gp-small" id="footer-gp-btn">
+            <img src="assets/google-play-badge.png" alt="Disponible sur Google Play" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Wra9i. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     11. COMING SOON MODAL (PRO DESIGN)
+     ════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="comingSoonModal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" id="modalCloseBtn" aria-label="Fermer la boîte de dialogue" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="modal-badge-wrapper">
+      <div class="modal-icon-ring">
+        <div class="modal-icon-glow"></div>
+        <div class="modal-icon-inner">
+          <svg class="modal-gp-icon" viewBox="0 0 512 512" width="46" height="46" style="margin-left: 4px;">
+            <path fill="#0086F8" d="M48.2 34.3C43.5 39.4 41 47.1 41 57.2v397.6c0 10.1 2.5 17.8 7.2 22.9l1.3 1.3 222.6-222.6v-6.4L49.5 33l-1.3 1.3z"/>
+            <path fill="#FF3D00" d="M358.4 345.1l-86.3-86.8v-6.4l86.3-86.8 2 1.1 102.3 58.1c29.2 16.6 29.2 43.8 0 60.5l-102.3 58.1-2 2.2z"/>
+            <path fill="#00E676" d="M360.4 171.5L272.1 258 48.2 34.3C56.5 25.5 70.3 24.5 85.7 33.3l274.7 138.2z"/>
+            <path fill="#FFC400" d="M360.4 345.1L85.7 483.3c-15.4 8.8-29.2 7.8-37.5-1l223.9-223.9 88.3 86.7z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-status-pill">
+      <span class="pulse-dot"></span>
+      Lancement imminent
+    </div>
+
+    <h3 class="modal-title">Bientôt disponible sur Google Play !</h3>
+    
+    <p class="modal-desc">
+      L’application mobile <strong>Wra9i</strong> est en cours de validation finale sur le Google Play Store. Elle sera disponible en téléchargement gratuit dans quelques jours.
+    </p>
+
+    <div class="modal-highlights">
+      <div class="modal-highlight-item">
+        <div class="highlight-icon">✨</div>
+        <div class="highlight-text">
+          <strong>100% Gratuit</strong>
+          <span>Sans abonnement ni frais cachés</span>
+        </div>
+      </div>
+      <div class="modal-highlight-item">
+        <div class="highlight-icon">🔔</div>
+        <div class="highlight-text">
+          <strong>Rappels intelligents</strong>
+          <span>Assurances, vignettes et contrôles techniques</span>
+        </div>
+      </div>
+      <div class="modal-highlight-item">
+        <div class="highlight-icon">🔒</div>
+        <div class="highlight-text">
+          <strong>Sécurisé & Hors-ligne</strong>
+          <span>Vos données restent stockées sur votre téléphone</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-modal-primary" id="modalConfirmBtn">
+        C’est compris, merci !
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Navbar scroll elevation ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // ── Mobile Drawer Navigation ──
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+
+  function closeMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── Intersection Observer for Scroll Animations ──
+  const animEls = document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, idx) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, idx * 50);
+        observer.unobserve(entry.target);
+      }
     });
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add('visible'), i * 80);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-  </script>
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  animEls.forEach(el => observer.observe(el));
+
+  // ── FAQ Accordion ──
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+
+    // Close all open FAQs
+    document.querySelectorAll('.faq-item.open').forEach(el => {
+      el.classList.remove('open');
+    });
+
+    // Toggle clicked item
+    if (!isOpen) {
+      item.classList.add('open');
+    }
+  }
+
+  // ── Smooth Scroll & Active Nav Link ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.navbar-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.offsetTop - 120;
+      if (window.scrollY >= top) {
+        current = sec.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // ── Coming Soon Modal Logic ──
+  const comingSoonModal = document.getElementById('comingSoonModal');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+  function openComingSoonModal(e) {
+    if (e) e.preventDefault();
+    comingSoonModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeComingSoonModal() {
+    comingSoonModal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Bind to all Google Play triggers & download CTAs
+  const gpTriggers = [
+    document.getElementById('banner-gp-btn'),
+    document.getElementById('hero-gp-btn'),
+    document.getElementById('footer-gp-btn'),
+    document.querySelector('.navbar-cta .btn-primary')
+  ];
+
+  gpTriggers.forEach(btn => {
+    if (btn) {
+      btn.addEventListener('click', openComingSoonModal);
+    }
+  });
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeComingSoonModal);
+  if (modalConfirmBtn) modalConfirmBtn.addEventListener('click', closeComingSoonModal);
+
+  // Close on backdrop click
+  comingSoonModal.addEventListener('click', (e) => {
+    if (e.target === comingSoonModal) {
+      closeComingSoonModal();
+    }
+  });
+
+  // Close on Escape key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && comingSoonModal.classList.contains('active')) {
+      closeComingSoonModal();
+    }
+  });
+</script>
+
 </body>
 </html>
