@@ -142,7 +142,7 @@ export function DocumentsListScreen({ navigation, route }: Props) {
                 hideFocusBorder
                 leftAccessory={<Ionicons color={colors.textSecondary} name="search-outline" size={18} />}
                 onChangeText={setQuery}
-                placeholder="Rechercher un document, numéro, type..."
+                placeholder="Rechercher un document..."
                 value={query}
               />
             </View>
