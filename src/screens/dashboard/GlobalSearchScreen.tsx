@@ -42,7 +42,8 @@ export function GlobalSearchScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [searchQuery, setSearchQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const { vehicles, documents } = useAppData();
+  const { vehicles, documents, settings } = useAppData();
+  const threshold = settings.expiringSoonDays ?? 30;
 
   // Filter State
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -131,12 +132,12 @@ export function GlobalSearchScreen() {
         badgeVariant: 'danger',
         createdAt: d.createdAt,
         date: d.expirationDate,
-        status: getDocumentStatus(d.expirationDate) as any,
+        status: getDocumentStatus(d.expirationDate, undefined, threshold) as any,
       });
     });
 
     return items;
-  }, [vehicles, documents]);
+  }, [vehicles, documents, threshold]);
 
   const recentAddedItems = useMemo(() => {
     return [...allItems]
@@ -232,7 +233,7 @@ export function GlobalSearchScreen() {
 
   const hasVehicles = vehicles.length > 0;
   const expiredDocuments = documents.filter(
-    (document) => getDocumentStatus(document.expirationDate) === 'expired',
+    (document) => getDocumentStatus(document.expirationDate, undefined, threshold) === 'expired',
   ).length;
 
   const renderResultItem = (item: SearchResultItem, index: number, array: SearchResultItem[]) => (

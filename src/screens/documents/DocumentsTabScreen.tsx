@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, AppInput, Badge, Screen } from '@/components';
+import { useAppData } from '@/context/AppDataContext';
 import { useDocuments } from '@/context/DocumentContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useVehicle } from '@/context/VehicleContext';
@@ -29,6 +30,8 @@ export function DocumentsTabScreen() {
   const { documents } = useDocuments();
   const { vehicles } = useVehicle();
   const { notifications } = useNotifications();
+  const { settings } = useAppData();
+  const threshold = settings.expiringSoonDays ?? 30;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [showTabs, setShowTabs] = useState(true);
@@ -41,7 +44,7 @@ export function DocumentsTabScreen() {
     let result = documents;
     if (filter !== 'all') {
       result = result.filter(
-        (doc) => getDocumentStatus(doc.expirationDate, doc.type) === filter,
+        (doc) => getDocumentStatus(doc.expirationDate, doc.type, threshold) === filter,
       );
     }
     if (query.trim()) {
@@ -54,13 +57,13 @@ export function DocumentsTabScreen() {
       );
     }
     return result;
-  }, [documents, filter, query]);
+  }, [documents, filter, query, threshold]);
 
   const stats = useMemo(() => {
     return documents.reduce(
       (acc, doc) => {
         acc.total++;
-        const status = getDocumentStatus(doc.expirationDate, doc.type);
+        const status = getDocumentStatus(doc.expirationDate, doc.type, threshold);
         if (status === 'upToDate') acc.upToDate++;
         if (status === 'expiringSoon') acc.expiringSoon++;
         if (status === 'expired') acc.expired++;
@@ -68,7 +71,7 @@ export function DocumentsTabScreen() {
       },
       { total: 0, upToDate: 0, expiringSoon: 0, expired: 0 },
     );
-  }, [documents]);
+  }, [documents, threshold]);
 
   const getDocIcon = (type: string) => {
     const t = type.toLowerCase();
@@ -224,7 +227,7 @@ export function DocumentsTabScreen() {
             </View>
           ) : (
             filtered.map((doc) => {
-              const status = getDocumentStatus(doc.expirationDate, doc.type);
+              const status = getDocumentStatus(doc.expirationDate, doc.type, threshold);
               const vehicle = vehicles.find((v) => v.id === doc.vehicleId);
               const iconData = getDocIcon(doc.type);
 
@@ -350,12 +353,15 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   searchRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
     marginBottom: spacing.md,
+    width: '100%',
   },
   searchInput: {
     flex: 1,
+    width: '100%',
   },
   filterButton: {
     alignItems: 'center',

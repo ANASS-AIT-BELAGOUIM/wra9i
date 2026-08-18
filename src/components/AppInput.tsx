@@ -128,6 +128,7 @@ AppInput.displayName = 'AppInput';
 const styles = StyleSheet.create({
   container: {
     gap: spacing.sm,
+    width: '100%',
   },
   label: {
     color: colors.text,
@@ -146,6 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: componentSizes.input,
     paddingHorizontal: spacing.md,
+    width: '100%',
   },
   inputFocused: {
     backgroundColor: colors.surface,

@@ -25,6 +25,7 @@ export function daysUntil(value: string): number {
 export function getDocumentStatus(
   expirationDate?: string,
   documentType?: string,
+  thresholdDays: number = EXPIRATION_WARNING_DAYS,
 ): DocumentStatus {
   if (documentType && !doesDocumentTypeRequireExpiration(documentType)) {
     return 'upToDate';
@@ -34,7 +35,7 @@ export function getDocumentStatus(
   }
   const remainingDays = daysUntil(expirationDate);
   if (remainingDays < 0) return 'expired';
-  if (remainingDays <= EXPIRATION_WARNING_DAYS) return 'expiringSoon';
+  if (remainingDays <= thresholdDays) return 'expiringSoon';
   return 'upToDate';
 }
 

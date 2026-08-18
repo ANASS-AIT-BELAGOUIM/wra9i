@@ -94,7 +94,7 @@ export const appDataService = {
     return {
       ...input,
       id: createId(allIds(snapshot)),
-      status: getDocumentStatus(input.expirationDate),
+      status: getDocumentStatus(input.expirationDate, undefined, snapshot.settings.expiringSoonDays ?? 30),
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -110,7 +110,7 @@ export const appDataService = {
     return {
       ...candidate,
       id: existing.id,
-      status: getDocumentStatus(candidate.expirationDate),
+      status: getDocumentStatus(candidate.expirationDate, undefined, snapshot.settings.expiringSoonDays ?? 30),
       updatedAt: now(),
     };
   },

@@ -107,8 +107,15 @@ export const notificationService = {
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        importance: Notifications.AndroidImportance.HIGH,
         name: 'Rappels Wra9i',
+        importance: Notifications.AndroidImportance.MAX,
+        sound: 'default',
+        vibrationPattern: [0, 400, 200, 400],
+        enableVibrate: true,
+        enableLights: true,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        bypassDnd: false,
+        showBadge: true,
       });
     }
 
@@ -124,33 +131,41 @@ async function scheduleDocument(
   document: VehicleDocument,
   settings?: AppSettings,
 ): Promise<string[]> {
+  if (!doesDocumentTypeRequireExpiration(document.type)) return [];
+
   const userThreshold = settings?.expiringSoonDays ?? 30;
-  const reminderDays: number[] = [];
-  for (let i = userThreshold; i >= 0; i--) {
-    reminderDays.push(i);
-  }
+  const REMINDER_HOURS = [0, 12]; // 00:00 et 12:00
 
   const ids: string[] = [];
-  for (const daysBefore of reminderDays) {
-    const trigger = buildDateTrigger(document.expirationDate, daysBefore);
-    if (!trigger) continue;
-    ids.push(
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          body:
-            daysBefore === 0
-              ? `${document.type} arrive à échéance aujourd’hui.`
-              : `${document.type} arrive à échéance dans ${daysBefore} jour${daysBefore > 1 ? 's' : ''}.`,
-          data: {
-            kind: 'document',
-            relatedItemId: document.id,
-            vehicleId: document.vehicleId,
+  for (let daysBefore = userThreshold; daysBefore >= 0; daysBefore--) {
+    for (const hour of REMINDER_HOURS) {
+      const trigger = buildDateTrigger(document.expirationDate, daysBefore, hour);
+      if (!trigger) continue;
+
+      const body =
+        daysBefore === 0
+          ? `⚠️ ${document.type} expire aujourd'hui !`
+          : `${document.type} expire dans ${daysBefore} jour${daysBefore > 1 ? 's' : ''}.`;
+
+      ids.push(
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: daysBefore <= 3 ? '🚨 Échéance urgente' : '📋 Rappel Wra9i',
+            body,
+            data: {
+              kind: 'document',
+              relatedItemId: document.id,
+              vehicleId: document.vehicleId,
+            },
+            sound: true,
+            vibrate: [0, 400, 200, 400],
+            priority: Notifications.AndroidNotificationPriority.MAX,
+            sticky: false,
           },
-          title: 'Échéance de document',
-        },
-        trigger,
-      }),
-    );
+          trigger,
+        }),
+      );
+    }
   }
   return ids;
 }
@@ -158,9 +173,11 @@ async function scheduleDocument(
 function buildDateTrigger(
   value: string,
   daysBefore: number,
+  hour: number,
 ): Notifications.DateTriggerInput | null {
-  const date = new Date(`${value}T09:00:00`);
+  const date = new Date(`${value}T00:00:00`);
   date.setDate(date.getDate() - daysBefore);
+  date.setHours(hour, 0, 0, 0);
   if (date.getTime() <= Date.now()) return null;
   return {
     type: SchedulableTriggerInputTypes.DATE,
@@ -168,3 +185,4 @@ function buildDateTrigger(
     channelId: CHANNEL_ID,
   };
 }
+

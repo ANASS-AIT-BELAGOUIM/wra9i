@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AttachmentPlaceholder, DateInput, LicensePlate, StepProgress } from '@/components';
+import { useAppData } from '@/context/AppDataContext';
 import type { DocumentInput } from '@/services/appDataService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { Vehicle, VehicleDocument, VehicleType } from '@/types/models';
@@ -46,6 +47,7 @@ export function DocumentForm({
   onSubmit,
   vehicles,
 }: Props) {
+  const { settings } = useAppData();
   const [vehicleId, setVehicleId] = useState(
     initial?.vehicleId ?? initialVehicleId ?? vehicles[0]?.id ?? '',
   );
@@ -86,7 +88,7 @@ export function DocumentForm({
 
   const computedStatus =
     requiresExpiration && expirationDate
-      ? getDocumentStatus(expirationDate, type)
+      ? getDocumentStatus(expirationDate, type, settings.expiringSoonDays ?? 30)
       : 'upToDate';
 
   return (

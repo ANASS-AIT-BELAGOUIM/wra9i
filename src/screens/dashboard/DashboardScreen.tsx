@@ -29,6 +29,7 @@ export function DashboardScreen() {
     error,
     loading,
     retry,
+    settings,
     vehicles,
   } = useAppData();
   const { notifications } = useNotifications();
@@ -63,8 +64,9 @@ export function DashboardScreen() {
   }
 
   // ─── Derived data ───────────────────────────────────────────────
+  const threshold = settings.expiringSoonDays ?? 30;
   const expiredDocuments = documents.filter(
-    (document) => getDocumentStatus(document.expirationDate, document.type) === 'expired',
+    (document) => getDocumentStatus(document.expirationDate, document.type, threshold) === 'expired',
   ).length;
 
   const hasVehicles = vehicles.length > 0;
