@@ -1,326 +1,206 @@
-# Wra9i
+<div align="center">
 
-Wra9i is an Expo and React Native mobile application for managing vehicles,
-documents, maintenance, expenses, notifications, and reminders. The interface is
-written in French and uses a shared design system.
+  <img src="./landing/assets/logo.png" alt="Wra9i Logo" width="220" />
 
-The current MVP is local-first and intended for one person on one phone. It does
-not require an account or authentication. The repository contains the onboarding
-flow, notification-permission introduction, typed navigation, bottom tabs,
-reusable UI components, design tokens, and placeholder feature screens.
+  <br />
+  <br />
 
-## Technology
+  <h1>🚗 Wra9i (وراقي)</h1>
+  <p><strong>Tous vos documents de véhicule, toujours à jour et à portée de main.</strong></p>
 
-- Expo SDK 54
-- React Native 0.81
-- React 19.1
-- TypeScript in strict mode
-- React Navigation with native stack and bottom tabs
-- Expo Notifications and Expo Image Picker for system permissions
-- npm and `package-lock.json`
+  <p>
+    Application mobile moderne, intuitive et 100% <em>Local-First</em> développée en <strong>React Native + Expo + TypeScript</strong> pour la centralisation, la gestion et le suivi des échéances de vos véhicules au Maroc (Voitures, Taxis, Camions, Motos).
+  </p>
 
-## Prerequisites
+  <p>
+    <a href="https://wra9i.site"><strong>🌐 Site Officiel : wra9i.site</strong></a> •
+    <a href="https://expo.dev/accounts/anassbelagouim/projects/wra9i/builds/bb5d016f-ed46-44db-a12d-01d9026fec9f"><strong>📲 Télécharger l'APK Android</strong></a>
+  </p>
 
-- Node.js 22.13 or newer
-- npm 11 or newer
-- Expo Go on a physical device, or an Android/iOS simulator
-- macOS and Xcode are required for a local iOS simulator
+  <p>
+    <img src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Native" />
+    <img src="https://img.shields.io/badge/Expo%20SDK-54-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo" />
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-10B981?style=for-the-badge" alt="Platforms" />
+    <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License" />
+  </p>
 
-No environment variables or external services are required at this stage.
+  <br />
 
-## Installation
+  <img src="./landing/assets/Wra9i.png" alt="Wra9i Banner Showcase" width="100%" />
 
+</div>
+
+---
+
+## 📱 Aperçu de l'Application (Screenshots)
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="20%">
+        <strong>🏠 Accueil & Véhicules</strong><br /><br />
+        <img src="./landing/assets/img1.png" alt="Wra9i Dashboard" width="100%" />
+      </td>
+      <td align="center" width="20%">
+        <strong>📄 Documents & Statuts</strong><br /><br />
+        <img src="./landing/assets/img2.png" alt="Wra9i Documents List" width="100%" />
+      </td>
+      <td align="center" width="20%">
+        <strong>➕ Ajout & Échéance</strong><br /><br />
+        <img src="./landing/assets/img3.png" alt="Wra9i Add Document" width="100%" />
+      </td>
+      <td align="center" width="20%">
+        <strong>🔍 Détails & Partage</strong><br /><br />
+        <img src="./landing/assets/img4.png" alt="Wra9i View Document" width="100%" />
+      </td>
+      <td align="center" width="20%">
+        <strong>🔔 Notifications 09h/19h</strong><br /><br />
+        <img src="./landing/assets/img5.png" alt="Wra9i Notifications" width="100%" />
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## ✨ Fonctionnalités Principales
+
+- 📁 **Centralisation Intelligente des Documents** :
+  - Gestion complète de l'**Assurance**, du **Contrôle Technique**, de la **Carte Grise**, de la **Vignette**, de l'**Autorisation de circulation**, du **Permis**, etc.
+  - Détection automatique de la validité (*À jour, Bientôt expiré, Expiré*).
+
+- 📷 **Ajout Rapide de Fichiers & Photos** :
+  - **Prise de photo directe** avec l'appareil photo du téléphone.
+  - **Importation de fichiers** (Documents PDF ou Photos enregistrées sur l'appareil).
+
+- ⏰ **Système de Rappels Biquotidien Intelligent** :
+  - Notifications push planifiées automatiquement à **09h00** et **19h00**.
+  - Jalons d'alerte configurés à **30 jours**, **7 jours**, **3 jours** et le **jour-même** de l'échéance.
+  - Seuil d'alerte personnalisable (*30j / 15j / 7j*) dans les réglages.
+
+- 🚘 **Gestion Multi-Véhicules Sur-Mesure** :
+  - Adaptation instantanée aux types de véhicules : **Voiture**, **Taxi**, **Camion**, **Moto**.
+  - Périodicités de contrôle technique adaptées aux véhicules utilitaires et taxis (6 mois).
+
+- 🔒 **100% Local-First & Confidentialité Totale** :
+  - Aucune inscription requise, aucun compte, aucun tracking cloud.
+  - Stockage local sécurisé via `AsyncStorage` et `Expo FileSystem`.
+  - Fonctionne parfaitement **hors-ligne**.
+
+- 📤 **Visualisation & Partage de Documents** :
+  - Aperçu complet des pièces jointes et partage instantané via `expo-sharing` (WhatsApp, Email, etc.).
+
+---
+
+## 🛠️ Stack Technologique & Architecture
+
+| Composant | Technologie | Description |
+| :--- | :--- | :--- |
+| **Framework Mobile** | `React Native 0.81` + `Expo SDK 54` | Performance native et fluidité |
+| **Langage** | `TypeScript (Strict Mode)` | Typage robuste et maintenabilité |
+| **Navigation** | `@react-navigation/native-stack` + `bottom-tabs` | Navigation fluide et typée |
+| **Stockage Local** | `@react-native-async-storage/async-storage` | Architecture 100% Local-First |
+| **Caméra & Média** | `expo-image-picker`, `expo-document-picker` | Capture et sélection de fichiers |
+| **Notifications** | `expo-notifications` | Alertes push locales automatiques |
+| **Partage** | `expo-sharing`, `expo-file-system` | Gestion et export des fichiers |
+| **Design System** | Thème sur-mesure (Design Tokens) | Mode clair/sombre harmonieux & HSL brand green |
+
+---
+
+## 📂 Structure du Code Source
+
+```text
+wra9i/
+├── App.tsx                      # Point d'entrée React Native & Providers
+├── app.json                     # Configuration Expo & plugins natifs
+├── eas.json                     # Profils de build EAS (Preview APK / Production)
+├── landing/                     # Site web vitrine officiel (wra9i.site)
+│   ├── index.html
+│   ├── styles.css
+│   └── assets/                  # Logos, badges, mockups 3D et screenshots
+├── src/
+│   ├── assets/                  # Illustrations 3D, icônes et logos de l'app
+│   ├── components/              # Composants UI réutilisables (Cards, Badges, Pickers)
+│   ├── navigation/              # AppNavigator (Stack) et BottomTabs
+│   ├── screens/                 # Écrans fonctionnels de l'application
+│   │   ├── auth/                # Splash & Onboarding interactif
+│   │   ├── dashboard/           # Tableau de bord principal & recherche
+│   │   ├── documents/           # Liste, Ajout, Détails & Partage
+│   │   ├── notifications/       # Liste des alertes et gestion des permissions
+│   │   ├── profile/             # Réglages des seuils, À propos & Site web
+│   │   └── vehicles/            # Ajout et gestion de la flotte
+│   ├── services/                # Services métiers (notificationService, storage)
+│   ├── storage/                 # Abstraction AsyncStorage & clés
+│   ├── theme/                   # Tokens de design (colors, spacing, typography)
+│   ├── types/                   # Définitions TypeScript & Navigation params
+│   └── utils/                   # Helpers dates, calculs d'échéances et statuts
+└── tsconfig.json                # Configuration TypeScript strict avec alias @/
+```
+
+---
+
+## 🚀 Démarrage Rapide en Local
+
+### 1. Prérequis
+- **Node.js** `>= 20.x`
+- **npm** ou **yarn**
+- **Expo Go** installé sur votre smartphone (Android/iOS) ou un émulateur.
+
+### 2. Installation des dépendances
 ```bash
+git clone https://github.com/ANASS-AIT-BELAGOUIM/wra9i.git
+cd wra9i
 npm install
-npm start
 ```
 
-From the Expo terminal, scan the QR code with Expo Go or choose a target.
-Targets can also be started directly:
-
+### 3. Lancer le serveur de développement
 ```bash
-npm run android
-npm run ios
-npm run web
+npm start
+# ou
+npx expo start
 ```
+*Scannez le QR Code affiché dans le terminal avec l'application **Expo Go** pour tester en direct sur votre téléphone.*
 
-## Validation
-
-Run both checks before committing:
-
+### 4. Vérification du code (Typecheck)
 ```bash
 npm run typecheck
-npm run doctor
 ```
 
-`typecheck` validates all TypeScript without emitting files. `doctor` checks the
-Expo configuration and native dependency compatibility.
+---
 
-## Project structure
+## 📦 Télécharger l'Application
 
-```text
-App.tsx                    Root providers and status bar
-app.json                   Expo application configuration
-index.ts                   Expo entry point
-src/
-  assets/                  Images, fonts, and static files
-  components/              Shared UI components
-  navigation/
-    AppNavigator.tsx       Root native-stack navigator
-    BottomTabs.tsx         Main application tabs
-  screens/
-    auth/                  Active splash/onboarding and dormant future auth UI
-    dashboard/             Home and search
-    vehicles/              Vehicle management
-    documents/             Document management
-    maintenance/           Maintenance tracking
-    expenses/              Expense tracking
-    notifications/         Permission introduction and notification list
-    permissions/           Camera and gallery permission introduction
-    profile/               Profile and settings
-  theme/                   Colors, spacing, typography, and shadows
-  types/                   Shared TypeScript types and navigation routes
-  utils/                   Framework-independent helper functions
-```
+Vous pouvez télécharger et installer directement le fichier **APK autonome pour Android** généré via EAS Build :
 
-The `@/` alias resolves to `src/`. Prefer:
+[![Télécharger APK](https://img.shields.io/badge/📲_Télécharger_Wra9i_APK-Preview_v1.0-10B981?style=for-the-badge&logo=android&logoColor=white)](https://expo.dev/accounts/anassbelagouim/projects/wra9i/builds/bb5d016f-ed46-44db-a12d-01d9026fec9f)
 
-```ts
-import { AppButton } from '@/components';
-import { colors, spacing } from '@/theme';
-```
+---
 
-instead of long relative imports.
+## 👨‍💻 Développeur & Auteur
 
-## Navigation
+<div align="center">
+  <img src="./landing/assets/logo-wr.png" alt="Wra9i Mini Logo" width="60" />
+  <br /><br />
+  <p>Conçu et développé avec passion par <strong>Anass Ait Belagouim</strong>.</p>
 
-`AppNavigator.tsx` owns the root stack. It contains the local-first entry flow,
-`MainTabs`, and feature screens that open above the tabs.
+  <p>
+    <a href="https://github.com/ANASS-AIT-BELAGOUIM">
+      <img src="https://img.shields.io/badge/GitHub-ANASS--AIT--BELAGOUIM-181717?style=flat-square&logo=github" alt="GitHub Profile" />
+    </a>
+    &nbsp;
+    <a href="https://wra9i.site">
+      <img src="https://img.shields.io/badge/Website-wra9i.site-10B981?style=flat-square&logo=google-chrome&logoColor=white" alt="Official Website" />
+    </a>
+  </p>
+</div>
 
-`BottomTabs.tsx` contains five primary areas:
+---
 
-- Accueil
-- Véhicules
-- Documents
-- Entretien
-- Profil
+## 📄 Licence
 
-All route parameters are defined in `src/types/navigation.ts`. Add or change a
-route there first, then register it in the relevant navigator. Do not navigate
-with untyped string casts.
+Ce projet est sous licence **MIT** — consultez le fichier [LICENSE](LICENSE) pour plus de détails.
 
-The active MVP flow is:
-
-```text
-Splash → Onboarding 1 → Onboarding 2 → Onboarding 3
-       → Notification permission → Camera/gallery permission → Dashboard
-```
-
-The splash screen advances automatically. Every onboarding screen can skip to
-the notification step. Both actions on the notification screen open the
-camera/gallery step. Both actions on the camera/gallery screen currently open
-the Dashboard tab.
-
-`LoginScreen.tsx` and `RegisterScreen.tsx` remain in the repository for future
-cloud sync and the web version, but they are not imported or registered by
-`AppNavigator`. Their reserved routes are isolated in
-`FutureAuthStackParamList`; they are not part of the active
-`RootStackParamList`.
-
-## Implemented local-first entry UI
-
-The entry UI is mobile-first and uses only shared components and theme tokens.
-
-- Splash screen with the Wra9i illustration, fade-in animation, loading
-  indicator, and timed transition
-- Three onboarding screens with illustration placeholders, French copy, step
-  indicators, Skip, Next, and Get Started actions
-- Notification-permission introduction with reminder benefits and
-  `"Activer les notifications"` / `"Plus tard"` actions
-- Camera/gallery-permission introduction with document actions and
-  `"Autoriser l’accès"` / `"Plus tard"` actions
-- Scrollable layouts for small screens
-- Accessible labels and local interaction states
-
-The primary permission actions now request operating-system access. Notification
-permission creates the Android reminder channel before opening the system
-prompt. Media permission requests camera access followed by gallery access. If
-the operating system no longer permits another prompt, Wra9i offers a direct
-link to the application settings. The `"Plus tard"` actions continue without
-requesting access.
-
-The dormant Login and Register screens remain fully styled, but no active MVP
-route can reach them.
-
-## Design system
-
-Never hardcode product colors, spacing, corner radii, shadows, or font sizes in
-screens. Import tokens from `@/theme`.
-
-### Colors
-
-Core brand colors:
-
-- Primary blue: `#1677FF`
-- Secondary green: `#25B26B`
-- Dark text: `#0D2B45`
-- Subtle background: `#F6F8FB`
-- Surface and app background: `#FFFFFF`
-
-Semantic variants such as `primarySoft`, `success`, `warning`, `danger`,
-`border`, and muted text colors are available in `src/theme/colors.ts`.
-
-### Spacing and shape
-
-Use the `spacing`, `radii`, and `componentSizes` tokens from
-`src/theme/spacing.ts`. The standard screen spacing is `spacing.lg`; standard
-card and input corners use `radii.md` or `radii.lg`.
-
-### Typography
-
-Use `typography.sizes`, `typography.weights`, `typography.lineHeights`, and
-`typography.letterSpacing`. Avoid numeric font values inside screens.
-
-### Shadows
-
-Use `shadows.soft`, `shadows.card`, or `shadows.floating`. Shadows contain both
-iOS/web shadow properties and Android elevation.
-
-## Reusable components
-
-All shared components are exported from `@/components`.
-
-### `AppButton`
-
-Supports `primary`, `secondary`, `outline`, `ghost`, and `danger` variants;
-three sizes; loading and disabled states; optional left/right icons; and
-full-width or content-width layout.
-
-```tsx
-<AppButton
-  loading={saving}
-  onPress={handleSave}
-  title="Enregistrer"
-  variant="primary"
-/>
-```
-
-### `AppInput`
-
-Supports a label, required marker, helper or error text, disabled and multiline
-states, accessories, and forwarded refs.
-
-```tsx
-<AppInput
-  error={errors.immatriculation}
-  label="Immatriculation"
-  onChangeText={setRegistration}
-  placeholder="12345-A-6"
-  required
-  value={registration}
-/>
-```
-
-### `AppCard`
-
-Supports `elevated`, `outlined`, and `flat` variants, configurable padding, and
-an optional `onPress` that turns it into an accessible pressable card.
-
-```tsx
-<AppCard padding="medium" variant="elevated">
-  {/* Card content */}
-</AppCard>
-```
-
-### `AppHeader`
-
-Use for screen content headers. It supports an eyebrow, title, subtitle, back
-action, and a custom right-side action.
-
-```tsx
-<AppHeader
-  eyebrow="Véhicules"
-  subtitle="Gérez les informations de votre véhicule."
-  title="Ajouter un véhicule"
-/>
-```
-
-### `StatCard`
-
-Displays a label, value, optional icon, helper text, and trend. Accent options
-are `primary`, `secondary`, `warning`, and `danger`.
-
-```tsx
-<StatCard
-  accent="secondary"
-  helperText="Ce mois"
-  label="Dépenses"
-  trend="-12 %"
-  value="1 250 DH"
-/>
-```
-
-### `EmptyState`
-
-Displays an icon, title, description, and optional action. Set `contained` to
-`false` when the parent already provides a card or surface.
-
-```tsx
-<EmptyState
-  actionLabel="Ajouter un véhicule"
-  description="Ajoutez votre premier véhicule pour commencer."
-  onAction={handleAddVehicle}
-  title="Aucun véhicule"
-/>
-```
-
-### `PlaceholderScreen`
-
-This is temporary scaffolding for non-authentication screens only. Replace it
-when implementing each feature screen; do not build product features into it.
-
-## Implementing a screen
-
-1. Confirm the route and its parameters in `src/types/navigation.ts`.
-2. Replace the matching placeholder without changing its exported component
-   name.
-3. Compose the screen from shared components and theme tokens.
-4. Keep visible copy in French.
-5. Place reusable business-independent UI in `src/components/`.
-6. Place pure shared helpers in `src/utils/`.
-7. Run `npm run typecheck` and `npm run doctor`.
-
-Use `SafeAreaView` from `react-native-safe-area-context` for screens that do not
-receive a navigator header. Prefer `ScrollView` with
-`keyboardShouldPersistTaps="handled"` for forms.
-
-## Code conventions
-
-- Use named exports for screens and shared components.
-- Keep component props explicitly typed.
-- Preserve strict TypeScript; do not introduce `any` to bypass route or data
-  typing.
-- Keep files focused on one component or concern.
-- Use semantic token names rather than raw color values.
-- Add accessibility labels to icon-only actions.
-- Keep data and API logic out of presentational components.
-- Do not commit `.expo/`, generated native folders, build output, secrets, or
-  local environment files.
-
-## Current implementation boundary
-
-The project does not yet include:
-
-- Local persistence
-- Local notification scheduling
-- Camera scanning and gallery document import
-- Vehicle, document, maintenance, or expense data models
-- Cloud sync, backend APIs, or active authentication
-- Automated tests
-- Production app-store icons or custom fonts
-
-The next recommended implementation step is the Dashboard UI with local mock
-data, followed by shared application data models and on-device persistence.
-Local reminder scheduling should follow once the maintenance and
-document-expiry models are defined. Authentication can be reintroduced later
-for cloud sync and the web application.
+<div align="center">
+  <sub>© 2026 Wra9i. Tous droits réservés.</sub>
+</div>
