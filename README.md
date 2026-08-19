@@ -5,7 +5,7 @@
   <br />
   <br />
 
-  <h1>🚗 Wra9i (وراقي)</h1>
+  <h1>🚗 Wra9i</h1>
   <p><strong>Tous vos documents de véhicule, toujours à jour et à portée de main.</strong></p>
 
   <p>
@@ -13,8 +13,7 @@
   </p>
 
   <p>
-    <a href="https://wra9i.site"><strong>🌐 Site Officiel : wra9i.site</strong></a> •
-    <a href="https://expo.dev/accounts/anassbelagouim/projects/wra9i/builds/bb5d016f-ed46-44db-a12d-01d9026fec9f"><strong>📲 Télécharger l'APK Android</strong></a>
+    <a href="https://wra9i.site"><strong>🌐 Site Officiel : wra9i.site</strong></a>
   </p>
 
   <p>
@@ -169,18 +168,10 @@ npm run typecheck
 
 ---
 
-## 📦 Télécharger l'Application
-
-Vous pouvez télécharger et installer directement le fichier **APK autonome pour Android** généré via EAS Build :
-
-[![Télécharger APK](https://img.shields.io/badge/📲_Télécharger_Wra9i_APK-Preview_v1.0-10B981?style=for-the-badge&logo=android&logoColor=white)](https://expo.dev/accounts/anassbelagouim/projects/wra9i/builds/bb5d016f-ed46-44db-a12d-01d9026fec9f)
-
----
-
 ## 👨‍💻 Développeur & Auteur
 
 <div align="center">
-  <img src="./landing/assets/logo-wr.png" alt="Wra9i Mini Logo" width="60" />
+  <img src="./landing/assets/logo1.png" alt="Wra9i Logo" width="160" />
   <br /><br />
   <p>Conçu et développé avec passion par <strong>Anass Ait Belagouim</strong>.</p>
 
