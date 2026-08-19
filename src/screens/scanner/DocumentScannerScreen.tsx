@@ -114,6 +114,32 @@ export function DocumentScannerScreen({ navigation, route }: Props) {
   };
 
   // Permission handling
+  if (Platform.OS === 'web') {
+    return (
+      <SafeAreaView style={styles.permissionContainer}>
+        <View style={styles.permissionCard}>
+          <View style={styles.permissionIconBox}>
+            <Ionicons name="scan-outline" size={48} color={colors.primary} />
+          </View>
+          <Text style={styles.permissionTitle}>Numérisation de document</Text>
+          <Text style={styles.permissionText}>
+            Sur navigateur Web, veuillez importer la photo ou le document pour lancer le recadrage et la conversion PDF.
+          </Text>
+
+          <AppButton
+            onPress={handlePickFromGallery}
+            title="Choisir une image / document"
+            style={{ width: '100%', marginTop: spacing.md }}
+          />
+
+          <Pressable onPress={() => navigation.goBack()} style={{ marginTop: spacing.lg, padding: spacing.sm }}>
+            <Text style={styles.cancelLink}>Retour au formulaire</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (!permission) {
     return (
       <View style={styles.centerContainer}>
