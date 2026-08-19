@@ -112,7 +112,7 @@ ul {
 }
 
 .text-green-brand {
-  color: var(--brand-green);
+  color: #10B981 !important;
 }
 
 
