@@ -23,21 +23,8 @@ import type { RootStackParamList } from '@/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'DocumentPreview'>;
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const PREVIEW_WIDTH = SCREEN_WIDTH * 0.86;
-const PREVIEW_HEIGHT = PREVIEW_WIDTH * 1.35;
-
-type FilterOption = {
-  id: ScannedPage['filterMode'];
-  label: string;
-  icon: string;
-};
-
-const FILTER_OPTIONS: FilterOption[] = [
-  { id: 'auto', label: 'Automatique', icon: 'sparkles-outline' },
-  { id: 'document', label: 'Document', icon: 'document-text-outline' },
-  { id: 'bw', label: 'Noir & Blanc', icon: 'contrast-outline' },
-  { id: 'original', label: 'Original', icon: 'image-outline' },
-];
+const PREVIEW_WIDTH = SCREEN_WIDTH * 0.88;
+const PREVIEW_HEIGHT = PREVIEW_WIDTH * 1.36;
 
 export function DocumentPreviewScreen({ navigation, route }: Props) {
   const {
@@ -54,15 +41,6 @@ export function DocumentPreviewScreen({ navigation, route }: Props) {
   const [generating, setGenerating] = useState(false);
 
   const currentPage = pages[activePageIndex] || pages[0];
-
-  const handleSetFilter = (filterMode: ScannedPage['filterMode']) => {
-    void Haptics.selectionAsync();
-    setPages((prev) =>
-      prev.map((p, idx) =>
-        idx === activePageIndex ? { ...p, filterMode } : p,
-      ),
-    );
-  };
 
   const handleAddPage = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -195,12 +173,7 @@ export function DocumentPreviewScreen({ navigation, route }: Props) {
         <View style={styles.previewCard}>
           <Image
             source={{ uri: currentPage?.uri }}
-            style={[
-              styles.previewImage,
-              currentPage?.filterMode === 'bw' && styles.filterBw,
-              currentPage?.filterMode === 'document' && styles.filterDocument,
-              currentPage?.filterMode === 'auto' && styles.filterAuto,
-            ]}
+            style={styles.previewImage}
             resizeMode="contain"
           />
 
@@ -218,32 +191,6 @@ export function DocumentPreviewScreen({ navigation, route }: Props) {
                 <Text style={[styles.pageActionText, { color: colors.danger }]}>Supprimer</Text>
               </Pressable>
             </View>
-          </View>
-        </View>
-
-        {/* Filter Mode Selector */}
-        <View style={styles.filterSection}>
-          <Text style={styles.sectionLabel}>Traitement de l'image :</Text>
-          <View style={styles.filterChipsRow}>
-            {FILTER_OPTIONS.map((opt) => {
-              const isSelected = (currentPage?.filterMode ?? 'auto') === opt.id;
-              return (
-                <Pressable
-                  key={opt.id}
-                  onPress={() => handleSetFilter(opt.id)}
-                  style={[styles.filterChip, isSelected && styles.filterChipActive]}
-                >
-                  <Ionicons
-                    name={opt.icon as any}
-                    size={16}
-                    color={isSelected ? colors.primary : colors.textSecondary}
-                  />
-                  <Text style={[styles.filterChipText, isSelected && styles.filterChipTextActive]}>
-                    {opt.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
           </View>
         </View>
 
@@ -373,15 +320,6 @@ const styles = StyleSheet.create({
     height: '88%',
     borderRadius: radii.sm,
   },
-  filterAuto: {
-    opacity: 0.98,
-  },
-  filterDocument: {
-    opacity: 1,
-  },
-  filterBw: {
-    opacity: 0.95,
-  },
   pageMetaBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -408,44 +346,6 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.caption,
     fontWeight: typography.weights.semibold,
     color: colors.primary,
-  },
-  filterSection: {
-    width: '100%',
-    gap: spacing.xs,
-  },
-  sectionLabel: {
-    fontSize: typography.sizes.small,
-    fontWeight: typography.weights.semibold,
-    color: colors.text,
-  },
-  filterChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  filterChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.round,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  filterChipActive: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  filterChipText: {
-    fontSize: typography.sizes.caption,
-    color: colors.textSecondary,
-    fontWeight: typography.weights.medium,
-  },
-  filterChipTextActive: {
-    color: colors.primary,
-    fontWeight: typography.weights.bold,
   },
   addPageActionRow: {
     flexDirection: 'row',
