@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -79,10 +80,29 @@ export function ViewDocumentScreen({ navigation, route }: Props) {
               <Text style={styles.fileBarName} numberOfLines={1}>{fileName}</Text>
             </View>
             <View style={styles.pdfToolbarActions}>
-              <Pressable style={styles.toolbarBtn}>
-                <Ionicons name="download-outline" size={20} color={colors.white} />
-              </Pressable>
-              <Pressable style={styles.toolbarBtn}>
+              <Pressable
+                accessibilityLabel="Télécharger ou partager"
+                onPress={async () => {
+                  if (!document.filePath) {
+                    Alert.alert('Information', 'Aucun fichier attaché à ce document.');
+                    return;
+                  }
+                  try {
+                    const isAvailable = await Sharing.isAvailableAsync();
+                    if (isAvailable) {
+                      await Sharing.shareAsync(document.filePath, {
+                        dialogTitle: `Partager ${fileName}`,
+                        mimeType: isImage ? 'image/jpeg' : 'application/pdf',
+                      });
+                    } else {
+                      Alert.alert('Information', `Fichier disponible localement : ${fileName}`);
+                    }
+                  } catch (err) {
+                    console.warn('Share error:', err);
+                  }
+                }}
+                style={styles.toolbarBtn}
+              >
                 <Ionicons name="share-social-outline" size={20} color={colors.white} />
               </Pressable>
             </View>

@@ -42,6 +42,25 @@ export type RootStackParamList = {
   HelpFAQ: undefined;
   Contact: undefined;
   About: undefined;
+  DocumentScanner: {
+    existingPages?: import('@/services/pdfService').ScannedPage[];
+    pageIndex?: number;
+    returnToForm?: boolean;
+    onScanComplete?: (name: string, uri: string) => void;
+  } | undefined;
+  DocumentCrop: {
+    imageUri: string;
+    pageIndex: number;
+    existingPages?: import('@/services/pdfService').ScannedPage[];
+    returnToForm?: boolean;
+    onScanComplete?: (name: string, uri: string) => void;
+  };
+  DocumentPreview: {
+    pages: import('@/services/pdfService').ScannedPage[];
+    currentPageIndex?: number;
+    returnToForm?: boolean;
+    onScanComplete?: (name: string, uri: string) => void;
+  };
 };
 
 export type { VehicleType };

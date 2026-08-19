@@ -38,7 +38,7 @@ import { VehicleDetailsScreen } from '@/screens/vehicles/VehicleDetailsScreen';
 import { GlobalSearchScreen } from '@/screens/dashboard/GlobalSearchScreen';
 import { colors } from '@/theme';
 import type { RootStackParamList } from '@/types';
-
+import { DocumentScannerScreen, DocumentCropScreen, DocumentPreviewScreen } from '@/screens/scanner';
 import { BottomTabs } from './BottomTabs';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -169,6 +169,9 @@ export function AppNavigator() {
         <Stack.Screen component={ContactScreen} name="Contact" />
         <Stack.Screen component={AboutScreen} name="About" />
         <Stack.Screen component={GlobalSearchScreen} name="GlobalSearch" />
+        <Stack.Screen component={DocumentScannerScreen} name="DocumentScanner" />
+        <Stack.Screen component={DocumentCropScreen} name="DocumentCrop" />
+        <Stack.Screen component={DocumentPreviewScreen} name="DocumentPreview" />
         <Stack.Screen component={NotFoundScreen} name="NotFound" />
       </Stack.Navigator>
     </NavigationContainer>

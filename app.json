@@ -57,6 +57,12 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Autorisez Wra9i à accéder à votre appareil photo pour scanner vos documents de véhicule."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./src/assets/images/notification-icon.png",

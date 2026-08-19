@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/theme';
+import type { RootStackParamList } from '@/types';
 
 type AttachmentPlaceholderProps = {
   description?: string;
@@ -45,6 +47,7 @@ export function AttachmentPlaceholder({
   onPermissionRequired,
   value,
 }: AttachmentPlaceholderProps) {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
 
   const checkPermissionsAndOpen = async () => {
@@ -90,41 +93,35 @@ export function AttachmentPlaceholder({
     }
   };
 
-  const handleTakePhoto = async () => {
+  const handleScanWithCamera = () => {
+    setModalVisible(false);
+    navigation.navigate('DocumentScanner', {
+      onScanComplete: (fileName: string, filePath: string) => {
+        onChange(fileName, filePath);
+      },
+    });
+  };
+
+  const handlePickFromGallery = async () => {
     setModalVisible(false);
 
     if (Platform.OS === 'web') {
-      triggerWebFileInput('image/*', true, (fileName, filePath) => onChange(fileName, filePath));
+      triggerWebFileInput('image/*', false, (fileName, filePath) => onChange(fileName, filePath));
       return;
     }
 
     try {
-      const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      if (status === 'granted') {
-        const result = await ImagePicker.launchCameraAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
-          quality: 0.8,
-        });
-        if (!result.canceled && result.assets?.[0]) {
-          const asset = result.assets[0];
-          const name = asset.fileName || `Photo_Document_${Date.now()}.jpg`;
-          onChange(name, asset.uri);
-          return;
-        }
-      } else {
-        const library = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
-          quality: 0.8,
-        });
-        if (!library.canceled && library.assets?.[0]) {
-          const asset = library.assets[0];
-          const name = asset.fileName || `Photo_Document_${Date.now()}.jpg`;
-          onChange(name, asset.uri);
-        }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 0.9,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        const name = asset.fileName || `Photo_Document_${Date.now()}.jpg`;
+        onChange(name, asset.uri);
       }
     } catch (err) {
-      console.warn('Camera launch error:', err);
-      onChange(`Photo_Document_${Date.now()}.jpg`, undefined);
+      console.warn('Gallery pick error:', err);
     }
   };
 
@@ -172,7 +169,7 @@ export function AttachmentPlaceholder({
         </View>
         <View style={styles.copy}>
           <Text style={[styles.title, value && styles.titleFilled]} numberOfLines={1}>
-            {value ? value : 'Ajouter un fichier (PDF / Photo)'}
+            {value ? value : 'Ajouter un fichier (Scanner ou Importer)'}
           </Text>
           {!value && <Text style={styles.description}>{description}</Text>}
         </View>
@@ -182,13 +179,14 @@ export function AttachmentPlaceholder({
           </Pressable>
         ) : (
           <View style={styles.addActionsRow}>
-            <Ionicons name="camera-outline" size={20} color={colors.primary} />
+            <Ionicons name="scan-outline" size={20} color={colors.primary} />
+            <Ionicons name="images-outline" size={20} color={colors.primary} />
             <Ionicons name="document-text-outline" size={20} color={colors.primary} />
           </View>
         )}
       </Pressable>
 
-      {/* ── Selection Modal (Camera vs Document) ───────────────────────── */}
+      {/* ── Selection Modal (Scanner vs Gallery vs PDF) ───────────────── */}
       <Modal
         animationType="slide"
         transparent
@@ -198,30 +196,44 @@ export function AttachmentPlaceholder({
         <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Ajouter un fichier</Text>
+              <Text style={styles.modalTitle}>Ajouter un document</Text>
               <Pressable onPress={() => setModalVisible(false)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </Pressable>
             </View>
 
-            <Pressable style={styles.modalOption} onPress={() => void handleTakePhoto()}>
+            {/* Option 1: Scanner avec la caméra */}
+            <Pressable style={styles.modalOption} onPress={handleScanWithCamera}>
               <View style={[styles.modalOptionIcon, { backgroundColor: '#EFF6FF' }]}>
-                <Ionicons name="camera" size={24} color={colors.primary} />
+                <Ionicons name="scan" size={24} color={colors.primary} />
               </View>
               <View style={styles.modalOptionText}>
-                <Text style={styles.modalOptionTitle}>Prendre une photo</Text>
-                <Text style={styles.modalOptionSubtitle}>Utiliser l'appareil photo du téléphone</Text>
+                <Text style={styles.modalOptionTitle}>Scanner avec la caméra</Text>
+                <Text style={styles.modalOptionSubtitle}>Détection des contours et numérisation PDF</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
 
-            <Pressable style={styles.modalOption} onPress={() => void handlePickDocument()}>
-              <View style={[styles.modalOptionIcon, { backgroundColor: '#DCFCE7' }]}>
-                <Ionicons name="document-text" size={24} color={colors.success} />
+            {/* Option 2: Importer depuis la galerie */}
+            <Pressable style={styles.modalOption} onPress={() => void handlePickFromGallery()}>
+              <View style={[styles.modalOptionIcon, { backgroundColor: '#F0FDF4' }]}>
+                <Ionicons name="images" size={24} color={colors.success} />
               </View>
               <View style={styles.modalOptionText}>
-                <Text style={styles.modalOptionTitle}>Choisir un fichier (PDF / Image)</Text>
-                <Text style={styles.modalOptionSubtitle}>Sélectionner depuis la mémoire interne</Text>
+                <Text style={styles.modalOptionTitle}>Importer depuis la galerie</Text>
+                <Text style={styles.modalOptionSubtitle}>Choisir une photo enregistrée sur le téléphone</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+            </Pressable>
+
+            {/* Option 3: Choisir un fichier PDF */}
+            <Pressable style={styles.modalOption} onPress={() => void handlePickDocument()}>
+              <View style={[styles.modalOptionIcon, { backgroundColor: '#FAF5FF' }]}>
+                <Ionicons name="document-text" size={24} color="#8B5CF6" />
+              </View>
+              <View style={styles.modalOptionText}>
+                <Text style={styles.modalOptionTitle}>Choisir un fichier PDF</Text>
+                <Text style={styles.modalOptionSubtitle}>Sélectionner un document existant</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </Pressable>
