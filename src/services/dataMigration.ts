@@ -93,7 +93,12 @@ function migrateDocument(
     number: asString(value.number),
     issuer: asString(value.issuer),
     expirationDate,
-    status: getDocumentStatus(expirationDate),
+    status:
+      value.status === 'upToDate' ||
+      value.status === 'expiringSoon' ||
+      value.status === 'expired'
+        ? value.status
+        : getDocumentStatus(expirationDate, type),
     notes: asString(value.notes),
     filePath: asString(value.filePath) ?? asString(value.fileUri),
     fileName: asString(value.fileName),

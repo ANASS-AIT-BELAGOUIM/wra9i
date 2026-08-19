@@ -37,12 +37,7 @@ export const notificationService = {
     const documentNotifications = documents.flatMap<AppNotification>((document) => {
       if (!doesDocumentTypeRequireExpiration(document.type)) return [];
       const days = daysUntil(document.expirationDate);
-      let status = getDocumentStatus(document.expirationDate, document.type);
-
-      // Re-evaluate expiringSoon based on custom user threshold
-      if (days > 0 && days <= expiringThreshold) {
-        status = 'expiringSoon';
-      }
+      const status = getDocumentStatus(document.expirationDate, document.type, expiringThreshold);
 
       if (status === 'upToDate') return [];
 
