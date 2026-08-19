@@ -209,60 +209,77 @@ async function scheduleAllMilestones(
 
     const vehicle = vehicleMap.get(document.vehicleId);
     const vehicleLabel = getVehicleDisplayName(vehicle);
+    const currentDays = daysUntil(document.expirationDate);
+    if (currentDays <= 0) {
+      // Document is currently expired: schedule on the earliest upcoming slot (today 19:00 or tomorrow 09:00)
+      const today19 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), NOTIFICATION_CHECK_HOURS.evening, 0, 0, 0);
+      const tomorrow9 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, NOTIFICATION_CHECK_HOURS.morning, 0, 0, 0);
+      const targetSlotTime = today19.getTime() > nowTime ? today19.getTime() : tomorrow9.getTime();
 
-    for (const milestone of REMINDER_MILESTONES) {
-      // Calculate local milestone date (e.g. expirationDate - milestone days)
-      const milestoneDate = new Date(
-        dateParts.year,
-        dateParts.month,
-        dateParts.day - milestone,
-      );
+      const item: MilestoneItem = {
+        document,
+        vehicleNameStr: vehicleLabel,
+        daysRemaining: currentDays,
+      };
 
-      // Slot 1: 09:00 AM on milestone date
-      const morningSlot = new Date(
-        milestoneDate.getFullYear(),
-        milestoneDate.getMonth(),
-        milestoneDate.getDate(),
-        NOTIFICATION_CHECK_HOURS.morning,
-        0,
-        0,
-        0,
-      );
+      const existing = slotMap.get(targetSlotTime) ?? [];
+      existing.push(item);
+      slotMap.set(targetSlotTime, existing);
+    } else {
+      for (const milestone of REMINDER_MILESTONES) {
+        // Calculate local milestone date (e.g. expirationDate - milestone days)
+        const milestoneDate = new Date(
+          dateParts.year,
+          dateParts.month,
+          dateParts.day - milestone,
+        );
 
-      // Slot 2: 07:00 PM on milestone date
-      const eveningSlot = new Date(
-        milestoneDate.getFullYear(),
-        milestoneDate.getMonth(),
-        milestoneDate.getDate(),
-        NOTIFICATION_CHECK_HOURS.evening,
-        0,
-        0,
-        0,
-      );
+        // Slot 1: 09:00 AM on milestone date
+        const morningSlot = new Date(
+          milestoneDate.getFullYear(),
+          milestoneDate.getMonth(),
+          milestoneDate.getDate(),
+          NOTIFICATION_CHECK_HOURS.morning,
+          0,
+          0,
+          0,
+        );
 
-      let targetSlotTime: number | null = null;
+        // Slot 2: 07:00 PM on milestone date
+        const eveningSlot = new Date(
+          milestoneDate.getFullYear(),
+          milestoneDate.getMonth(),
+          milestoneDate.getDate(),
+          NOTIFICATION_CHECK_HOURS.evening,
+          0,
+          0,
+          0,
+        );
 
-      if (morningSlot.getTime() > nowTime) {
-        // Morning slot is in the future -> use morning slot (prevents duplicate evening reminder)
-        targetSlotTime = morningSlot.getTime();
-      } else if (eveningSlot.getTime() > nowTime) {
-        // Document created/modified today between 09:00 and 19:00 -> use evening slot
-        targetSlotTime = eveningSlot.getTime();
-      } else {
-        // Both check times for this milestone have already passed
-        targetSlotTime = null;
-      }
+        let targetSlotTime: number | null = null;
 
-      if (targetSlotTime !== null) {
-        const item: MilestoneItem = {
-          document,
-          vehicleNameStr: vehicleLabel,
-          daysRemaining: milestone,
-        };
+        if (morningSlot.getTime() > nowTime) {
+          // Morning slot is in the future -> use morning slot (prevents duplicate evening reminder)
+          targetSlotTime = morningSlot.getTime();
+        } else if (eveningSlot.getTime() > nowTime) {
+          // Document created/modified today between 09:00 and 19:00 -> use evening slot
+          targetSlotTime = eveningSlot.getTime();
+        } else {
+          // Both check times for this milestone have already passed
+          targetSlotTime = null;
+        }
 
-        const existing = slotMap.get(targetSlotTime) ?? [];
-        existing.push(item);
-        slotMap.set(targetSlotTime, existing);
+        if (targetSlotTime !== null) {
+          const item: MilestoneItem = {
+            document,
+            vehicleNameStr: vehicleLabel,
+            daysRemaining: milestone,
+          };
+
+          const existing = slotMap.get(targetSlotTime) ?? [];
+          existing.push(item);
+          slotMap.set(targetSlotTime, existing);
+        }
       }
     }
   }
@@ -313,10 +330,11 @@ export function formatNotificationPayload(items: MilestoneItem[]): {
   // Sort most urgent first (smallest days remaining first)
   const sorted = [...items].sort((a, b) => a.daysRemaining - b.daysRemaining);
 
+  const hasExpired = sorted.some((i) => i.daysRemaining < 0);
   const hasExpirationToday = sorted.some((i) => i.daysRemaining === 0);
   const hasUrgent = sorted.some((i) => i.daysRemaining <= 7);
 
-  const priority = hasExpirationToday || hasUrgent
+  const priority = hasExpired || hasExpirationToday || hasUrgent
     ? Notifications.AndroidNotificationPriority.MAX
     : Notifications.AndroidNotificationPriority.HIGH;
 
@@ -329,7 +347,10 @@ export function formatNotificationPayload(items: MilestoneItem[]): {
     let title = '🔔 Wra9i';
     let body = '';
 
-    if (days === 0) {
+    if (days < 0) {
+      title = '🔴 Document expiré - Wra9i';
+      body = `Votre ${docType}${vehiclePart} est expiré depuis ${Math.abs(days)} jour${Math.abs(days) > 1 ? 's' : ''}. Pensez à le renouveler !`;
+    } else if (days === 0) {
       title = '🔴 Wra9i';
       body = `Votre ${docType}${vehiclePart} expire aujourd'hui.`;
     } else if (days <= 7) {
