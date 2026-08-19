@@ -218,6 +218,14 @@ export function SettingsScreen() {
       <Text style={styles.sectionTitle}>Informations et aide</Text>
       <AppCard padding="none" style={styles.groupCard}>
         <MenuRow
+          description="Consulter notre plateforme en ligne"
+          icon="globe-outline"
+          label="Site officiel"
+          onPress={() => void Linking.openURL('https://wra9i.site')}
+          value="wra9i.site"
+        />
+        <Divider />
+        <MenuRow
           icon="help-circle-outline"
           label="Aide / FAQ"
           onPress={() => navigation.navigate('HelpFAQ')}
