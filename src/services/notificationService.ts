@@ -7,13 +7,12 @@ import { STORAGE_KEYS } from '@/storage/keys';
 import type {
   AppNotification,
   AppSettings,
-  NotificationPriority,
-  NotificationStatus,
-  NotificationType,
+  Vehicle,
   VehicleDocument,
 } from '@/types/models';
 import { daysUntil, formatDate, getDocumentStatus } from '@/utils/date';
 import { doesDocumentTypeRequireExpiration } from '@/utils/documentData';
+import { vehicleName } from '@/utils/vehicle';
 
 export type {
   AppNotification,
@@ -22,25 +21,57 @@ export type {
   NotificationType as AppNotificationType,
 } from '@/types/models';
 
-const REMINDER_DAYS: number[] = [30, 15, 7, 3, 1, 0];
-const CHANNEL_ID = 'wra9i-reminders';
+/**
+ * Exact reminder milestones required by Wra9i:
+ * - 30 days before expiration
+ * - 7 days before expiration
+ * - 3 days before expiration
+ * - 0 days (on the expiration date)
+ */
+export const REMINDER_MILESTONES = [30, 7, 3, 0] as const;
+
+/**
+ * Check times during each day: 09:00 AM (slot 1) and 07:00 PM (slot 2) in local device time.
+ */
+export const NOTIFICATION_CHECK_HOURS = {
+  morning: 9,
+  evening: 19,
+} as const;
+
+export const CHANNEL_ID = 'wra9i-reminders';
+
+type MilestoneItem = {
+  document: VehicleDocument;
+  vehicleNameStr: string;
+  daysRemaining: number;
+};
 
 export const notificationService = {
+  /**
+   * Builds the in-app notification list displayed in the Notifications screen and Dashboard.
+   */
   build(
     documents: VehicleDocument[],
-    readIds: string[],
+    vehicles: Vehicle[] = [],
+    readIds: string[] = [],
     settings?: AppSettings,
   ): AppNotification[] {
     const expiringThreshold = settings?.expiringSoonDays ?? 30;
-    const notifyUpToDate = settings?.notifyUpToDate ?? false;
+    const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
 
     const documentNotifications = documents.flatMap<AppNotification>((document) => {
       if (!doesDocumentTypeRequireExpiration(document.type)) return [];
       const days = daysUntil(document.expirationDate);
-      const status = getDocumentStatus(document.expirationDate, document.type, expiringThreshold);
+      const status = getDocumentStatus(
+        document.expirationDate,
+        document.type,
+        expiringThreshold,
+      );
 
       if (status === 'upToDate') return [];
 
+      const vehicle = vehicleMap.get(document.vehicleId);
+      const vehicleLabel = getVehicleDisplayName(vehicle);
       const id = `document:${document.id}:${status}`;
       const expired = status === 'expired';
 
@@ -54,9 +85,11 @@ export const notificationService = {
             ? `${document.type} expiré`
             : `${document.type} arrive à échéance`,
           message: expired
-            ? `Ce document a expiré le ${formatDate(document.expirationDate)}.`
-            : `Ce document expire dans ${days} jour${days > 1 ? 's' : ''}.`,
-          priority: expired ? 'critical' : 'high',
+            ? `Le document ${document.type}${vehicleLabel ? ` de ${vehicleLabel}` : ''} a expiré le ${formatDate(document.expirationDate)}.`
+            : days === 0
+              ? `Le document ${document.type}${vehicleLabel ? ` de ${vehicleLabel}` : ''} expire aujourd'hui.`
+              : `Le document ${document.type}${vehicleLabel ? ` de ${vehicleLabel}` : ''} expire dans ${days} jour${days > 1 ? 's' : ''}.`,
+          priority: expired ? 'critical' : days <= 7 ? 'high' : 'normal',
           status: readIds.includes(id) ? 'read' : 'unread',
           scheduledDate: document.expirationDate,
           createdAt: document.createdAt,
@@ -80,12 +113,19 @@ export const notificationService = {
     await writeJson(STORAGE_KEYS.readNotifications, readIds);
   },
 
+  /**
+   * Resets and reschedules all expiration notifications locally.
+   * Cancels any previously scheduled notifications, then groups new reminders
+   * by slot (09:00 or 19:00 on milestone days) with maximum 1 combined notification per slot.
+   */
   async syncScheduledReminders(
     documents: VehicleDocument[],
+    vehicles: Vehicle[] = [],
     settings?: AppSettings,
   ): Promise<void> {
     if (Platform.OS === 'web') return;
 
+    // 1. Cancel previous notifications
     const previousIds = await readJson<string[]>(
       STORAGE_KEYS.scheduledNotifications,
       [],
@@ -94,12 +134,14 @@ export const notificationService = {
       previousIds.map((id) => Notifications.cancelScheduledNotificationAsync(id)),
     );
 
+    // 2. Check permission
     const permission = await Notifications.getPermissionsAsync();
     if (!permission.granted) {
       await writeJson(STORAGE_KEYS.scheduledNotifications, []);
       return;
     }
 
+    // 3. Configure Android notification channel with maximum priority
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
         name: 'Rappels Wra9i',
@@ -114,70 +156,230 @@ export const notificationService = {
       });
     }
 
-    const scheduledIds: string[] = [];
-    for (const document of documents) {
-      scheduledIds.push(...(await scheduleDocument(document, settings)));
-    }
+    // 4. Resolve slots and schedule
+    const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
+    const scheduledIds = await scheduleAllMilestones(documents, vehicleMap);
     await writeJson(STORAGE_KEYS.scheduledNotifications, scheduledIds);
   },
 };
 
-async function scheduleDocument(
-  document: VehicleDocument,
-  settings?: AppSettings,
+/**
+ * Builds a friendly vehicle label, e.g. "Toyota Yaris" or "Dacia Logan"
+ */
+export function getVehicleDisplayName(vehicle?: Vehicle): string {
+  if (!vehicle) return '';
+  const name = vehicleName(vehicle.brand || '', vehicle.model || '');
+  if (name) return name;
+  if (vehicle.licensePlate) return vehicle.licensePlate;
+  return '';
+}
+
+/**
+ * Parses a YYYY-MM-DD date string into local year, month (0-indexed), and day.
+ */
+function parseDateParts(dateStr: string): { year: number; month: number; day: number } | null {
+  if (!dateStr || dateStr === 'N/A') return null;
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  const [year, month, day] = parts;
+  return { year, month: month - 1, day };
+}
+
+/**
+ * Core scheduler:
+ * - Collects all milestone items for each document
+ * - Assigns them to the earliest valid future check slot (09:00, or 19:00 if added same day before 19:00)
+ * - Prevents duplicates: never schedules both 09:00 and 19:00 for the same milestone day
+ * - Combines multiple items on the same slot into ONE notification
+ */
+async function scheduleAllMilestones(
+  documents: VehicleDocument[],
+  vehicleMap: Map<string, Vehicle>,
 ): Promise<string[]> {
-  if (!doesDocumentTypeRequireExpiration(document.type)) return [];
+  const now = new Date();
+  const nowTime = now.getTime();
 
-  const userThreshold = settings?.expiringSoonDays ?? 30;
-  const REMINDER_HOURS = [0, 12]; // 00:00 et 12:00
+  // Map: SlotTimestamp -> Array of MilestoneItem
+  const slotMap = new Map<number, MilestoneItem[]>();
 
-  const ids: string[] = [];
-  for (let daysBefore = userThreshold; daysBefore >= 0; daysBefore--) {
-    for (const hour of REMINDER_HOURS) {
-      const trigger = buildDateTrigger(document.expirationDate, daysBefore, hour);
-      if (!trigger) continue;
+  for (const document of documents) {
+    if (!doesDocumentTypeRequireExpiration(document.type)) continue;
+    const dateParts = parseDateParts(document.expirationDate);
+    if (!dateParts) continue;
 
-      const body =
-        daysBefore === 0
-          ? `⚠️ ${document.type} expire aujourd'hui !`
-          : `${document.type} expire dans ${daysBefore} jour${daysBefore > 1 ? 's' : ''}.`;
+    const vehicle = vehicleMap.get(document.vehicleId);
+    const vehicleLabel = getVehicleDisplayName(vehicle);
 
-      ids.push(
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: daysBefore <= 3 ? '🚨 Échéance urgente' : '📋 Rappel Wra9i',
-            body,
-            data: {
-              kind: 'document',
-              relatedItemId: document.id,
-              vehicleId: document.vehicleId,
-            },
-            sound: true,
-            vibrate: [0, 400, 200, 400],
-            priority: Notifications.AndroidNotificationPriority.MAX,
-            sticky: false,
-          },
-          trigger,
-        }),
+    for (const milestone of REMINDER_MILESTONES) {
+      // Calculate local milestone date (e.g. expirationDate - milestone days)
+      const milestoneDate = new Date(
+        dateParts.year,
+        dateParts.month,
+        dateParts.day - milestone,
       );
+
+      // Slot 1: 09:00 AM on milestone date
+      const morningSlot = new Date(
+        milestoneDate.getFullYear(),
+        milestoneDate.getMonth(),
+        milestoneDate.getDate(),
+        NOTIFICATION_CHECK_HOURS.morning,
+        0,
+        0,
+        0,
+      );
+
+      // Slot 2: 07:00 PM on milestone date
+      const eveningSlot = new Date(
+        milestoneDate.getFullYear(),
+        milestoneDate.getMonth(),
+        milestoneDate.getDate(),
+        NOTIFICATION_CHECK_HOURS.evening,
+        0,
+        0,
+        0,
+      );
+
+      let targetSlotTime: number | null = null;
+
+      if (morningSlot.getTime() > nowTime) {
+        // Morning slot is in the future -> use morning slot (prevents duplicate evening reminder)
+        targetSlotTime = morningSlot.getTime();
+      } else if (eveningSlot.getTime() > nowTime) {
+        // Document created/modified today between 09:00 and 19:00 -> use evening slot
+        targetSlotTime = eveningSlot.getTime();
+      } else {
+        // Both check times for this milestone have already passed
+        targetSlotTime = null;
+      }
+
+      if (targetSlotTime !== null) {
+        const item: MilestoneItem = {
+          document,
+          vehicleNameStr: vehicleLabel,
+          daysRemaining: milestone,
+        };
+
+        const existing = slotMap.get(targetSlotTime) ?? [];
+        existing.push(item);
+        slotMap.set(targetSlotTime, existing);
+      }
     }
   }
-  return ids;
+
+  // Schedule exactly one notification per slot
+  const scheduledIds: string[] = [];
+
+  for (const [slotTimestamp, items] of slotMap.entries()) {
+    if (items.length === 0) continue;
+
+    const triggerDate = new Date(slotTimestamp);
+    const notificationPayload = formatNotificationPayload(items);
+
+    const id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: notificationPayload.title,
+        body: notificationPayload.body,
+        data: notificationPayload.data,
+        sound: true,
+        vibrate: [0, 400, 200, 400],
+        priority: notificationPayload.priority,
+        sticky: false,
+      },
+      trigger: {
+        type: SchedulableTriggerInputTypes.DATE,
+        date: triggerDate,
+        channelId: CHANNEL_ID,
+      },
+    });
+
+    scheduledIds.push(id);
+  }
+
+  return scheduledIds;
 }
 
-function buildDateTrigger(
-  value: string,
-  daysBefore: number,
-  hour: number,
-): Notifications.DateTriggerInput | null {
-  const date = new Date(`${value}T00:00:00`);
-  date.setDate(date.getDate() - daysBefore);
-  date.setHours(hour, 0, 0, 0);
-  if (date.getTime() <= Date.now()) return null;
+/**
+ * Formats notification content:
+ * - Single document: "Votre {type} {vehicle} expire dans {X} jours."
+ * - Multiple documents: Combined list sorted with most urgent first.
+ */
+export function formatNotificationPayload(items: MilestoneItem[]): {
+  title: string;
+  body: string;
+  priority: Notifications.AndroidNotificationPriority;
+  data: Record<string, unknown>;
+} {
+  // Sort most urgent first (smallest days remaining first)
+  const sorted = [...items].sort((a, b) => a.daysRemaining - b.daysRemaining);
+
+  const hasExpirationToday = sorted.some((i) => i.daysRemaining === 0);
+  const hasUrgent = sorted.some((i) => i.daysRemaining <= 7);
+
+  const priority = hasExpirationToday || hasUrgent
+    ? Notifications.AndroidNotificationPriority.MAX
+    : Notifications.AndroidNotificationPriority.HIGH;
+
+  if (sorted.length === 1) {
+    const single = sorted[0];
+    const docType = single.document.type;
+    const vehiclePart = single.vehicleNameStr ? ` ${single.vehicleNameStr}` : '';
+    const days = single.daysRemaining;
+
+    let title = '🔔 Wra9i';
+    let body = '';
+
+    if (days === 0) {
+      title = '🔴 Wra9i';
+      body = `Votre ${docType}${vehiclePart} expire aujourd'hui.`;
+    } else if (days <= 7) {
+      title = '⚠️ Wra9i';
+      body = `Votre ${docType}${vehiclePart} expire dans ${days} jour${days > 1 ? 's' : ''}.`;
+    } else {
+      title = '🔔 Wra9i';
+      body = `Votre ${docType}${vehiclePart} expire dans ${days} jours.`;
+    }
+
+    return {
+      title,
+      body,
+      priority,
+      data: {
+        kind: 'document',
+        relatedItemId: single.document.id,
+        vehicleId: single.document.vehicleId,
+        daysRemaining: days,
+      },
+    };
+  }
+
+  // Multiple documents combined into ONE notification
+  const title = hasExpirationToday
+    ? '🔴 Wra9i'
+    : hasUrgent
+      ? '⚠️ Wra9i'
+      : '🔔 Wra9i';
+
+  const lines = sorted.map((item) => {
+    const docType = item.document.type;
+    const vehiclePart = item.vehicleNameStr ? ` ${item.vehicleNameStr}` : '';
+    const timeLabel =
+      item.daysRemaining === 0
+        ? "aujourd'hui"
+        : `dans ${item.daysRemaining} jour${item.daysRemaining > 1 ? 's' : ''}`;
+    return `• ${docType}${vehiclePart} : ${timeLabel}`;
+  });
+
+  const body = `Vous avez ${sorted.length} documents arrivant bientôt à expiration :\n\n${lines.join('\n')}`;
+
   return {
-    type: SchedulableTriggerInputTypes.DATE,
-    date,
-    channelId: CHANNEL_ID,
+    title,
+    body,
+    priority,
+    data: {
+      kind: 'documents_summary',
+      documentIds: sorted.map((i) => i.document.id),
+      count: sorted.length,
+    },
   };
 }
-

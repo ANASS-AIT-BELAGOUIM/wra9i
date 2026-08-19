@@ -189,8 +189,10 @@ function openNotificationData(data: unknown) {
   if (!isRecord(data)) return;
   const kind = data.kind;
   const relatedItemId = data.relatedItemId;
-  if (kind === 'document' && typeof relatedItemId === 'string') {
+  if (kind === 'document' && typeof relatedItemId === 'string' && relatedItemId.length > 0) {
     navigationRef.navigate('ViewDocument', { documentId: relatedItemId });
+  } else if (kind === 'documents_summary' || kind === 'document') {
+    navigationRef.navigate('MainTabs', { screen: 'Documents' });
   }
 }
 

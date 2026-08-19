@@ -35,6 +35,7 @@ const NotificationContext = createContext<NotificationContextValue | null>(null)
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const {
     documents,
+    vehicles,
     settings,
     loading: appDataLoading,
   } = useAppData();
@@ -61,29 +62,29 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (appDataLoading || loading) return;
     void notificationService
-      .syncScheduledReminders(documents, settings)
+      .syncScheduledReminders(documents, vehicles, settings)
       .catch(() =>
         setError(
           'Impossible de programmer les rappels sur cet appareil. Réessayez.',
         ),
       );
-  }, [appDataLoading, documents, loading, settings]);
+  }, [appDataLoading, documents, loading, settings, vehicles]);
 
   const notifications = useMemo(
-    () => notificationService.build(documents, readIds, settings),
-    [documents, readIds, settings],
+    () => notificationService.build(documents, vehicles, readIds, settings),
+    [documents, vehicles, readIds, settings],
   );
 
   const retry = useCallback(async () => {
     await load();
     try {
-      await notificationService.syncScheduledReminders(documents, settings);
+      await notificationService.syncScheduledReminders(documents, vehicles, settings);
     } catch {
       setError(
         'Impossible de programmer les rappels sur cet appareil. Réessayez.',
       );
     }
-  }, [documents, load, settings]);
+  }, [documents, load, settings, vehicles]);
 
   const value = useMemo<NotificationContextValue>(
     () => ({
