@@ -5,7 +5,6 @@
   <br />
   <br />
 
-  <h1>🚗 Wra9i</h1>
   <p><strong>Tous vos documents de véhicule, toujours à jour et à portée de main.</strong></p>
 
   <p>
