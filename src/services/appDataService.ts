@@ -5,6 +5,7 @@ import {
   migrateVehicles,
 } from './dataMigration';
 import {
+  DataValidationError,
   validateDocument,
   validateVehicle,
 } from './dataValidation';
@@ -90,6 +91,17 @@ export const appDataService = {
     snapshot: AppDataSnapshot,
   ): VehicleDocument {
     validateDocument(input, vehicleIdSet(snapshot));
+
+    // Prevent duplicate document types for the same vehicle
+    const duplicate = snapshot.documents.find(
+      (doc) => doc.vehicleId === input.vehicleId && doc.type === input.type,
+    );
+    if (duplicate) {
+      throw new DataValidationError(
+        `Ce véhicule possède déjà un document "${input.type}". Modifiez le document existant au lieu d'en créer un nouveau.`,
+      );
+    }
+
     const timestamp = now();
     return {
       ...input,

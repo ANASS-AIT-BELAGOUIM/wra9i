@@ -24,14 +24,13 @@ export type {
 /**
  * Exact reminder milestones required by Wra9i:
  * - 30 days before expiration
- * - 7 days before expiration
- * - 3 days before expiration
- * - 0 days (on the expiration date)
+ * - 15 days before expiration
+ * - Daily from 7 days down to 0 days (7, 6, 5, 4, 3, 2, 1, 0)
  */
-export const REMINDER_MILESTONES = [30, 7, 3, 0] as const;
+export const REMINDER_MILESTONES = [30, 15, 7, 6, 5, 4, 3, 2, 1, 0] as const;
 
 /**
- * Check times during each day: 09:00 AM (slot 1) and 07:00 PM (slot 2) in local device time.
+ * Check times during each active reminder day: 09:00 AM (slot 1) and 07:00 PM (slot 2) in local device time.
  */
 export const NOTIFICATION_CHECK_HOURS = {
   morning: 9,
@@ -116,7 +115,7 @@ export const notificationService = {
   /**
    * Resets and reschedules all expiration notifications locally.
    * Cancels any previously scheduled notifications, then groups new reminders
-   * by slot (09:00 or 19:00 on milestone days) with maximum 1 combined notification per slot.
+   * by slot (09:00 and 19:00 on milestone days) with maximum 1 combined notification per slot.
    */
   async syncScheduledReminders(
     documents: VehicleDocument[],
@@ -161,6 +160,74 @@ export const notificationService = {
     const scheduledIds = await scheduleAllMilestones(documents, vehicleMap);
     await writeJson(STORAGE_KEYS.scheduledNotifications, scheduledIds);
   },
+
+  /**
+   * [TEST] Schedules a single push notification 60 seconds from now
+   * for a document that is in the "expiring soon" zone.
+   * This is a test-only feature to verify notification delivery.
+   */
+  async scheduleImmediateTestReminder(
+    document: VehicleDocument,
+    vehicle?: Vehicle,
+  ): Promise<void> {
+    if (Platform.OS === 'web') return;
+
+    const permission = await Notifications.getPermissionsAsync();
+    if (!permission.granted) return;
+
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+        name: 'Rappels Wra9i',
+        importance: Notifications.AndroidImportance.MAX,
+        sound: 'default',
+        vibrationPattern: [0, 400, 200, 400],
+        enableVibrate: true,
+        enableLights: true,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        bypassDnd: false,
+        showBadge: true,
+      });
+    }
+
+    const days = daysUntil(document.expirationDate);
+    const vehicleLabel = getVehicleDisplayName(vehicle);
+    const vehiclePart = vehicleLabel ? ` ${vehicleLabel}` : '';
+
+    let title = '⚠️ Wra9i';
+    let body = '';
+
+    if (days <= 0) {
+      title = '🔴 Document expiré - Wra9i';
+      body = `Votre ${document.type}${vehiclePart} est expiré depuis ${Math.abs(days)} jour${Math.abs(days) > 1 ? 's' : ''}. Pensez à le renouveler !`;
+    } else if (days === 0) {
+      title = '🔴 Wra9i';
+      body = `Votre ${document.type}${vehiclePart} expire aujourd'hui !`;
+    } else {
+      body = `Votre ${document.type}${vehiclePart} expire dans ${days} jour${days > 1 ? 's' : ''}. Pensez à le renouveler.`;
+    }
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title,
+        body,
+        sound: true,
+        vibrate: [0, 400, 200, 400],
+        priority: Notifications.AndroidNotificationPriority.MAX,
+        sticky: false,
+        data: {
+          kind: 'document_test',
+          relatedItemId: document.id,
+          vehicleId: document.vehicleId,
+          daysRemaining: days,
+        },
+      },
+      trigger: {
+        type: SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 60,
+        channelId: CHANNEL_ID,
+      },
+    });
+  },
 };
 
 /**
@@ -187,10 +254,9 @@ function parseDateParts(dateStr: string): { year: number; month: number; day: nu
 
 /**
  * Core scheduler:
- * - Collects all milestone items for each document
- * - Assigns them to the earliest valid future check slot (09:00, or 19:00 if added same day before 19:00)
- * - Prevents duplicates: never schedules both 09:00 and 19:00 for the same milestone day
- * - Combines multiple items on the same slot into ONE notification
+ * - Collects all milestone items for each document: 30j, 15j, and daily from 7j to 0j.
+ * - Schedules both 09:00 AM and 19:00 PM for each active milestone day.
+ * - Combines multiple items on the same slot into ONE grouped notification.
  */
 async function scheduleAllMilestones(
   documents: VehicleDocument[],
@@ -210,6 +276,7 @@ async function scheduleAllMilestones(
     const vehicle = vehicleMap.get(document.vehicleId);
     const vehicleLabel = getVehicleDisplayName(vehicle);
     const currentDays = daysUntil(document.expirationDate);
+
     if (currentDays <= 0) {
       // Document is currently expired: schedule on the earliest upcoming slot (today 19:00 or tomorrow 09:00)
       const today19 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), NOTIFICATION_CHECK_HOURS.evening, 0, 0, 0);
@@ -227,7 +294,7 @@ async function scheduleAllMilestones(
       slotMap.set(targetSlotTime, existing);
     } else {
       for (const milestone of REMINDER_MILESTONES) {
-        // Calculate local milestone date (e.g. expirationDate - milestone days)
+        // Calculate local milestone date (expirationDate - milestone days)
         const milestoneDate = new Date(
           dateParts.year,
           dateParts.month,
@@ -256,29 +323,26 @@ async function scheduleAllMilestones(
           0,
         );
 
-        let targetSlotTime: number | null = null;
+        const item: MilestoneItem = {
+          document,
+          vehicleNameStr: vehicleLabel,
+          daysRemaining: milestone,
+        };
 
+        // Schedule morning slot if still in future
         if (morningSlot.getTime() > nowTime) {
-          // Morning slot is in the future -> use morning slot (prevents duplicate evening reminder)
-          targetSlotTime = morningSlot.getTime();
-        } else if (eveningSlot.getTime() > nowTime) {
-          // Document created/modified today between 09:00 and 19:00 -> use evening slot
-          targetSlotTime = eveningSlot.getTime();
-        } else {
-          // Both check times for this milestone have already passed
-          targetSlotTime = null;
+          const mTime = morningSlot.getTime();
+          const existing = slotMap.get(mTime) ?? [];
+          existing.push(item);
+          slotMap.set(mTime, existing);
         }
 
-        if (targetSlotTime !== null) {
-          const item: MilestoneItem = {
-            document,
-            vehicleNameStr: vehicleLabel,
-            daysRemaining: milestone,
-          };
-
-          const existing = slotMap.get(targetSlotTime) ?? [];
+        // Schedule evening slot if still in future
+        if (eveningSlot.getTime() > nowTime) {
+          const eTime = eveningSlot.getTime();
+          const existing = slotMap.get(eTime) ?? [];
           existing.push(item);
-          slotMap.set(targetSlotTime, existing);
+          slotMap.set(eTime, existing);
         }
       }
     }

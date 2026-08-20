@@ -47,7 +47,7 @@ export function DocumentForm({
   onSubmit,
   vehicles,
 }: Props) {
-  const { settings } = useAppData();
+  const { settings, documents: allDocuments } = useAppData();
   const [vehicleId, setVehicleId] = useState(
     initial?.vehicleId ?? initialVehicleId ?? vehicles[0]?.id ?? '',
   );
@@ -64,7 +64,21 @@ export function DocumentForm({
   const [typeModalVisible, setTypeModalVisible] = useState(false);
 
   const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
-  const availableDocTypes = getDocumentTypesForVehicleType(selectedVehicle?.type);
+  const allDocTypesForVehicle = getDocumentTypesForVehicleType(selectedVehicle?.type);
+
+  // When creating a new document, filter out types already used by this vehicle
+  const usedTypeNames = !initial
+    ? new Set(
+        allDocuments
+          .filter((doc) => doc.vehicleId === vehicleId)
+          .map((doc) => doc.type),
+      )
+    : new Set<string>();
+
+  const availableDocTypes = allDocTypesForVehicle.filter(
+    (dt) => !usedTypeNames.has(dt.name),
+  );
+
   const requiresExpiration = type ? doesDocumentTypeRequireExpiration(type) : true;
 
   const submit = async () => {
@@ -255,7 +269,16 @@ export function DocumentForm({
                     setVehicleModalVisible(false);
                     // Check if current type is valid for new vehicle
                     const newAvailable = getDocumentTypesForVehicleType(v.type);
-                    if (type && !newAvailable.some((dt) => dt.name === type)) {
+                    const newVehicleUsedTypes = new Set(
+                      allDocuments
+                        .filter((doc) => doc.vehicleId === v.id)
+                        .map((doc) => doc.type),
+                    );
+                    if (
+                      type &&
+                      (!newAvailable.some((dt) => dt.name === type) ||
+                        newVehicleUsedTypes.has(type))
+                    ) {
                       setType('');
                       setExpirationDate('');
                     }

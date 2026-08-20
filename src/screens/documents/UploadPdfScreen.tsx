@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, Screen, StepProgress } from '@/components';
 import { useAppData } from '@/context/AppDataContext';
@@ -12,8 +12,16 @@ import type { RootStackParamList } from '@/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'UploadPdf'>;
 
 export function UploadPdfScreen({ navigation, route }: Props) {
-  const { addDocument } = useAppData();
+  const { addDocument, documents } = useAppData();
   const [saving, setSaving] = useState(false);
+  const [errorModal, setErrorModal] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    isDuplicate: boolean;
+    existingDocId?: string;
+  }>({ visible: false, title: '', message: '', isDuplicate: false });
+
   const values = route.params.documentValues;
   const fileName = values.fileName || 'Document_numerise.pdf';
 
@@ -22,14 +30,39 @@ export function UploadPdfScreen({ navigation, route }: Props) {
     try {
       const documentId = await addDocument(values as DocumentInput);
       navigation.replace('DocumentAdded', { documentId });
-    } catch {
-      Alert.alert(
-        'Erreur',
-        'Impossible de sauvegarder le document.',
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error && error.message !== 'storage-write-failed'
+          ? error.message
+          : 'Impossible de sauvegarder le document.';
+
+      // Check if it's a duplicate document error
+      const existingDoc = documents.find(
+        (doc) => doc.vehicleId === values.vehicleId && doc.type === values.type,
       );
+
+      setErrorModal({
+        visible: true,
+        title: existingDoc ? 'Document déjà existant' : 'Erreur',
+        message,
+        isDuplicate: !!existingDoc,
+        existingDocId: existingDoc?.id,
+      });
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleEditExisting = () => {
+    setErrorModal((prev) => ({ ...prev, visible: false }));
+    if (errorModal.existingDocId) {
+      navigation.replace('EditDocument', { documentId: errorModal.existingDocId });
+    }
+  };
+
+  const handleDismissError = () => {
+    setErrorModal((prev) => ({ ...prev, visible: false }));
+    navigation.goBack();
   };
 
   return (
@@ -105,6 +138,61 @@ export function UploadPdfScreen({ navigation, route }: Props) {
           />
         </View>
       </ScrollView>
+
+      {/* ── Error Modal (beautifully designed) ──────────────────────── */}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={errorModal.visible}
+        onRequestClose={handleDismissError}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            {/* Icon */}
+            <View style={styles.modalIconContainer}>
+              <View style={styles.modalIconCircle}>
+                <Ionicons
+                  name={errorModal.isDuplicate ? 'documents-outline' : 'alert-circle-outline'}
+                  size={36}
+                  color={colors.danger}
+                />
+              </View>
+            </View>
+
+            {/* Title */}
+            <Text style={styles.modalTitle}>{errorModal.title}</Text>
+
+            {/* Message */}
+            <Text style={styles.modalMessage}>{errorModal.message}</Text>
+
+            {/* Tip box for duplicate */}
+            {errorModal.isDuplicate && (
+              <View style={styles.modalTipBox}>
+                <Ionicons name="bulb-outline" size={18} color="#92400E" />
+                <Text style={styles.modalTipText}>
+                  Vous pouvez modifier le document existant pour mettre à jour ses informations et sa date d'expiration.
+                </Text>
+              </View>
+            )}
+
+            {/* Actions */}
+            <View style={styles.modalActions}>
+              {errorModal.isDuplicate && (
+                <AppButton
+                  onPress={handleEditExisting}
+                  title="Modifier l'existant"
+                  leftIcon={<Ionicons name="create-outline" size={20} color={colors.white} />}
+                />
+              )}
+              <AppButton
+                onPress={handleDismissError}
+                title="Retour"
+                variant="outline"
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -225,4 +313,71 @@ const styles = StyleSheet.create({
   formActions: {
     marginTop: spacing.sm,
   },
+
+  /* ── Error Modal Styles ──────────────────────────────────────── */
+  modalOverlay: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.xl,
+  },
+  modalCard: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: radii.xl,
+    padding: spacing.xl,
+    width: '100%',
+    maxWidth: 400,
+  },
+  modalIconContainer: {
+    marginBottom: spacing.md,
+  },
+  modalIconCircle: {
+    alignItems: 'center',
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    borderWidth: 1.5,
+    borderRadius: 999,
+    height: 72,
+    justifyContent: 'center',
+    width: 72,
+  },
+  modalTitle: {
+    color: colors.text,
+    fontSize: typography.sizes.titleL,
+    fontWeight: typography.weights.bold,
+    marginBottom: spacing.sm,
+    textAlign: 'center',
+  },
+  modalMessage: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.body,
+    lineHeight: 22,
+    marginBottom: spacing.md,
+    textAlign: 'center',
+  },
+  modalTipBox: {
+    alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+    padding: spacing.md,
+    width: '100%',
+  },
+  modalTipText: {
+    color: '#92400E',
+    flex: 1,
+    fontSize: typography.sizes.caption,
+    lineHeight: 18,
+  },
+  modalActions: {
+    gap: spacing.sm,
+    width: '100%',
+  },
 });
+
