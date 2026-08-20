@@ -12,21 +12,7 @@ import {
   doesDocumentTypeRequireExpiration,
   getDocumentTypesForVehicleType,
 } from '@/utils/documentData';
-import { vehicleName } from '@/utils/vehicle';
-
-function getVehicleImage(type?: VehicleType) {
-  switch (type) {
-    case 'taxi':
-      return require('@/assets/images/vehicle-type-taxi-3d-v1.png');
-    case 'truck':
-      return require('@/assets/images/vehicle-type-truck-3d-v1.png');
-    case 'motorcycle':
-      return require('@/assets/images/vehicle-type-car-3d-v1.png');
-    case 'personal_car':
-    default:
-      return require('@/assets/images/vehicle-type-car-3d-v1.png');
-  }
-}
+import { getVehicleImage, vehicleName } from '@/utils/vehicle';
 
 export type DocumentFormValues = DocumentInput;
 
@@ -263,7 +249,7 @@ export function DocumentForm({
               {vehicles.map((v) => (
                 <Pressable
                   key={v.id}
-                  style={styles.modalItem}
+                  style={[styles.modalItem, v.id === vehicleId && styles.modalItemSelected]}
                   onPress={() => {
                     setVehicleId(v.id);
                     setVehicleModalVisible(false);
@@ -284,7 +270,20 @@ export function DocumentForm({
                     }
                   }}
                 >
-                  <Text style={styles.modalItemText}>{vehicleName(v.brand, v.model)}</Text>
+                  <View style={styles.modalVehicleRow}>
+                    <Image source={getVehicleImage(v.type)} style={styles.modalVehicleThumb} resizeMode="contain" />
+                    <View style={styles.modalVehicleTexts}>
+                      <Text style={[styles.modalItemText, v.id === vehicleId && styles.modalItemTextSelected]}>
+                        {vehicleName(v.brand, v.model)}
+                      </Text>
+                      {v.licensePlate ? (
+                        <Text style={styles.modalVehiclePlate}>{v.licensePlate}</Text>
+                      ) : null}
+                    </View>
+                  </View>
+                  {v.id === vehicleId && (
+                    <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                  )}
                 </Pressable>
               ))}
             </ScrollView>
@@ -518,8 +517,37 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  modalItemSelected: {
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.md,
+    borderBottomColor: 'transparent',
+  },
+  modalVehicleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
+  },
+  modalVehicleThumb: {
+    width: 40,
+    height: 40,
+  },
+  modalVehicleTexts: {
+    flex: 1,
+    gap: 2,
+  },
   modalItemText: {
     fontSize: typography.sizes.body,
+    fontWeight: typography.weights.medium,
     color: colors.text,
+  },
+  modalItemTextSelected: {
+    fontWeight: typography.weights.bold,
+    color: colors.primary,
+  },
+  modalVehiclePlate: {
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
   },
 });
