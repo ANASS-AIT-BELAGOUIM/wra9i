@@ -1,3 +1,4 @@
+import type { PlateFormat } from '@/types/models';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, radii, typography } from '@/theme';
@@ -9,21 +10,101 @@ import {
 
 type LicensePlateProps = {
   plate: string;
+  format?: PlateFormat;
   showCountryCode?: boolean;
   size?: 'small' | 'medium' | 'large';
 };
 
 export function LicensePlate({
   plate,
+  format,
   showCountryCode = true,
   size = 'small',
 }: LicensePlateProps) {
-  const { number, letter, arabicLetter, province } = parseLicensePlate(plate);
+  const parsed = parseLicensePlate(plate, format);
+  const { number, letter, arabicLetter, province } = parsed;
+  const isCyclo = parsed.format === 'cyclomoteur' || format === 'cyclomoteur';
   const isSmall = size === 'small';
   const isLarge = size === 'large';
 
-  const displayArabic = arabicLetter || (letter ? getArabicPlateLetter(letter) : 'ب');
-  const displayLatin = letter || (arabicLetter ? getLatinPlateLetter(arabicLetter) : 'B');
+  const displayArabic = arabicLetter || (letter ? getArabicPlateLetter(letter) : 'أ');
+  const displayLatin = letter || (arabicLetter ? getLatinPlateLetter(arabicLetter) : 'A');
+
+  if (isCyclo) {
+    return (
+      <View
+        style={[
+          styles.container,
+          isSmall && styles.containerSmall,
+          isLarge && styles.containerLarge,
+          !showCountryCode && styles.containerSimple,
+        ]}
+      >
+        {showCountryCode && (
+          <>
+            <View
+              style={[
+                styles.leftSection,
+                isSmall && styles.leftSectionSmall,
+                isLarge && styles.leftSectionLarge,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.maText,
+                  isSmall && styles.maTextSmall,
+                  isLarge && styles.maTextLarge,
+                ]}
+              >
+                MA
+              </Text>
+            </View>
+            <View style={styles.verticalDivider} />
+          </>
+        )}
+
+        {/* Cyclomoteur Number Section (Left) */}
+        <View
+          style={[
+            styles.cycloNumberSection,
+            isSmall && styles.sectionSmall,
+            isLarge && styles.sectionLarge,
+          ]}
+        >
+          <Text
+            style={[
+              styles.numberText,
+              isSmall && styles.numberTextSmall,
+              isLarge && styles.numberTextLarge,
+            ]}
+          >
+            {number || '123456'}
+          </Text>
+        </View>
+
+        <View style={styles.verticalDivider} />
+
+        {/* Cyclomoteur Province/Region Section (Right) */}
+        <View
+          style={[
+            styles.provinceSection,
+            isSmall && styles.sectionSmall,
+            isLarge && styles.sectionLarge,
+          ]}
+        >
+          <Text
+            style={[
+              styles.provinceText,
+              isSmall && styles.provinceTextSmall,
+              isLarge && styles.provinceTextLarge,
+            ]}
+          >
+            {province || '36'}
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -72,7 +153,7 @@ export function LicensePlate({
             isLarge && styles.numberTextLarge,
           ]}
         >
-          {number || '12345'}
+          {number || '123456'}
         </Text>
       </View>
 
@@ -130,7 +211,7 @@ export function LicensePlate({
             isLarge && styles.provinceTextLarge,
           ]}
         >
-          {province || '6'}
+          {province || '36'}
         </Text>
       </View>
     </View>
@@ -138,6 +219,12 @@ export function LicensePlate({
 }
 
 const styles = StyleSheet.create({
+  cycloNumberSection: {
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 70,
+  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',

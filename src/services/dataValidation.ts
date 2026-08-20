@@ -1,4 +1,5 @@
 import type {
+  PlateFormat,
   Vehicle,
   VehicleDocument,
 } from '@/types/models';
@@ -16,7 +17,8 @@ export function validateVehicle(
   if (!vehicle.brand.trim() || !vehicle.model.trim() || !vehicle.licensePlate.trim()) {
     throw new DataValidationError('Les champs obligatoires du véhicule sont incomplets.');
   }
-  if (!isValidLicensePlate(vehicle.licensePlate)) {
+  const format = vehicle.plateFormat ?? (vehicle.vehicleCategory === 'cyclomoteur' ? 'cyclomoteur' : 'standard');
+  if (!isValidLicensePlate(vehicle.licensePlate, format)) {
     throw new DataValidationError('Le format de l’immatriculation est invalide.');
   }
   if (vehicle.year && (vehicle.year < 1900 || vehicle.year > new Date().getFullYear())) {
@@ -55,9 +57,12 @@ export function validateDocument(
   }
 }
 
-function normalizePlate(value: string): string {
-  const { number, letter, province } = parseLicensePlate(value);
-  return `${number}${letter}${province}`;
+function normalizePlate(value: string, format?: PlateFormat): string {
+  const parsed = parseLicensePlate(value, format);
+  if (parsed.format === 'cyclomoteur') {
+    return `CYCLO_${parsed.province}_${parsed.number}`;
+  }
+  return `${parsed.number}${parsed.letter}${parsed.province}`;
 }
 
 function assertVehicle(vehicleId: string, vehicleIds: Set<string>): void {

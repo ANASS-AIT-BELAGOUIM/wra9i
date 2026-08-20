@@ -56,6 +56,11 @@ function migrateVehicle(value: unknown): Vehicle | undefined {
   return {
     id,
     type: asVehicleType(value.type),
+    vehicleCategory: asVehicleCategory(value.vehicleCategory),
+    plateFormat: asPlateFormat(value.plateFormat),
+    plateNumber: asString(value.plateNumber),
+    plateLetter: asString(value.plateLetter),
+    plateRegion: asString(value.plateRegion),
     brand,
     model,
     licensePlate,
@@ -131,7 +136,21 @@ function asPermission(value: unknown): AppSettings['notificationPermission'] {
 function asVehicleType(value: unknown): VehicleType {
   if (value === 'taxi' || value === 'Taxi') return 'taxi';
   if (value === 'truck' || value === 'Camion') return 'truck';
+  if (value === 'motorcycle' || value === 'moto' || value === 'Moto' || value === 'tricycle') return 'motorcycle';
   return 'personal_car';
+}
+
+function asVehicleCategory(value: unknown): Vehicle['vehicleCategory'] {
+  if (value === 'cyclomoteur' || value === 'Cyclomoteur') return 'cyclomoteur';
+  if (value === 'motocycle' || value === 'Motocycle') return 'motocycle';
+  return undefined;
+}
+
+function asPlateFormat(value: unknown): Vehicle['plateFormat'] {
+  if (value === 'cyclomoteur') return 'cyclomoteur';
+  if (value === 'motocycle') return 'motocycle';
+  if (value === 'standard') return 'standard';
+  return undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

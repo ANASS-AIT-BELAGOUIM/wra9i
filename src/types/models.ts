@@ -1,8 +1,17 @@
 export type VehicleType = 'personal_car' | 'taxi' | 'truck' | 'motorcycle';
 
+export type VehicleCategory = 'cyclomoteur' | 'motocycle';
+
+export type PlateFormat = 'standard' | 'cyclomoteur' | 'motocycle';
+
 export type Vehicle = {
   id: string;
   type: VehicleType;
+  vehicleCategory?: VehicleCategory;
+  plateFormat?: PlateFormat;
+  plateNumber?: string;
+  plateLetter?: string | null;
+  plateRegion?: string | null;
   brand: string;
   model: string;
   licensePlate: string;
