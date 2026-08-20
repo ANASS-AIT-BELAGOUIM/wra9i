@@ -1,16 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { AppButton, AppCard, AppHeader, Screen } from '@/components';
-import { useAppData } from '@/context/AppDataContext';
 import { useDocuments } from '@/context/DocumentContext';
 import { useVehicle } from '@/context/VehicleContext';
-import { notificationService } from '@/services/notificationService';
 import { colors, radii, spacing, typography } from '@/theme';
 import type { RootStackParamList } from '@/types';
-import { formatDate, getDocumentStatus } from '@/utils/date';
+import { formatDate } from '@/utils/date';
 import { vehicleName } from '@/utils/vehicle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'DocumentAdded'>;
@@ -18,23 +15,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'DocumentAdded'>;
 export function DocumentAddedScreen({ navigation, route }: Props) {
   const { documents } = useDocuments();
   const { vehicles } = useVehicle();
-  const { settings } = useAppData();
   
   const document = documents.find(d => d.id === route.params.documentId);
   const vehicle = vehicles.find(v => v.id === document?.vehicleId);
-
-  // [TEST] Schedule a push notification 60s after adding a document in the expiring zone
-  useEffect(() => {
-    if (!document) return;
-    const status = getDocumentStatus(
-      document.expirationDate,
-      document.type,
-      settings.expiringSoonDays ?? 30,
-    );
-    if (status === 'expiringSoon' || status === 'expired') {
-      void notificationService.scheduleImmediateTestReminder(document, vehicle);
-    }
-  }, [document, vehicle, settings.expiringSoonDays]);
 
   return (
     <Screen hasTabBar={false}>
